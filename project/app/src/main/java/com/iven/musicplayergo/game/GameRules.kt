@@ -156,7 +156,7 @@ fun createRunnerObstacles(
     return beatTimesMs.sorted().filterIndexed { index, _ -> index % stride == 0 }
         .mapIndexed { index, beat ->
             val type = if (random.nextBoolean()) ObstacleType.CACTUS else ObstacleType.TUMBLEWEED
-            RunnerObstacle(index, type, beat, (beat - reactionTimeMs).coerceAtLeast(0), seed)
+            RunnerObstacle(index, type, beat, beat + reactionTimeMs, seed)
         }
 }
 

@@ -60,7 +60,7 @@ class GameRulesTest {
         val first = createRunnerObstacles(beats, seed = 17)
         assertEquals(first, createRunnerObstacles(beats, seed = 17))
         assertEquals(beats, first.map { it.beatTimeMs })
-        assertEquals(listOf(0L, 0L, 0L, 500L), first.map { it.impactTimeMs })
+        assertEquals(listOf(1_000L, 1_500L, 2_000L, 2_500L), first.map { it.impactTimeMs })
     }
 
     @Test fun runnerInputsAndDeflectionUseTheRightCollisionRules() {
