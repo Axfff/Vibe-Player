@@ -1680,19 +1680,37 @@
       "exception_reason": null
     },
     {
-      "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorPlayback.kt",
+      "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorBeatCourse.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "0e1007815e85d62b178ed3d4b50b3a535706127467e0effd7a2ea8defcd1530e",
+      "source_sha256": "6710edac81321458736c5c2d91d79f6956c061aa03de74d224e731042572c0f7",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          275
+          25
         ]
       ],
       "source_commits": [
-        "fc6927d5830027074c8c360b11bf1a4140756d9e"
+        "9be65fc440db38ca0a68770b835373467e09e4bc"
+      ],
+      "exception_reason": null
+    },
+    {
+      "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorPlayback.kt",
+      "module": "android",
+      "change": "added",
+      "source_sha256": "fd3fc6cebae665d0c1c7fa5e6bf450d04da770b125eb4bb9a57809c6e5e45454",
+      "line_policy": "all-executable",
+      "candidate_line_ranges": [
+        [
+          1,
+          277
+        ]
+      ],
+      "source_commits": [
+        "fc6927d5830027074c8c360b11bf1a4140756d9e",
+        "9be65fc440db38ca0a68770b835373467e09e4bc"
       ],
       "exception_reason": null
     },
@@ -1700,16 +1718,17 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorRadioActivity.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "4f130dd9221f08a63abcc4ee58e50d56620ff87e37e3591c490044bee1f8c86a",
+      "source_sha256": "c82f753a484d544e995570e1770b717622874aaaf1b49182a5d5ce9891157856",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          335
+          342
         ]
       ],
       "source_commits": [
-        "e7dea534869a162a5454415e6c637ab0ba8606ca"
+        "e7dea534869a162a5454415e6c637ab0ba8606ca",
+        "9be65fc440db38ca0a68770b835373467e09e4bc"
       ],
       "exception_reason": null
     },
@@ -1717,16 +1736,17 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorRun.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "443e02557f6d3cea103c16524e48cc6da0bc8dc8f841243f7d6f01f93ea407c6",
+      "source_sha256": "23f75b929bbbe6c88ed308d85babdf5cc049f289331a477d5a0cc3e4a09d79fb",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          112
+          167
         ]
       ],
       "source_commits": [
-        "3fe819a217bb6e7aeebb657d872580efcc201478"
+        "3fe819a217bb6e7aeebb657d872580efcc201478",
+        "9be65fc440db38ca0a68770b835373467e09e4bc"
       ],
       "exception_reason": null
     },
@@ -1734,16 +1754,17 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorStageView.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "10a6fe79976067966594b1694f230abd9404f77182265390dbf653ac31780a69",
+      "source_sha256": "f54cab8147e707ee99d7020704acbe2a628601c309ea4157bcc9129e40be5f00",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          392
+          405
         ]
       ],
       "source_commits": [
-        "3fe819a217bb6e7aeebb657d872580efcc201478"
+        "3fe819a217bb6e7aeebb657d872580efcc201478",
+        "9be65fc440db38ca0a68770b835373467e09e4bc"
       ],
       "exception_reason": null
     },
