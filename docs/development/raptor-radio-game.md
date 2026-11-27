@@ -13,6 +13,14 @@ Tasks: port the game and renderer, connect analysis and playback, add the librar
 
 The game builds on the [Android music analysis API](raptor-music-analysis.md) in [PR #81](https://github.com/Axfff/Vibe-Player/pull/81).
 
+## Beat-timed obstacle extension
+
+Planned 2026-11-28 for the Android demo on [PR #82](https://github.com/Axfff/Vibe-Player/pull/82). Estimate 3 engineering hours for playback-clock integration, playable obstacle spacing and regression verification using the existing analysis API. Implementation is Codex-assisted for Shiyuan Lin. Team sprint assignment and reviewer are unconfirmed.
+
+On tracks with detected beats, each cactus reaches the runner on a selected beat. Jump a little ahead of it so the runner is in the air when the beat lands. The first crossing comes at least 2 seconds into the song. Later crossings use the first detected beat at least 0.80 seconds after the last crossing, including at the loop seam. A suspended or paused playback clock freezes the course. Retry replays the same opening. Tracks without detected beats retain the original crystal and spike course.
+
+To compare by ear, play Afterglow and then Meteor FM. Listen and watch where the cactus crosses the runner, pause and resume, then retry the same track. The JVM tests also check center alignment and clearability on 86 and 145 BPM grids through repeated excerpt loops and the full speed ramp.
+
 ## Play the demo
 
 Open **Raptor Radio** from the library actions. Start with Afterglow, Signal Hop or Meteor FM. Tap the stage or **Jump** to clear obstacles. Use **Pause** and **Resume run** to continue the same run, or **Run again** after a collision.

@@ -43,15 +43,17 @@ class RaptorRadioActivityTest {
             var jumped = false
             var clearedFirstObstacle = false
             scenario.onActivity { activity ->
-                // Score 30 places the first crystal inside the clearance window. A UI watcher
-                // also pauses immediately after clearance, ahead of the next obstacle.
+                val stage = activity.findViewById<RaptorStageView>(R.id.raptor_game_stage)
+                var firstObstacle: RaptorObstacle? = null
                 activity.findViewById<TextView>(R.id.raptor_game_score).doAfterTextChanged {
-                    val score = numberIn(it)
-                    if (!jumped && score >= 30) {
+                    val run = stage.run
+                    val obstacle = firstObstacle ?: run.obstacles.firstOrNull() ?: return@doAfterTextChanged
+                    firstObstacle = obstacle
+                    if (!jumped && obstacle.x - run.player.x <= 55f) {
                         val jump = activity.findViewById<View>(R.id.raptor_game_jump)
                         jumped = jump.isEnabled && jump.performClick()
                     }
-                    if (jumped && !clearedFirstObstacle && score >= 38) {
+                    if (jumped && !clearedFirstObstacle && obstacle.x + obstacle.w < run.player.x) {
                         val pause = activity.findViewById<View>(R.id.raptor_game_pause)
                         clearedFirstObstacle = pause.isEnabled && pause.performClick()
                     }

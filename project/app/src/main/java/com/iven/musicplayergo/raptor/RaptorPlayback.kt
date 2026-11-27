@@ -65,6 +65,8 @@ internal class RaptorPlayback(
     private val readyPlayer: MediaPlayer?
         get() = if (prepared) player else null
 
+    val excerptDurationSeconds: Double get() = excerptMs / 1000.0
+
     val positionSeconds: Double
         get() {
             val current = readyPlayer ?: return 0.0

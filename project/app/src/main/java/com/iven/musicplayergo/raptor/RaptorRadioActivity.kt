@@ -32,6 +32,7 @@ class RaptorRadioActivity : AppCompatActivity() {
         val title: String,
         val bpm: Int?,
         val timeline: RaptorTimeline,
+        val course: RaptorBeatCourse?,
         val playback: RaptorPlayback
     )
 
@@ -58,14 +59,20 @@ class RaptorRadioActivity : AppCompatActivity() {
             if (run.phase != RaptorPhase.RUNNING) return
             if (track?.playback?.yieldToLibrary() == true) return
             val now = System.nanoTime()
-            if (lastFrameNanos != 0L) run.step(((now - lastFrameNanos) / 1_000_000_000.0).toFloat())
+            val current = track ?: return
+            val position = current.playback.positionSeconds
+            if (current.course != null) {
+                run.stepToPlayback(position)
+            } else if (lastFrameNanos != 0L) {
+                run.step(((now - lastFrameNanos) / 1_000_000_000.0).toFloat())
+            }
             lastFrameNanos = now
             if (run.phase == RaptorPhase.OVER) {
                 track?.playback?.pause()
                 saveBest()
                 updateControls()
             }
-            renderFrame()
+            renderFrame(position)
             if (run.phase == RaptorPhase.RUNNING) binding.raptorGameStage.postOnAnimation(this)
         }
     }
@@ -172,9 +179,10 @@ class RaptorRadioActivity : AppCompatActivity() {
                 ensureActive()
                 playback.muted = muted
                 track?.playback?.close()
-                track = PreparedTrack(selection, title, analysis.bpm, RaptorTimeline(analysis), playback)
+                val course = RaptorBeatCourse.from(playback.excerptDurationSeconds, analysis.beats)
+                track = PreparedTrack(selection, title, analysis.bpm, RaptorTimeline(analysis), course, playback)
                 saveBest()
-                run.reset()
+                run.reset(course)
                 showStatus(null)
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -214,7 +222,7 @@ class RaptorRadioActivity : AppCompatActivity() {
             return
         }
         if (track !== current) return
-        if (run.phase != RaptorPhase.PAUSED) run.reset()
+        if (run.phase != RaptorPhase.PAUSED) run.reset(current.course)
         run.phase = RaptorPhase.RUNNING
         lastFrameNanos = 0L
         showStatus(null)
@@ -276,8 +284,7 @@ class RaptorRadioActivity : AppCompatActivity() {
         binding.raptorGamePrimary.setText(action)
     }
 
-    private fun renderFrame() {
-        val seconds = if (run.phase == RaptorPhase.READY) 0.0 else track?.playback?.positionSeconds ?: 0.0
+    private fun renderFrame(seconds: Double = if (run.phase == RaptorPhase.READY) 0.0 else track?.playback?.positionSeconds ?: 0.0) {
         val signal = track?.timeline?.signalAt(seconds) ?: RaptorSignal()
         val motionEnabled = Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
         binding.raptorGameStage.present(run,

@@ -23,7 +23,8 @@ class RaptorStageView @JvmOverloads constructor(
     // Each shape uses integer world coordinates for the stepped pixel-art edges.
     private val paint = Paint().apply { isAntiAlias = false }
     private val ridge = Path()
-    private var run = RaptorRun()
+    internal var run = RaptorRun()
+        private set
     private var palette = neutralPalette
     private var pulse = 0f
 
@@ -157,7 +158,19 @@ class RaptorStageView @JvmOverloads constructor(
         val w = obstacle.w
         val h = obstacle.h
         fill(canvas, x - 2f, y + h - 1f, w + 5f, 3f, palette.floor[1])
-        if (obstacle.kind == "crystal") {
+        if (obstacle.kind == "cactus") {
+            val stem = (w * 0.38f).roundToInt().toFloat()
+            val stemWidth = (w * 0.30f).roundToInt().toFloat()
+            val elbow = (h * 0.54f).roundToInt().toFloat()
+            fill(canvas, x + stem, y + 2f, stemWidth, h - 2f, RAPTOR_GREEN)
+            fill(canvas, x + stem + 1f, y, stemWidth - 2f, h - 2f, RAPTOR_GREEN)
+            fill(canvas, x + 1f, y + 6f, 4f, elbow - 3f, RAPTOR_GREEN)
+            fill(canvas, x + 1f, y + elbow, stem, 4f, RAPTOR_GREEN)
+            fill(canvas, x + w - 5f, y + 3f, 4f, elbow - 5f, RAPTOR_GREEN)
+            fill(canvas, x + stem + stemWidth, y + elbow - 5f, w - stem - stemWidth - 1f, 4f, RAPTOR_GREEN)
+            fill(canvas, x + stem + 1f, y + 3f, 2f, h - 6f, RAPTOR_LIME)
+            fill(canvas, x + 2f, y + 7f, 1f, elbow - 6f, RAPTOR_LIME)
+        } else if (obstacle.kind == "crystal") {
             val (shadow, body, face, glint) = palette.crystal
             val left = (w * 0.24f).roundToInt()
             val right = (w * 0.65f).roundToInt()

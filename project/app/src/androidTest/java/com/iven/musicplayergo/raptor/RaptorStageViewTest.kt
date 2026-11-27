@@ -54,6 +54,20 @@ class RaptorStageViewTest {
     }
 
     @Test
+    fun beatCourseRendersBothArmsOfTheCactus() = instrumentation.runOnMainSync {
+        val course = requireNotNull(RaptorBeatCourse.from(4.0, listOf(0.0, 1.0, 2.0, 3.0)))
+        val run = RaptorRun().apply { reset(course) }
+        val obstacle = run.obstacles.first()
+        val bitmap = stage().frame(run, RaptorSignal())
+        val x = obstacle.x.roundToInt()
+        val y = obstacle.y.roundToInt()
+        val stem = bitmap.getPixel(x + (obstacle.w * 0.38f).roundToInt() + 4, y + 8)
+        assertEquals(stem, bitmap.getPixel(x + 1, y + 8))
+        assertEquals(stem, bitmap.getPixel(x + obstacle.w.toInt() - 3, y + 5))
+        assertNotEquals(stem, bitmap.getPixel(x + 1, y + 1))
+    }
+
+    @Test
     fun stageKeepsWorldAspectAtPhoneWidthAndFitsAHeightCap() = instrumentation.runOnMainSync {
         val stage = RaptorStageView(instrumentation.targetContext)
         val width = MeasureSpec.makeMeasureSpec(360, MeasureSpec.EXACTLY)
