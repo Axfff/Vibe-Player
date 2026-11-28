@@ -122,6 +122,11 @@ class PhotoAuthorizedFlowTest {
                         }
                         activity.findViewById<View>(R.id.raptor_game_primary).performClick()
                     }
+                    // The physics caps elapsed time per frame. An unaccelerated emulator may
+                    // need more wall time for six obstacles; require progress at each checkpoint.
+                    for (count in 2..colors.size) {
+                        awaitGame("album photo $count/5") { seen.size >= count }
+                    }
                     awaitGame("collision after all five jumps") {
                         it.findViewById<TextView>(R.id.raptor_game_primary).text == it.getString(R.string.raptor_game_retry)
                     }
