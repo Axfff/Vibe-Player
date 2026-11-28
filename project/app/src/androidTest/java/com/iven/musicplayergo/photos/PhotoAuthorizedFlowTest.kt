@@ -133,7 +133,7 @@ class PhotoAuthorizedFlowTest {
                     game.onActivity {
                         assertEquals(colors, seen)
                         assertEquals(it.getString(R.string.raptor_photo_position, 5, 5),
-                            it.findViewById<TextView>(R.id.raptor_photo_position).text)
+                            it.findViewById<TextView>(R.id.raptor_photo_position).text.toString())
                         it.findViewById<View>(R.id.raptor_game_primary).performClick()
                     }
                     awaitGame("retry returns to first photo") { pixel(it) == colors.first() }
