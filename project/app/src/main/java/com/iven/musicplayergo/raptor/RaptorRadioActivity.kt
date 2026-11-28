@@ -33,7 +33,8 @@ class RaptorRadioActivity : AppCompatActivity() {
         val bpm: Int?,
         val timeline: RaptorTimeline,
         val course: RaptorBeatCourse?,
-        val playback: RaptorPlayback
+        val playback: RaptorPlayback,
+        val album: RaptorAlbumPhotos
     )
 
     private lateinit var binding: RaptorRadioActivityBinding
@@ -87,6 +88,10 @@ class RaptorRadioActivity : AppCompatActivity() {
         updateMute()
         renderFrame()
 
+        binding.raptorGameSelect.setOnClickListener {
+            pauseRun()
+            binding.raptorGameChoicesPanel.isVisible = !binding.raptorGameChoicesPanel.isVisible
+        }
         binding.raptorGameBack.setOnClickListener { finish() }
         binding.raptorGameStage.setOnClickListener { jumpOrStart() }
         binding.raptorGamePrimary.setOnClickListener { startRun() }
@@ -175,12 +180,15 @@ class RaptorRadioActivity : AppCompatActivity() {
             try {
                 val title = selection.title ?: displayName(selection.uri)
                 val analysis = analyzer.analyze(selection.uri)
+                val album = loadRaptorAlbum(this@RaptorRadioActivity, selection.uri)
                 playback.prepare(selection.uri, analysis.durationSeconds)
                 ensureActive()
                 playback.muted = muted
                 track?.playback?.close()
                 val course = RaptorBeatCourse.from(playback.excerptDurationSeconds, analysis.beats)
-                track = PreparedTrack(selection, title, analysis.bpm, RaptorTimeline(analysis), course, playback)
+                track = PreparedTrack(selection, title, analysis.bpm, RaptorTimeline(analysis), course, playback, album)
+                binding.raptorGamePhotos.bind(album.photos, album.name)
+                binding.raptorGameChoicesPanel.isVisible = false
                 saveBest()
                 run.reset(course)
                 showStatus(null)
@@ -240,6 +248,7 @@ class RaptorRadioActivity : AppCompatActivity() {
         run.phase = RaptorPhase.PAUSED
         binding.raptorGameStage.removeCallbacks(frame)
         track?.playback?.pause()
+        binding.raptorGamePhotos.stopMotion()
         updateControls()
         renderFrame()
     }
@@ -248,6 +257,7 @@ class RaptorRadioActivity : AppCompatActivity() {
         pauseRun()
         track?.playback?.close()
         track = null
+        binding.raptorGamePhotos.bind(emptyList(), null)
         run.reset()
         showStatus(R.string.raptor_game_load_error)
         updateTrackLabel()
@@ -287,6 +297,7 @@ class RaptorRadioActivity : AppCompatActivity() {
     private fun renderFrame(seconds: Double = if (run.phase == RaptorPhase.READY) 0.0 else track?.playback?.positionSeconds ?: 0.0) {
         val signal = track?.timeline?.signalAt(seconds) ?: RaptorSignal()
         val motionEnabled = Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
+        binding.raptorGamePhotos.present(run.clearedCheckpoints, signal.theme, run.phase == RaptorPhase.RUNNING && motionEnabled)
         binding.raptorGameStage.present(run,
             if (run.phase == RaptorPhase.RUNNING && motionEnabled) signal else signal.copy(pulse = 0f))
         if (displayedScore != run.score) {
@@ -301,7 +312,8 @@ class RaptorRadioActivity : AppCompatActivity() {
                 "surge" -> R.string.raptor_analysis_surge
                 else -> R.string.raptor_analysis_neutral
             }
-            binding.raptorGameScene.text = getString(R.string.raptor_game_scene, getString(name))
+            binding.raptorGameScene.text = "${RaptorSceneArt.symbol(signal.theme)} ${getString(name)}"
+            binding.raptorGameScene.setTextColor(RaptorSceneArt.accent(signal.theme))
         }
     }
 

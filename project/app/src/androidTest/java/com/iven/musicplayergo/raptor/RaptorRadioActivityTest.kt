@@ -173,6 +173,8 @@ class RaptorRadioActivityTest {
     }
 
     private fun RaptorRadioActivity.click(id: Int) {
+        if (id in setOf(R.id.raptor_game_afterglow, R.id.raptor_game_signal_hop, R.id.raptor_game_meteor_fm) &&
+            !findViewById<View>(id).isShown) findViewById<View>(R.id.raptor_game_select).performClick()
         assertTrue("Expected an enabled ${resources.getResourceEntryName(id)} control", readyToClick(id))
         assertTrue("Expected ${resources.getResourceEntryName(id)} to respond", findViewById<View>(id).performClick())
     }

@@ -2,10 +2,10 @@
 <resources>
     <string name="raptor_game_title">RAPTOR RADIO</string>
     <string name="raptor_game_back">Back</string>
-    <string name="raptor_game_score">Score\n%1$05d</string>
-    <string name="raptor_game_best">Best\n%1$05d</string>
-    <string name="raptor_game_scene">Scene\n%1$s</string>
-    <string name="raptor_game_tempo">Tempo %1$d BPM</string>
+    <string name="raptor_game_score">Score %1$04d</string>
+    <string name="raptor_game_best">Best %1$04d</string>
+    <string name="raptor_game_scene">%1$s</string>
+    <string name="raptor_game_tempo">%1$d BPM</string>
     <string name="raptor_game_no_beat">No steady beat</string>
     <string name="raptor_game_ready">Ready to run?</string>
     <string name="raptor_game_paused">Paused</string>
@@ -29,13 +29,13 @@
     <string name="raptor_game_stage_description">Dinosaur runner. Tap to start or jump.</string>
     <string name="raptor_game_hint">Tap the game or press Jump to clear the obstacles.</string>
     <style name="Theme.RaptorRadio" parent="Theme.MaterialComponents.NoActionBar">
-        <item name="android:windowBackground">#131120</item>
-        <item name="android:statusBarColor">#131120</item>
-        <item name="android:navigationBarColor">#131120</item>
+        <item name="android:windowBackground">#08121B</item>
+        <item name="android:statusBarColor">#08121B</item>
+        <item name="android:navigationBarColor">#08121B</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="colorPrimary">#DCFF73</item>
+        <item name="colorPrimary">#FFF2DE</item>
         <item name="colorOnPrimary">#20241B</item>
-        <item name="colorSecondary">#C3A7F5</item>
+        <item name="colorSecondary">#FFF2DE</item>
         <item name="colorSurface">#211A30</item>
         <item name="colorOnSurface">#F6F1FC</item>
     </style>

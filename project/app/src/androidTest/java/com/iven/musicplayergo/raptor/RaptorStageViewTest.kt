@@ -30,7 +30,7 @@ class RaptorStageViewTest {
         val resting = scenes.last()
         val beat = stage.frame(run, RaptorSignal("surge", 1f))
         assertNotEquals(resting.getPixel(12, 176), beat.getPixel(12, 176))
-        assertNotEquals(resting.getPixel(421, 95), beat.getPixel(421, 95))
+        assertNotEquals(resting.getPixel(85, 68), beat.getPixel(85, 68))
         assertEquals(resting.getPixel(102, 151), beat.getPixel(102, 151))
     }
 
@@ -42,8 +42,8 @@ class RaptorStageViewTest {
         val before = stage.frame(run, RaptorSignal())
         val crystal = run.obstacles.first { it.kind == "crystal" }
         val spike = run.obstacles.first { it.kind == "spike" }
-        assertEquals(0xFFD6A0ED.toInt(), before.getPixel(crystal.x.roundToInt() + 9, crystal.y.roundToInt() + 4))
-        assertEquals(0xFFBA5F89.toInt(), before.getPixel(spike.x.roundToInt() + 8, spike.y.roundToInt() + 20))
+        assertEquals(0xFFFFF2DE.toInt(), before.getPixel(crystal.x.roundToInt() + 9, crystal.y.roundToInt() + 4))
+        assertEquals(0xFFDBC5A5.toInt(), before.getPixel(spike.x.roundToInt() + 8, spike.y.roundToInt() + 20))
 
         assertTrue(run.jump())
         repeat(12) { run.step(1f / 60f) }
@@ -79,7 +79,7 @@ class RaptorStageViewTest {
         assertEquals(110, stage.measuredHeight)
         stage.layout(0, 0, 360, 110)
         val compact = stage.frame(RaptorRun(), RaptorSignal())
-        assertEquals(0xFF120D22.toInt(), compact.getPixel(0, 0))
+        assertEquals(0xFF0C1620.toInt(), compact.getPixel(0, 0))
         assertNotEquals(compact.getPixel(0, 0), compact.getPixel(180, 12))
     }
 

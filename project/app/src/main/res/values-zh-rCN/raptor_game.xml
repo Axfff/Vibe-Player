@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="raptor_game_back">返回</string>
-    <string name="raptor_game_score">得分\n%1$05d</string>
-    <string name="raptor_game_best">最高分\n%1$05d</string>
-    <string name="raptor_game_scene">场景\n%1$s</string>
+    <string name="raptor_game_score">分数 %1$04d</string>
+    <string name="raptor_game_best">最高 %1$04d</string>
+    <string name="raptor_game_scene">%1$s</string>
     <string name="raptor_game_tempo">节奏 %1$d BPM</string>
     <string name="raptor_game_no_beat">未检测到稳定节拍</string>
     <string name="raptor_game_ready">准备好了吗？</string>

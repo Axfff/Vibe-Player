@@ -20,7 +20,8 @@ internal class RaptorObstacle(
     val w: Float,
     val h: Float,
     val kind: String,
-    val arrivalSeconds: Double = 0.0
+    val arrivalSeconds: Double = 0.0,
+    var cleared: Boolean = false
 )
 
 /** Frame-stepped runner simulation in the web demo's logical coordinate space. */
@@ -33,6 +34,9 @@ internal class RaptorRun {
     val time: Float get() = elapsedSeconds.toFloat()
     val travel: Float get() = distanceTravelled.toFloat()
     val score: Int get() = (distanceTravelled / 8).toInt()
+
+    var clearedCheckpoints = 0
+        private set
 
     private var elapsedSeconds = 0.0
     private var distanceTravelled = 0.0
@@ -54,6 +58,7 @@ internal class RaptorRun {
         lap = 0L
         phase = RaptorPhase.READY
         player.y = RAPTOR_GROUND - player.h
+        clearedCheckpoints = 0
         elapsedSeconds = 0.0
         distanceTravelled = 0.0
         velocity = 0f
@@ -118,8 +123,15 @@ internal class RaptorRun {
             activeObstacles.forEach { it.x = beatX(it.arrivalSeconds, it.w) }
             placeBeatObstacles(beatCourse)
         }
+        if (activeObstacles.any(::collides)) {
+            phase = RaptorPhase.OVER
+        } else {
+            activeObstacles.filter { !it.cleared && it.x + it.w < player.x }.forEach {
+                it.cleared = true
+                clearedCheckpoints++
+            }
+        }
         activeObstacles.removeAll { it.x + it.w < 0f }
-        if (activeObstacles.any(::collides)) phase = RaptorPhase.OVER
     }
 
     private fun placeBeatObstacles(beatCourse: RaptorBeatCourse) {
