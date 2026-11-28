@@ -39,6 +39,8 @@ class RaptorRadioActivity : AppCompatActivity() {
     private val analyzer by lazy { RaptorTrackAnalyzer(applicationContext) }
     private val preferences by lazy { getSharedPreferences("raptor_radio", MODE_PRIVATE) }
     private val run = RaptorRun()
+    private val photoStrip by lazy { RaptorPhotoStrip(binding, lifecycleScope, ::updateControls) }
+    private var foreground = false
     private var track: PreparedTrack? = null
     private var pendingSelection: Selection? = null
     private var loadJob: Job? = null
@@ -108,6 +110,18 @@ class RaptorRadioActivity : AppCompatActivity() {
         selectTrack(restored ?: librarySong ?: afterglow)
     }
 
+    override fun onStart() {
+        super.onStart()
+        foreground = true
+        if (pendingSelection == null) photoStrip.select(track?.selection?.uri, run.clearedObstacles)
+    }
+
+    override fun onStop() {
+        foreground = false
+        photoStrip.select(null, 0)
+        super.onStop()
+    }
+
     override fun onPause() {
         pauseRun()
         saveBest()
@@ -148,8 +162,10 @@ class RaptorRadioActivity : AppCompatActivity() {
         pauseRun()
         val revision = ++loadRevision
         loadJob?.cancel()
+        photoStrip.select(null, 0)
         if (track?.selection == selection) {
             pendingSelection = null
+            if (foreground) photoStrip.select(selection.uri, run.clearedObstacles)
             updateTrackLabel()
             updateControls()
             showStatus(null)
@@ -184,6 +200,7 @@ class RaptorRadioActivity : AppCompatActivity() {
                 if (track?.playback !== playback) playback.close()
                 if (loadRevision == revision) {
                     pendingSelection = null
+                    if (foreground) photoStrip.select(track?.selection?.uri, run.clearedObstacles)
                     updateTrackLabel()
                     updateControls()
                     renderFrame()
@@ -205,7 +222,7 @@ class RaptorRadioActivity : AppCompatActivity() {
 
     private fun startRun() {
         val current = track ?: return
-        if (pendingSelection != null || run.phase == RaptorPhase.RUNNING ||
+        if (pendingSelection != null || photoStrip.preparing || run.phase == RaptorPhase.RUNNING ||
             !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         if (run.phase != RaptorPhase.PAUSED) current.playback.rewind()
         if (track !== current) return
@@ -241,6 +258,7 @@ class RaptorRadioActivity : AppCompatActivity() {
         track?.playback?.close()
         track = null
         run.reset()
+        photoStrip.select(null, 0)
         showStatus(R.string.raptor_game_load_error)
         updateTrackLabel()
         updateControls()
@@ -266,7 +284,7 @@ class RaptorRadioActivity : AppCompatActivity() {
         binding.raptorGameOverlay.isVisible = !running
         binding.raptorGamePause.isEnabled = running
         binding.raptorGameJump.isEnabled = running
-        binding.raptorGamePrimary.isEnabled = !running && pendingSelection == null && track != null
+        binding.raptorGamePrimary.isEnabled = !running && pendingSelection == null && track != null && !photoStrip.preparing
         val (message, action) = when (run.phase) {
             RaptorPhase.PAUSED -> R.string.raptor_game_paused to R.string.raptor_game_resume
             RaptorPhase.OVER -> R.string.raptor_game_over to R.string.raptor_game_retry
@@ -282,6 +300,7 @@ class RaptorRadioActivity : AppCompatActivity() {
         val motionEnabled = Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
         binding.raptorGameStage.present(run,
             if (run.phase == RaptorPhase.RUNNING && motionEnabled) signal else signal.copy(pulse = 0f))
+        if (foreground && pendingSelection == null) photoStrip.update(run.clearedObstacles)
         if (displayedScore != run.score) {
             displayedScore = run.score
             binding.raptorGameScore.text = getString(R.string.raptor_game_score, run.score)

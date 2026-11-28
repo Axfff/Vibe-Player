@@ -39,4 +39,5 @@
         <item name="colorSurface">#211A30</item>
         <item name="colorOnSurface">#F6F1FC</item>
     </style>
+    <string name="raptor_photo_position">Photo %1$d/%2$d</string>
 </resources>

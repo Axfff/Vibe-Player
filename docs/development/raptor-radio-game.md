@@ -26,3 +26,9 @@ To use a library song, long-press it and select **Play Raptor Radio**. The game 
 - Audio focus loss or a new library playback command during a run pauses the game. The game retains its own player and keeps song selection and scoring separate from the library queue.
 - The Android soundtrack clips are generated from the original web synth. From the repository root, run `node demos/beat-runner/tools/render-android-tracks.mjs` with Node 24+ and FFmpeg to regenerate and check the assets.
 - Run `:app:testDebugUnitTest` for simulation and timeline tests, and `:app:connectedDebugAndroidTest` on a disposable API 33 emulator for launcher, gameplay, artwork, decoding and playback checks. [Android verification setup](workflow.md#from-source-to-a-running-app)
+
+## Album photos in a run
+
+In an album’s photo sources, attach individual pictures or a folder. Long-press a song from that album and choose **Play Raptor Radio**. The first readable picture appears below the controls before play. Each obstacle completely cleared reveals the next picture with a brief tilt and an updated position. Five photos take four successful clears. Pause and resume keep the current photo, retry returns to the first, and the last photo stays visible as play continues. The picture keeps its original colors. Android’s animation scale controls the tilt.
+
+Selected photos follow their saved order. Folders follow document URI order within each attached source. Excluded and unavailable pictures are skipped. Tracks without a photo source use the regular game layout. Music playback position and classified scene changes do not control photo progress.

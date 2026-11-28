@@ -173,6 +173,35 @@
                 android:text="@string/raptor_game_mute" />
         </LinearLayout>
 
+        <FrameLayout
+            android:id="@+id/raptor_photo_panel"
+            android:layout_width="match_parent"
+            android:layout_height="144dp"
+            android:layout_marginVertical="6dp"
+            android:background="@drawable/raptor_game_panel"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/raptor_album_photo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter" />
+
+            <TextView
+                android:id="@+id/raptor_photo_position"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="6dp"
+                android:background="#D9131120"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
+        </FrameLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

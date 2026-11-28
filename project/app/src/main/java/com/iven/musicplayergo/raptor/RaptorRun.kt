@@ -31,6 +31,8 @@ internal class RaptorRun {
     var phase = RaptorPhase.READY
     val time: Float get() = elapsedSeconds.toFloat()
     val travel: Float get() = distanceTravelled.toFloat()
+    var clearedObstacles = 0
+        private set
     val score: Int get() = (distanceTravelled / 8).toInt()
 
     private var elapsedSeconds = 0.0
@@ -49,6 +51,7 @@ internal class RaptorRun {
         distanceTravelled = 0.0
         velocity = 0f
         nextObstacle = 0
+        clearedObstacles = 0
         activeObstacles.clear()
         addObstacle(370f)
     }
@@ -78,12 +81,18 @@ internal class RaptorRun {
             velocity = 0f
         }
 
-        for (obstacle in activeObstacles) obstacle.x -= distance.toFloat()
+        var clearedThisFrame = 0
+        for (obstacle in activeObstacles) {
+            val previousRight = obstacle.x + obstacle.w
+            obstacle.x -= distance.toFloat()
+            if (previousRight >= player.x && obstacle.x + obstacle.w < player.x) clearedThisFrame++
+        }
         val nextX = activeObstacles.last().x + patterns[nextObstacle].gap
         if (nextX <= RAPTOR_WORLD_WIDTH + 20f) addObstacle(nextX)
         val first = activeObstacles.first()
         if (first.x + first.w < 0f) activeObstacles.removeAt(0)
         if (activeObstacles.any(::collides)) phase = RaptorPhase.OVER
+        else clearedObstacles += clearedThisFrame
     }
 
     private fun addObstacle(x: Float) {
