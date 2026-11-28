@@ -1680,6 +1680,40 @@
       "exception_reason": null
     },
     {
+      "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorAlbumPhotos.kt",
+      "module": "android",
+      "change": "added",
+      "source_sha256": "5ad114143a1dc22a50179752a044956ec48e332663176e8dcac495bce307f402",
+      "line_policy": "all-executable",
+      "candidate_line_ranges": [
+        [
+          1,
+          101
+        ]
+      ],
+      "source_commits": [
+        "ed31c7cd6f8c96f7fbb972255065bb32b3ebb67f"
+      ],
+      "exception_reason": null
+    },
+    {
+      "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorPhotoStrip.kt",
+      "module": "android",
+      "change": "added",
+      "source_sha256": "0e2d776abe6326b7ddb70fd7a9979f197a89f894278ef5d54665f482077f5a59",
+      "line_policy": "all-executable",
+      "candidate_line_ranges": [
+        [
+          1,
+          148
+        ]
+      ],
+      "source_commits": [
+        "ed31c7cd6f8c96f7fbb972255065bb32b3ebb67f"
+      ],
+      "exception_reason": null
+    },
+    {
       "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorPlayback.kt",
       "module": "android",
       "change": "added",
@@ -1700,16 +1734,17 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorRadioActivity.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "4f130dd9221f08a63abcc4ee58e50d56620ff87e37e3591c490044bee1f8c86a",
+      "source_sha256": "8c9c4084c3ff418e52b4dcdae7dd552d86c8426bfb18987de6a23eb019c9dde8",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          335
+          354
         ]
       ],
       "source_commits": [
-        "e7dea534869a162a5454415e6c637ab0ba8606ca"
+        "e7dea534869a162a5454415e6c637ab0ba8606ca",
+        "ed31c7cd6f8c96f7fbb972255065bb32b3ebb67f"
       ],
       "exception_reason": null
     },
@@ -1717,16 +1752,17 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorRun.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "443e02557f6d3cea103c16524e48cc6da0bc8dc8f841243f7d6f01f93ea407c6",
+      "source_sha256": "3af551121010d31e93a01e999255925a99703e1de59d197ef55f322cc923597d",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          112
+          121
         ]
       ],
       "source_commits": [
-        "3fe819a217bb6e7aeebb657d872580efcc201478"
+        "3fe819a217bb6e7aeebb657d872580efcc201478",
+        "ed31c7cd6f8c96f7fbb972255065bb32b3ebb67f"
       ],
       "exception_reason": null
     },
