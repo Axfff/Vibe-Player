@@ -139,13 +139,26 @@ class RaptorFinalUiTest {
                 f.onMain { assertEquals("5/5",strip.counter.text.toString());g.findViewById<View>(R.id.raptor_game_primary).performClick();assertEquals("1/5",strip.counter.text.toString());g.findViewById<View>(R.id.raptor_game_pause).performClick() }
                 shot("photos-retry")
                 f.onMain { g.finish() };game=null
+                // A bound source can contain no decodable photos. It must use the same
+                // metadata fallback as an album with no source, without showing 0/5.
+                owned.forEach { uri ->
+                    f.context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(byteArrayOf(1, 2, 3)) }
+                }
+                assertTrue("The unreadable-photo case still has a bound source", repo.snapshot(target).second.isNotEmpty())
+                game=openGame()
+                fun assertAlbumFallback() {
+                    f.onMain {
+                        assertEquals("Album fallback must not move the frame, stage or controls", geometry, fixedGeometry(game!!))
+                        val fallback=game!!.findViewById<RaptorPhotoStrip>(R.id.raptor_game_photos)
+                        assertEquals(target.albumTitleSnapshot,fallback.album.text.toString());assertEquals(View.INVISIBLE,fallback.counter.visibility);assertEquals(View.INVISIBLE,fallback.progress.visibility);assertEquals(View.GONE,fallback.image.visibility)
+                    }
+                }
+                assertAlbumFallback()
+                shot("unreadable-photos-real-album")
+                f.onMain { game!!.finish() };game=null
                 repo.snapshot(target).second.forEach { repo.remove(target,it.id) }
                 game=openGame()
-                f.onMain {
-                    assertEquals("Album fallback must not move the frame, stage or controls", geometry, fixedGeometry(game!!))
-                    val fallback=game!!.findViewById<RaptorPhotoStrip>(R.id.raptor_game_photos)
-                    assertEquals(target.albumTitleSnapshot,fallback.album.text.toString());assertEquals(View.INVISIBLE,fallback.counter.visibility);assertEquals(View.INVISIBLE,fallback.progress.visibility);assertEquals(View.GONE,fallback.image.visibility)
-                }
+                assertAlbumFallback()
                 shot("no-photos-real-album")
             } finally {
                 f.onMain { game?.finish() }
