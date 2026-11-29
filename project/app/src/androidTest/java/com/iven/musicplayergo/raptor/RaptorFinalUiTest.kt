@@ -32,11 +32,34 @@ class RaptorFinalUiTest {
         val v=texts().last { it.text.toString()==text }
         if(v is Button) v.performClick() else (v.parent as ListView).let { it.performItemClick(v,it.getPositionForView(v),0) }
     }
-    private fun systemClick(f:RegressionFixture,text:String) {
-        val b=Rect()
-        f.await("system $text",15000) { PhotoSystemUi.nodes().firstOrNull { it.text?.toString().equals(text,true) }?.let { it.getBoundsInScreen(b); true } ?: false }
-        ins.uiAutomation.executeShellCommand("input tap ${b.centerX()} ${b.centerY()}").use { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).use { s -> s.readBytes() } }
-        ins.uiAutomation.waitForIdle(200,5000)
+    private fun systemClick(f:RegressionFixture,text:String, scrollToFolder:Boolean = false) {
+        ins.uiAutomation.waitForIdle(300, 5000)
+        val bounds = Rect()
+        f.await("system $text", 15000) {
+            val nodes = PhotoSystemUi.nodes()
+            val node = nodes.firstOrNull {
+                it.packageName?.toString() == "com.google.android.documentsui" &&
+                    it.text?.toString().equals(text, true)
+            }
+            if (node?.refresh() == true) {
+                node.getBoundsInScreen(bounds)
+                val consentBounds = Rect()
+                nodes.firstOrNull { it.text?.toString().equals("USE THIS FOLDER", true) }?.getBoundsInScreen(consentBounds)
+                if (node.isVisibleToUser && !bounds.isEmpty && (!scrollToFolder ||
+                        (bounds.top >= 0 && !consentBounds.isEmpty && bounds.bottom <= consentBounds.top))) return@await true
+            }
+            // DocumentsUI exposes off-screen folder nodes. Scroll them above the
+            // pinned consent button before tapping, never tap their off-screen bounds.
+            if (scrollToFolder) {
+                nodes.firstOrNull { it.isScrollable }?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+                ins.uiAutomation.waitForIdle(300, 5000)
+            }
+            false
+        }
+        ins.uiAutomation.executeShellCommand("input tap ${bounds.centerX()} ${bounds.centerY()}").use {
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(it).use { stream -> stream.readBytes() }
+        }
+        ins.uiAutomation.waitForIdle(300,5000)
     }
     private fun shot(name:String) {
         ins.waitForIdleSync()
@@ -97,7 +120,13 @@ class RaptorFinalUiTest {
                 f.await("add photos") { f.onMain { texts().any { it.text.toString()=="添加照片" } } }; f.onMain { click("添加照片") }
                 f.await("folder menu") { f.onMain { texts().any { it.text.toString()=="选择照片文件夹" } } }; f.onMain { click("选择照片文件夹") }
                 f.await("choose folder") { f.onMain { texts().any { it.text.toString()=="选择目录" } } }; f.onMain { click("选择目录") }
-                systemClick(f,"Pictures"); systemClick(f,folder); systemClick(f,"USE THIS FOLDER"); systemClick(f,"ALLOW")
+                systemClick(f,"Pictures"); systemClick(f,folder, scrollToFolder = true)
+                f.await("owned folder opened") { PhotoSystemUi.nodes().any { it.text?.toString() == "Files in $folder" } }
+                systemClick(f,"USE THIS FOLDER")
+                f.await("consent is restricted to the owned folder") {
+                    PhotoSystemUi.nodes().any { it.viewIdResourceName?.endsWith("alertTitle") == true && it.text?.contains(folder) == true }
+                }
+                systemClick(f,"ALLOW")
                 f.await("confirmation") { f.onMain { texts().any { it.text.toString()=="添加" } } }
                 f.onMain { click("添加") }
                 f.await("source saved") { repo.snapshot(target).second.isNotEmpty() }

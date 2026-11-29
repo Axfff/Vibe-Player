@@ -51,6 +51,8 @@ The November 30 integrated build passes **158 JVM tests and 19 focused API 33 in
 
 Integrated source/merge commit: `60002adb727ddfbd5be2f1058d1ab2b6acc8e42c`. APK SHA-256: `44958806443AA81C0EE8AE57FB24A4580A8BCECF52B2E58FE69EF41DCA9F1B42`. Delivery directory: `output/raptor-radio-final-ui-20261130/`. The final screenshot capture test waits for rendered frames before capture; the pair passes again at 360×800dp. The 19-test run, narrow pair and final capture pair are logged separately rather than presented as 23 distinct tests. Actual captures show a running game with a full-color photo, the fifth photo, retry, real album metadata with no source or wholly corrupt photos, and the 320dp layout.
 
+The final capture follow-up exposed a test-navigation defect after repeated fixtures left many empty directories: DocumentsUI exposed the target folder's off-screen bounds underneath its pinned consent button. The helper now scrolls the folder fully into view, filters to DocumentsUI, and verifies both the opened-folder header and the exact folder in the consent title before granting access. No Pictures-root grant was accepted in the failed attempt. The failed navigation logs are retained as `narrow-*-initial-failure.log`; the corrected final pair passes at both 320dp and 360dp. This test-only follow-up does not change the APK.
+
 Technical review: Pass for the implemented/tested local scope; v2 reconciliation completed.
 Tests: Passed (158 JVM, 19 focused device; additional narrow-screen acceptance).
 CI: Not run.
