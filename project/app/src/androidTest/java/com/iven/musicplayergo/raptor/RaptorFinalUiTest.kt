@@ -42,6 +42,19 @@ class RaptorFinalUiTest {
         ins.waitForIdleSync()
         File(ins.targetContext.getExternalFilesDir(null),"$name.png").outputStream().use { ins.uiAutomation.takeScreenshot().compress(Bitmap.CompressFormat.PNG,100,it) }
     }
+    private fun screenBounds(view: View): Rect {
+        val position = IntArray(2)
+        view.getLocationOnScreen(position)
+        return Rect(position[0], position[1], position[0] + view.width, position[1] + view.height)
+    }
+    private fun fixedGeometry(game: RaptorRadioActivity): Map<String, Rect> {
+        val bounds = listOf(R.id.raptor_game_stage, R.id.raptor_game_photos,
+            R.id.raptor_game_pause, R.id.raptor_game_mute, R.id.raptor_game_jump).associate {
+            game.resources.getResourceEntryName(it) to screenBounds(game.findViewById(it))
+        }
+        val strip = game.findViewById<RaptorPhotoStrip>(R.id.raptor_game_photos)
+        return bounds + ("photo_frame" to screenBounds(strip.image.parent as View))
+    }
     @Test fun normalEntryPhotosRetryAndMetadataFallback() {
         RegressionFixture.open().use { f ->
             val song=f.tracks.getValue("A")
@@ -62,6 +75,7 @@ class RaptorFinalUiTest {
                 val g=monitor.waitForActivityWithTimeout(5000) as RaptorRadioActivity
                 ins.removeMonitor(monitor)
                 f.await("track ready",20000) { f.onMain { g.findViewById<View>(R.id.raptor_game_primary).isEnabled } }
+                ins.waitForIdleSync()
                 return g
             }
             try {
@@ -90,9 +104,16 @@ class RaptorFinalUiTest {
                     assertTrue(pause.left<mute.left && mute.left<jump.left)
                     assertEquals(pause.width*2f,jump.width.toFloat(),2f)
                     val density=g.resources.displayMetrics.density
-                    assertEquals(64f,jump.height/density,1f);assertEquals(328f,stage.width/density,1f);assertEquals(152f,stage.height/density,1f)
+                    val screenWidth = g.resources.displayMetrics.widthPixels / density
+                    assertEquals(64f, jump.height / density, 1f)
+                    assertEquals("The runway retains 16dp margins", screenWidth - 32f, stage.width / density, 1f)
+                    assertEquals("The runway retains the design aspect ratio", stage.width * 152f / 328f, stage.height.toFloat(), 2f)
+                    assertEquals(136f, strip.image.height / density, 1f)
+                    assertEquals(6f, (mute.left - pause.right) / density, 1f)
+                    assertEquals(6f, (jump.left - mute.right) / density, 1f)
                 }
-                val jumpTop=f.onMain { g.findViewById<View>(R.id.raptor_game_jump).top }
+                val geometry = f.onMain { fixedGeometry(g) }
+                val counterBounds = f.onMain { screenBounds(strip.counter) }
                 shot("photos-1-of-5")
                 val observed=linkedSetOf("1/5")
                 var autoJump=true
@@ -108,6 +129,10 @@ class RaptorFinalUiTest {
                 shot("photos-running")
                 f.await("five photos",20000) { f.onMain { strip.counter.text.toString()=="5/5" && stage.run.phase==RaptorPhase.PAUSED } }
                 assertEquals(listOf("1/5","2/5","3/5","4/5","5/5"),observed.toList())
+                f.onMain {
+                    assertEquals("Photo changes keep the frame, stage and controls fixed on screen", geometry, fixedGeometry(g))
+                    assertEquals("Photo changes keep the counter fixed", counterBounds, screenBounds(strip.counter))
+                }
                 shot("photos-5-of-5")
                 f.onMain { assertEquals(0f,strip.image.translationX,0f);g.findViewById<View>(R.id.raptor_game_primary).performClick() }
                 f.await("collision",10000) { f.onMain { stage.run.phase==RaptorPhase.OVER } }
@@ -117,7 +142,7 @@ class RaptorFinalUiTest {
                 repo.snapshot(target).second.forEach { repo.remove(target,it.id) }
                 game=openGame()
                 f.onMain {
-                    assertEquals(jumpTop,game!!.findViewById<View>(R.id.raptor_game_jump).top)
+                    assertEquals("Album fallback must not move the frame, stage or controls", geometry, fixedGeometry(game!!))
                     val fallback=game!!.findViewById<RaptorPhotoStrip>(R.id.raptor_game_photos)
                     assertEquals(target.albumTitleSnapshot,fallback.album.text.toString());assertEquals(View.INVISIBLE,fallback.counter.visibility);assertEquals(View.INVISIBLE,fallback.progress.visibility);assertEquals(View.GONE,fallback.image.visibility)
                 }
@@ -138,7 +163,21 @@ class RaptorFinalUiTest {
             assertEquals(android.graphics.Color.RED,(strip.image.drawable as android.graphics.drawable.BitmapDrawable).bitmap.getPixel(5,5))
         }
         strip.present(99,"neutral",false);assertEquals("5/5",strip.counter.text.toString())
-        strip.bind(emptyList(),null);assertEquals(ins.targetContext.getString(R.string.raptor_unknown_album),strip.album.text.toString());assertEquals(View.INVISIBLE,strip.counter.visibility);assertEquals(View.INVISIBLE,strip.progress.visibility)
+        for (missingName in listOf(null, "", "   ", "<unknown>")) {
+            strip.bind(emptyList(), missingName)
+            assertEquals(ins.targetContext.getString(R.string.raptor_unknown_album), strip.album.text.toString())
+            assertEquals(View.INVISIBLE, strip.counter.visibility)
+            assertEquals(View.INVISIBLE, strip.progress.visibility)
+            assertEquals(View.GONE, strip.image.visibility)
+            assertEquals(View.VISIBLE, strip.album.visibility)
+        }
+        strip.bind(emptyList(), "  Actual album title  ")
+        for (theme in listOf("drift", "groove", "surge", "neutral")) {
+            strip.present(99, theme, false)
+            assertEquals("Actual album title", strip.album.text.toString())
+            assertEquals(View.INVISIBLE, strip.counter.visibility)
+            assertEquals(View.INVISIBLE, strip.progress.visibility)
+        }
     }
 }
 
