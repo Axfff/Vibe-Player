@@ -40,6 +40,13 @@ class RaptorFinalUiTest {
     }
     private fun shot(name:String) {
         ins.waitForIdleSync()
+        val drawn = java.util.concurrent.CountDownLatch(1)
+        ins.runOnMainSync {
+            android.view.Choreographer.getInstance().postFrameCallback {
+                android.view.Choreographer.getInstance().postFrameCallback { drawn.countDown() }
+            }
+        }
+        assertTrue("The updated view was drawn before capture", drawn.await(5, java.util.concurrent.TimeUnit.SECONDS))
         File(ins.targetContext.getExternalFilesDir(null),"$name.png").outputStream().use { ins.uiAutomation.takeScreenshot().compress(Bitmap.CompressFormat.PNG,100,it) }
     }
     private fun screenBounds(view: View): Rect {
@@ -118,8 +125,8 @@ class RaptorFinalUiTest {
                 val observed=linkedSetOf("1/5")
                 var autoJump=true
                 f.onMain {
+                    strip.counter.doAfterTextChanged { observed += it.toString() }
                     g.findViewById<TextView>(R.id.raptor_game_score).doAfterTextChanged {
-                        observed += strip.counter.text.toString()
                         val run=stage.run;val next=run.obstacles.firstOrNull { it.x+it.w>=run.player.x }
                         if(autoJump && next!=null && next.x-run.player.x<=55f) g.findViewById<View>(R.id.raptor_game_jump).performClick()
                         if(autoJump && run.clearedCheckpoints>=4) { autoJump=false;g.findViewById<View>(R.id.raptor_game_pause).performClick() }
@@ -136,7 +143,9 @@ class RaptorFinalUiTest {
                 shot("photos-5-of-5")
                 f.onMain { assertEquals(0f,strip.image.translationX,0f);g.findViewById<View>(R.id.raptor_game_primary).performClick() }
                 f.await("collision",10000) { f.onMain { stage.run.phase==RaptorPhase.OVER } }
-                f.onMain { assertEquals("5/5",strip.counter.text.toString());g.findViewById<View>(R.id.raptor_game_primary).performClick();assertEquals("1/5",strip.counter.text.toString());g.findViewById<View>(R.id.raptor_game_pause).performClick() }
+                f.onMain { assertEquals("5/5",strip.counter.text.toString());g.findViewById<View>(R.id.raptor_game_primary).performClick() }
+                f.await("retry reloads first photo") { f.onMain { strip.image.visibility == View.VISIBLE && strip.counter.text.toString() == "1/5" } }
+                f.onMain { g.findViewById<View>(R.id.raptor_game_pause).performClick() }
                 shot("photos-retry")
                 f.onMain { g.finish() };game=null
                 // A bound source can contain no decodable photos. It must use the same
@@ -176,6 +185,11 @@ class RaptorFinalUiTest {
             assertEquals(android.graphics.Color.RED,(strip.image.drawable as android.graphics.drawable.BitmapDrawable).bitmap.getPixel(5,5))
         }
         strip.present(99,"neutral",false);assertEquals("5/5",strip.counter.text.toString())
+        strip.bind(photos + photos.first(), "More than five photos")
+        strip.present(5, "groove", false)
+        assertEquals("6/6", strip.counter.text.toString())
+        assertEquals("The progress row stays bounded on a narrow screen", 5, strip.progress.childCount)
+        assertEquals("6", (strip.progress.getChildAt(4) as TextView).text.toString())
         for (missingName in listOf(null, "", "   ", "<unknown>")) {
             strip.bind(emptyList(), missingName)
             assertEquals(ins.targetContext.getString(R.string.raptor_unknown_album), strip.album.text.toString())

@@ -1,4 +1,4 @@
-# Raptor Radio final UI — local verification, 2026-11-29
+# Raptor Radio final UI — local verification, 2026-11-29–30
 
 ## Scope
 
@@ -13,7 +13,7 @@ Implementation assistance: Codex, directed by the user. No teammate approval is 
 - Pixel wordmark, compact score/scene and song/BPM rows, fixed album region, Pause/Mute/Jump ordering and expandable soundtrack selector. At 360dp width: stage 328×152dp, photo 328×136dp, controls 79/79/158×64dp with 6dp gaps. On short/narrow screens the enclosing page scrolls; controls do not reorder.
 - Each safely passed obstacle is a photo checkpoint. Five readable photos start at 1/5, reach 5/5 after four crossings, then retain the last image. Retry resets; paused and failed runs cannot advance. Playback loop time does not independently advance photos.
 - Only image translation animates, 140ms and at most 2dp. Animation scale zero uses immediate replacement. Photos never receive a scene tint. Album-name art replaces absent/unreadable photos, retaining identical geometry and hiding counter/progress. Names come from MediaStore or MediaMetadataRetriever, with the localized unknown-album fallback.
-- Album photo reads use only the selected album's existing PhotoScopeRepository sources and grants; no broad image-library scan. Up to five decodable images are retained. The generated APK does not include acceptance photographs (they are test-APK assets).
+- Album photo reads use only the selected album's existing PhotoScopeRepository sources and grants; no broad image-library scan. After v2 reconciliation, references retain the original ordering and images are decoded on demand, without capping the album at five. The progress row displays at most five numbered positions. The generated APK does not include acceptance photographs (they are test-APK assets).
 
 ## Verification
 
@@ -29,14 +29,30 @@ Evidence is in the sibling `output/raptor-radio-final-ui-20261129/` delivery dir
 
 Coverage inventory was regenerated without exclusions. Full cumulative coverage/whole-repository CI was not run for this local UI delivery; focused passing tests are not a claim of passing the cumulative 80% gate.
 
-## Outstanding integration limitation
+## v2 patch reconciliation — resolved November 30
 
-The requested v2 `Raptor-Photo-Checkpoints.patch` was absent from the available worktrees/downloads. Initial attempts to read its Library page timed out; on November 30 a longer browser timeout opened the page and revealed a signed-out ChatGPT session, so the file remained unavailable. Therefore this branch implements the requested photo behavior against the available album-scope APIs; it is **not a verified recovery or merge of that v2 patch**, and equivalence with its additional behavior/tests is unverified. Retain this limitation until that exact artifact is available for a diff and integration check. No other worktree's photo implementation was overwritten.
+Initial in-app-browser attempts timed out or reached a signed-out session. The user's exact Library link was subsequently opened in the existing signed-in Chrome profile and downloaded successfully. No authentication credentials or permissions were changed. The original file is retained in the November 30 delivery as `Raptor-Photo-Checkpoints-v2-original.patch`, SHA-256 `393C01FA62BFF6EC9C4AEB6FC71712C5897B8B1F1A105B6439212B4D9C5B10C5`.
 
-Technical review: Pass for the implemented/tested local scope; v2 patch reconciliation remains unverified.
-Tests: Passed (157 JVM, 18 focused device).
+The four patch commits (`ed31c7cd`, `68761d02`, `37b8961f`, `ec7bc99a`) were applied with `git am` to a separate detached reference worktree at the stated `8d474dc11278a30349a7b922b1b41f64c0dd108c` base. The replayed tip `c0c8dfdf` was merged into the UI branch. A dry application to the UI branch correctly reported add/add and context conflicts; no blind application or rewrite of the beat worktree occurred.
+
+Reconciliation decisions:
+
+| v2 behavior | Integrated result |
+| --- | --- |
+| Ordered album references and on-demand decoding | Retained in `RaptorAlbumPhotos`; sources follow saved scope order, directories sort by URI, duplicates/exclusions are respected. |
+| Compilation album artist snapshot resolution | Retained; only tracks with the same album ID and title may resolve the bound identity. |
+| Scope/grant validation and foreground reload | Retained; the v2 controller is adapted as `RaptorPhotoSession`, clearing stale images when the activity stops and reloading the earned position on return. |
+| Successful-obstacle counting | Keep the beat-aware `clearedCheckpoints` implementation; port the original four-crossing and long-run unit assertions to that field. Collision geometry is unchanged. |
+| Original photo widget/layout and tilt | Superseded by the approved fixed region and image-only 140ms/2dp translation. The frame, counter, stage and buttons stay stationary. |
+| Hide the whole panel without photos | Updated to the user's current requirement: real album-name art in the same region, counter/progress invisible. Missing and wholly undecodable sources are both tested. |
+| Original five-color gameplay test | Retained and adapted to the final view, current MediaStore identity and beat-aware jump timing. Adds foreground source removal/restoration; its old hidden-panel assertion now checks the visible album fallback. |
+
+The November 30 integrated build passes **158 JVM tests and 19 focused API 33 instrumentation tests**, including the recovered v2 test. The final-UI pair also passes at 320×720dp. Production coverage inventory now contains **106 files**, including the session controller, without exclusions. Whole-repository CI and cumulative measured coverage were not run for this local delivery.
+
+Technical review: Pass for the implemented/tested local scope; v2 reconciliation completed.
+Tests: Passed (158 JVM, 19 focused device; additional narrow-screen acceptance).
 CI: Not run.
-Ready for peer review: No — exact v2 patch reconciliation and current-branch CI remain.
+Ready for peer review: No — current-branch CI remains unexecuted.
 
 ## Decision
 
@@ -51,4 +67,6 @@ Use one stable album region and animate the ImageView alone, because photo/metad
 - Rebuilt the test APK successfully. Test source: `9078dc66503d0a67969d6902b089a210bc15fa1e`. Both acceptance methods passed on the disposable API 33 emulator at **360×800dp** and again at **320×720dp** (four successful test executions). Each normal-entry run traversed 1/5, 2/5, 3/5, 4/5, 5/5, pause, collision, retry and no-photo metadata fallback. Restored the emulator's original size/density after the runs. Production source/APK are unchanged, so the earlier 157 JVM and 18 focused instrumentation results remain applicable; these additional executions are not 4 new distinct tests.
 - New actual emulator captures and logs: `output/raptor-radio-final-ui-20261129/stability-20261130/{360dp,320dp}/`. Inspected the 360dp 5/5 and 320dp no-photo images; Jump is visible, rightmost and largest. The no-photo album `A` is still actual fixture metadata. No design image is used as execution evidence.
 
-Next: reconcile the exact v2 patch when accessible; finish phone runtime acceptance when the user makes the device available; run current-branch CI before formal peer review.
+The counts above describe the earlier pre-reconciliation APK. The v2 reconciliation section supersedes them for the new November 30 build. The phone still has the earlier installed preview: the new build has only been installed and tested on the emulator, since the user has not yet made the phone foreground available again.
+
+Next: finish phone runtime acceptance when the user makes the device available; run current-branch CI before formal peer review.

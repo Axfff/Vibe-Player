@@ -3,17 +3,25 @@ package com.iven.musicplayergo.photos
 import android.content.ContentValues
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.provider.MediaStore
 import android.view.View
 import android.view.ViewGroup
 import android.view.inspector.WindowInspector
 import android.widget.*
+import androidx.core.widget.doAfterTextChanged
+import androidx.test.core.app.ActivityScenario
+import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.iven.musicplayergo.R
 import com.iven.musicplayergo.covers.*
 import com.iven.musicplayergo.regression.RegressionFixture
+import com.iven.musicplayergo.extensions.toContentUri
+import com.iven.musicplayergo.raptor.RaptorRadioActivity
+import com.iven.musicplayergo.raptor.RaptorPhotoStrip
+import com.iven.musicplayergo.raptor.RaptorStageView
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -54,6 +62,117 @@ class PhotoAuthorizedFlowTest {
         instrumentation.waitForIdleSync()
         instrumentation.uiAutomation.waitForIdle(300, 5_000)
     }
+    @Test fun runnerRevealsFiveAuthorizedAlbumPhotosInOrder() {
+        RegressionFixture.open().use { f ->
+            val song = f.tracks.getValue("A")
+            val target = f.context.contentResolver.query(checkNotNull(song.id).toContentUri(),
+                arrayOf(MediaStore.Audio.Media.ALBUM_ID, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM),
+                null, null, null)!!.use {
+                check(it.moveToFirst()); CoverTarget.Album(it.getLong(0), it.getString(1), it.getString(2))
+            }
+            val folder = "RaptorPhotos_${System.nanoTime()}"
+            val colors = listOf(Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW, Color.CYAN)
+            val owned = mutableListOf<Uri>()
+            val resolver = f.context.contentResolver
+            try {
+                colors.forEachIndexed { index, color ->
+                    val uri = checkNotNull(resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues().apply {
+                        put(MediaStore.Images.Media.DISPLAY_NAME, "photo_$index.png")
+                        put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+                        put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/$folder/")
+                    }))
+                    owned += uri
+                    val image = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
+                    image.eraseColor(color)
+                    checkNotNull(resolver.openOutputStream(uri)).use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    image.recycle()
+                }
+                f.onActivity {
+                    PhotoSourcesDialogFragment.newInstance(target, folder).showNow(it.supportFragmentManager, "runner-sources")
+                }
+                f.onMain { click("添加照片") }
+                f.await("folder menu") { f.onMain { "选择照片文件夹" in texts() } }
+                f.onMain { click("选择照片文件夹"); click("选择目录") }
+                systemClick(f, "Pictures")
+                systemClick(f, folder)
+                f.await("owned folder opened") { PhotoSystemUi.nodes().any { it.text?.toString() == "Files in $folder" } }
+                systemClick(f, "USE THIS FOLDER")
+                systemClick(f, "ALLOW")
+                f.await("confirm album") { f.onMain { texts().any { it.contains("用于：$folder") } } }
+                f.onMain { click("添加") }
+                f.await("five readable pictures") { f.onMain { texts().any { it.contains("当前可用 5 张") } } }
+
+                val intent = RaptorRadioActivity.intent(f.context, checkNotNull(song.id).toContentUri(), song.title)
+                ActivityScenario.launch<RaptorRadioActivity>(intent).use { game ->
+                    fun awaitGame(label: String, test: (RaptorRadioActivity) -> Boolean) {
+                        f.await(label, 30_000) {
+                            var passed = false
+                            game.onActivity { passed = test(it) }
+                            passed
+                        }
+                    }
+                    fun pixel(activity: RaptorRadioActivity): Int? =
+                        (activity.findViewById<RaptorPhotoStrip>(R.id.raptor_game_photos).image.drawable as? BitmapDrawable)
+                            ?.bitmap?.getPixel(0, 0)
+                    awaitGame("first album photo") { pixel(it) == colors.first() }
+                    val repository = PhotoRepositories.get(f.context)
+                    val attached = repository.snapshot(target).second
+                    game.moveToState(Lifecycle.State.CREATED)
+                    attached.forEach { repository.remove(target, it.id) }
+                    game.moveToState(Lifecycle.State.RESUMED)
+                    awaitGame("foreground rechecks the album source") {
+                        val strip = it.findViewById<RaptorPhotoStrip>(R.id.raptor_game_photos)
+                        strip.image.visibility == View.GONE && strip.album.text.toString() == target.albumTitleSnapshot &&
+                            it.findViewById<View>(R.id.raptor_game_primary).isEnabled
+                    }
+                    game.moveToState(Lifecycle.State.CREATED)
+                    attached.forEach { repository.attach(target, repository.request(target), it) }
+                    game.moveToState(Lifecycle.State.RESUMED)
+                    awaitGame("restored album source shows its first photo") { pixel(it) == colors.first() }
+                    val seen = mutableListOf(colors.first())
+                    game.onActivity { activity ->
+                        val position = activity.findViewById<RaptorPhotoStrip>(R.id.raptor_game_photos).counter
+                        position.doAfterTextChanged { pixel(activity)?.let(seen::add) }
+                        activity.findViewById<TextView>(R.id.raptor_game_score).doAfterTextChanged {
+                            val run = activity.findViewById<RaptorStageView>(R.id.raptor_game_stage).run
+                            val next = run.obstacles.firstOrNull { it.x + it.w >= run.player.x }
+                            if (run.clearedCheckpoints < 4 && next != null && next.x - run.player.x <= 55f) {
+                                activity.findViewById<View>(R.id.raptor_game_jump).performClick()
+                            }
+                        }
+                        activity.findViewById<View>(R.id.raptor_game_primary).performClick()
+                    }
+                    // The physics caps elapsed time per frame. An unaccelerated emulator may
+                    // need more wall time for six obstacles; require progress at each checkpoint.
+                    for (count in 2..colors.size) {
+                        awaitGame("album photo $count/5") { seen.size >= count }
+                    }
+                    awaitGame("collision after all five jumps") {
+                        it.findViewById<TextView>(R.id.raptor_game_primary).text == it.getString(R.string.raptor_game_retry)
+                    }
+                    game.onActivity {
+                        assertEquals(colors, seen)
+                        assertEquals(it.getString(R.string.raptor_photo_count, 5, 5),
+                            it.findViewById<RaptorPhotoStrip>(R.id.raptor_game_photos).counter.text.toString())
+                        it.findViewById<View>(R.id.raptor_game_primary).performClick()
+                    }
+                    awaitGame("retry returns to first photo") { pixel(it) == colors.first() }
+                    game.onActivity { it.findViewById<View>(R.id.raptor_game_afterglow).performClick() }
+                    awaitGame("bundled music has no album photos") {
+                        val strip = it.findViewById<RaptorPhotoStrip>(R.id.raptor_game_photos)
+                        strip.visibility == View.VISIBLE && strip.image.visibility == View.GONE &&
+                            strip.album.visibility == View.VISIBLE && strip.counter.visibility == View.INVISIBLE &&
+                            strip.progress.visibility == View.INVISIBLE &&
+                            strip.album.text.toString() == it.getString(R.string.raptor_unknown_album)
+                    }
+                }
+            } finally {
+                PhotoRepositories.get(f.context).deleteTarget(target)
+                owned.forEach { resolver.delete(it, null, null) }
+            }
+        }
+    }
+
     @Test fun realTreeGrantBoundsScopeAndCropRechecksRevocation() {
         RegressionFixture.open().use { f ->
             val folder = "PhotoGrant_${System.nanoTime()}"

@@ -34,13 +34,19 @@ class RaptorRadioActivity : AppCompatActivity() {
         val timeline: RaptorTimeline,
         val course: RaptorBeatCourse?,
         val playback: RaptorPlayback,
-        val album: RaptorAlbumPhotos
+        val albumName: String?
     )
 
     private lateinit var binding: RaptorRadioActivityBinding
     private val analyzer by lazy { RaptorTrackAnalyzer(applicationContext) }
     private val preferences by lazy { getSharedPreferences("raptor_radio", MODE_PRIVATE) }
     private val run = RaptorRun()
+    private val photoSession by lazy {
+        RaptorPhotoSession(binding.raptorGamePhotos, lifecycleScope, ::updateControls) {
+            run.phase == RaptorPhase.RUNNING
+        }
+    }
+    private var foreground = false
     private var track: PreparedTrack? = null
     private var pendingSelection: Selection? = null
     private var loadJob: Job? = null
@@ -120,6 +126,22 @@ class RaptorRadioActivity : AppCompatActivity() {
         selectTrack(restored ?: librarySong ?: afterglow)
     }
 
+    override fun onStart() {
+        super.onStart()
+        foreground = true
+        if (pendingSelection == null) refreshPhotos()
+    }
+
+    override fun onStop() {
+        foreground = false
+        photoSession.select(null, track?.albumName, 0)
+        super.onStop()
+    }
+
+    private fun refreshPhotos() {
+        photoSession.select(track?.selection?.uri, track?.albumName, run.clearedCheckpoints)
+    }
+
     override fun onPause() {
         pauseRun()
         saveBest()
@@ -160,8 +182,10 @@ class RaptorRadioActivity : AppCompatActivity() {
         pauseRun()
         val revision = ++loadRevision
         loadJob?.cancel()
+        photoSession.select(null, track?.albumName, 0)
         if (track?.selection == selection) {
             pendingSelection = null
+            if (foreground) refreshPhotos()
             updateTrackLabel()
             updateControls()
             showStatus(null)
@@ -180,14 +204,13 @@ class RaptorRadioActivity : AppCompatActivity() {
             try {
                 val title = selection.title ?: displayName(selection.uri)
                 val analysis = analyzer.analyze(selection.uri)
-                val album = loadRaptorAlbum(this@RaptorRadioActivity, selection.uri)
+                val albumName = loadRaptorAlbumName(this@RaptorRadioActivity, selection.uri)
                 playback.prepare(selection.uri, analysis.durationSeconds)
                 ensureActive()
                 playback.muted = muted
                 track?.playback?.close()
                 val course = RaptorBeatCourse.from(playback.excerptDurationSeconds, analysis.beats)
-                track = PreparedTrack(selection, title, analysis.bpm, RaptorTimeline(analysis), course, playback, album)
-                binding.raptorGamePhotos.bind(album.photos, album.name)
+                track = PreparedTrack(selection, title, analysis.bpm, RaptorTimeline(analysis), course, playback, albumName)
                 binding.raptorGameChoicesPanel.isVisible = false
                 saveBest()
                 run.reset(course)
@@ -200,6 +223,7 @@ class RaptorRadioActivity : AppCompatActivity() {
                 if (track?.playback !== playback) playback.close()
                 if (loadRevision == revision) {
                     pendingSelection = null
+                    if (foreground) refreshPhotos()
                     updateTrackLabel()
                     updateControls()
                     renderFrame()
@@ -221,7 +245,7 @@ class RaptorRadioActivity : AppCompatActivity() {
 
     private fun startRun() {
         val current = track ?: return
-        if (pendingSelection != null || run.phase == RaptorPhase.RUNNING ||
+        if (pendingSelection != null || photoSession.preparing || run.phase == RaptorPhase.RUNNING ||
             !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         if (run.phase != RaptorPhase.PAUSED) current.playback.rewind()
         if (track !== current) return
@@ -257,7 +281,7 @@ class RaptorRadioActivity : AppCompatActivity() {
         pauseRun()
         track?.playback?.close()
         track = null
-        binding.raptorGamePhotos.bind(emptyList(), null)
+        photoSession.select(null, null, 0)
         run.reset()
         showStatus(R.string.raptor_game_load_error)
         updateTrackLabel()
@@ -284,7 +308,7 @@ class RaptorRadioActivity : AppCompatActivity() {
         binding.raptorGameOverlay.isVisible = !running
         binding.raptorGamePause.isEnabled = running
         binding.raptorGameJump.isEnabled = running
-        binding.raptorGamePrimary.isEnabled = !running && pendingSelection == null && track != null
+        binding.raptorGamePrimary.isEnabled = !running && pendingSelection == null && track != null && !photoSession.preparing
         val (message, action) = when (run.phase) {
             RaptorPhase.PAUSED -> R.string.raptor_game_paused to R.string.raptor_game_resume
             RaptorPhase.OVER -> R.string.raptor_game_over to R.string.raptor_game_retry
@@ -298,6 +322,7 @@ class RaptorRadioActivity : AppCompatActivity() {
         val signal = track?.timeline?.signalAt(seconds) ?: RaptorSignal()
         val motionEnabled = Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
         binding.raptorGamePhotos.present(run.clearedCheckpoints, signal.theme, run.phase == RaptorPhase.RUNNING && motionEnabled)
+        if (foreground && pendingSelection == null) photoSession.update(run.clearedCheckpoints)
         binding.raptorGameStage.present(run,
             if (run.phase == RaptorPhase.RUNNING && motionEnabled) signal else signal.copy(pulse = 0f))
         if (displayedScore != run.score) {

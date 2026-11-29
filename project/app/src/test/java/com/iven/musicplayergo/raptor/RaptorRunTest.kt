@@ -33,6 +33,7 @@ class RaptorRunTest {
         val run = RaptorRun().apply { phase = RaptorPhase.RUNNING }
         repeat(180) { run.step(1f / 60f) }
         assertEquals(RaptorPhase.OVER, run.phase)
+        assertEquals(0, run.clearedCheckpoints)
         assertEquals(33, run.score)
         assertEquals(2.233333f, run.time, 0.0001f)
         assertEquals(269.8146f, run.travel, 0.002f)
@@ -64,6 +65,31 @@ class RaptorRunTest {
     }
 
     @Test
+    fun fourSuccessfulCrossingsAdvanceExactlyOnceEachAndRetryStartsOver() {
+        val run = RaptorRun().apply { phase = RaptorPhase.RUNNING }
+        for (expected in 1..4) {
+            val obstacle = run.obstacles.first { it.x + it.w >= run.player.x }
+            while (obstacle.x - run.player.x > 50f) run.step(1f / 120f)
+            assertTrue(run.jump())
+            while (obstacle.x + obstacle.w >= run.player.x) {
+                assertEquals(expected - 1, run.clearedCheckpoints)
+                assertEquals(RaptorPhase.RUNNING, run.phase)
+                run.step(1f / 120f)
+            }
+            assertEquals(expected, run.clearedCheckpoints)
+            run.phase = RaptorPhase.PAUSED
+            repeat(30) { run.step(1f / 30f) }
+            assertEquals(expected, run.clearedCheckpoints)
+            run.phase = RaptorPhase.RUNNING
+        }
+        repeat(300) { run.step(1f / 60f) }
+        assertEquals(RaptorPhase.OVER, run.phase)
+        assertEquals(4, run.clearedCheckpoints)
+        run.reset()
+        assertEquals(0, run.clearedCheckpoints)
+    }
+
+    @Test
     fun aLongFrameCannotTeleportPastTheFirstObstacle() {
         val run = RaptorRun().apply { phase = RaptorPhase.RUNNING }
         repeat(133) { run.step(1f / 60f) }
@@ -92,6 +118,7 @@ class RaptorRunTest {
         assertEquals(RaptorPhase.RUNNING, run.phase)
         assertEquals(setOf("crystal", "spike"), encounteredKinds)
         assertEquals(80, jumps)
+        assertEquals(80, run.clearedCheckpoints)
         assertEquals(1959, run.score)
     }
 }

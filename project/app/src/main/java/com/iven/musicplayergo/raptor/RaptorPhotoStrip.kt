@@ -87,24 +87,34 @@ class RaptorPhotoStrip @JvmOverloads constructor(context: Context, attrs: Attrib
         stopMotion()
         photos = bitmaps
         shownIndex = -1
+        image.setImageDrawable(null)
         album.text = albumName?.trim()?.takeIf { it.isNotEmpty() && it != "<unknown>" }
             ?: context.getString(R.string.raptor_unknown_album)
-        val hasPhotos = photos.isNotEmpty()
+        showPhotoMode(photos.isNotEmpty())
+        setPhotoCount(photos.size)
+        present(0, theme, false)
+    }
+
+    private fun showPhotoMode(hasPhotos: Boolean) {
         title.setText(if (hasPhotos) R.string.raptor_album_photos else R.string.raptor_album)
         image.isVisible = hasPhotos
         album.isVisible = !hasPhotos
         motif.isVisible = !hasPhotos
         counter.visibility = if (hasPhotos) VISIBLE else INVISIBLE
         progress.visibility = if (hasPhotos) VISIBLE else INVISIBLE
+    }
+
+    private fun setPhotoCount(count: Int) {
+        val visibleCount = count.coerceAtMost(5)
+        if (progress.childCount == visibleCount) return
         progress.removeAllViews()
-        photos.forEachIndexed { index, _ ->
+        repeat(visibleCount) { index ->
             progress.addView(TextView(context).apply {
                 text = "${index + 1}"
                 gravity = Gravity.CENTER
                 textSize = 12f
             }, LayoutParams(0, dp(20), 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
         }
-        present(0, theme, false)
     }
 
     internal fun present(checkpoints: Int, scene: String, animate: Boolean) {
@@ -113,22 +123,22 @@ class RaptorPhotoStrip @JvmOverloads constructor(context: Context, attrs: Attrib
             album.setTextColor(RaptorSceneArt.accent(theme))
             motif.invalidate()
         }
-        if (photos.isEmpty()) { image.setImageDrawable(null); return }
+        if (photos.isEmpty()) return
         val index = checkpoints.coerceIn(0, photos.lastIndex)
         if (shownIndex == index) return
+        showPhoto(photos[index], index, photos.size, animate)
+    }
+
+    /** Lazy v2 photo loading shares this fixed frame with the metadata fallback. */
+    internal fun showPhoto(bitmap: Bitmap, index: Int, total: Int, animate: Boolean) {
         val changed = shownIndex >= 0
         shownIndex = index
         stopMotion()
+        showPhotoMode(true)
+        setPhotoCount(total)
         image.clearColorFilter()
-        image.setImageBitmap(photos[index])
-        counter.text = context.getString(R.string.raptor_photo_count, index + 1, photos.size)
-        image.contentDescription = "${title.text} ${counter.text}"
-        for (i in 0 until progress.childCount) {
-            (progress.getChildAt(i) as TextView).apply {
-                setTextColor(if (i == index) 0xFF08121B.toInt() else 0xFFFFF2DE.toInt())
-                setBackgroundColor(if (i == index) 0xFFFFF2DE.toInt() else 0xFF3C4851.toInt())
-            }
-        }
+        image.setImageBitmap(bitmap)
+        updatePosition(index, total)
         val enabled = if (Build.VERSION.SDK_INT >= 26) ValueAnimator.areAnimatorsEnabled()
             else Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
         if (changed && animate && enabled) {
@@ -136,6 +146,20 @@ class RaptorPhotoStrip @JvmOverloads constructor(context: Context, attrs: Attrib
             shake = ObjectAnimator.ofFloat(image, "translationX", 0f, offset, -offset, offset / 2, 0f).apply {
                 duration = 140
                 start()
+            }
+        }
+    }
+
+    internal fun updatePosition(index: Int, total: Int) {
+        setPhotoCount(total)
+        counter.text = context.getString(R.string.raptor_photo_count, index + 1, total)
+        image.contentDescription = "${title.text} ${counter.text}"
+        val first = (index - 2).coerceIn(0, maxOf(0, total - progress.childCount))
+        for (i in 0 until progress.childCount) {
+            (progress.getChildAt(i) as TextView).apply {
+                text = "${first + i + 1}"
+                setTextColor(if (first + i == index) 0xFF08121B.toInt() else 0xFFFFF2DE.toInt())
+                setBackgroundColor(if (first + i == index) 0xFFFFF2DE.toInt() else 0xFF3C4851.toInt())
             }
         }
     }
