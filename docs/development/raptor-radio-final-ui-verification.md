@@ -31,7 +31,7 @@ Coverage inventory was regenerated without exclusions. Full cumulative coverage/
 
 ## Outstanding integration limitation
 
-The requested v2 `Raptor-Photo-Checkpoints.patch` was absent from the available worktrees/downloads. Two attempts to read its Library page timed out. Therefore this branch implements the requested photo behavior against the available album-scope APIs; it is **not a verified recovery or merge of that v2 patch**, and equivalence with its additional behavior/tests is unverified. Retain this limitation until that exact artifact is available for a diff and integration check. No other worktree's photo implementation was overwritten.
+The requested v2 `Raptor-Photo-Checkpoints.patch` was absent from the available worktrees/downloads. Initial attempts to read its Library page timed out; on November 30 a longer browser timeout opened the page and revealed a signed-out ChatGPT session, so the file remained unavailable. Therefore this branch implements the requested photo behavior against the available album-scope APIs; it is **not a verified recovery or merge of that v2 patch**, and equivalence with its additional behavior/tests is unverified. Retain this limitation until that exact artifact is available for a diff and integration check. No other worktree's photo implementation was overwritten.
 
 Technical review: Pass for the implemented/tested local scope; v2 patch reconciliation remains unverified.
 Tests: Passed (157 JVM, 18 focused device).
@@ -41,3 +41,14 @@ Ready for peer review: No — exact v2 patch reconciliation and current-branch C
 ## Decision
 
 Use one stable album region and animate the ImageView alone, because photo/metadata availability must not move the jump control. Owner: user-directed, Codex-assisted implementation. Action: this source commit, related PR #82. Verification: RaptorFinalUiTest and RaptorMotionTest. The independent branch preserves the beat course and the latest analysis fixes rather than assuming the historical PR base is current.
+
+## November 30 continuation
+
+- The user's connected physical device identifies as model `25102RKBEC`, Android 17 / API 37, 1200×2608 at density 480. Both the delivered APK and its test APK installed successfully under the isolated preview package. Audio access was granted through the system prompt. Launch attempts did not keep the app in the foreground; the user then explicitly selected **checks that do not operate the phone**. No subsequent phone interaction was performed. Physical-device gameplay, screenshots and audible playback remain **Not run**; installation is not reported as runtime acceptance.
+- Desktop APK inspection confirmed the original SHA-256 `FEB45326EFE156201A3279606F0CA70BC989AC223F52DF651BDF15D259F7C855`, min SDK 21, target SDK 33 and packaged `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` native libraries. This is not a claim that API 37 behavior has passed.
+- Strengthened `RaptorFinalUiTest`: compare actual screen rectangles for the stage, photo frame and all three controls before/after photo progression and metadata fallback. The previous child-relative Jump `top` assertion could miss movement of its whole parent row. Also cover blank/whitespace/MediaStore-unknown album names and retain a real album name across all four themes without counter/progress.
+- The first rerun exposed a test-only fixed-360dp assumption on the emulator's default 411dp width. Replaced it with responsive width/aspect assertions, 136dp photo height, 64dp controls and 6dp gaps. Retained the failed log at `verification/raptor-ui-build/stability-device.log`.
+- Rebuilt the test APK successfully. Test source: `9078dc66503d0a67969d6902b089a210bc15fa1e`. Both acceptance methods passed on the disposable API 33 emulator at **360×800dp** and again at **320×720dp** (four successful test executions). Each normal-entry run traversed 1/5, 2/5, 3/5, 4/5, 5/5, pause, collision, retry and no-photo metadata fallback. Restored the emulator's original size/density after the runs. Production source/APK are unchanged, so the earlier 157 JVM and 18 focused instrumentation results remain applicable; these additional executions are not 4 new distinct tests.
+- New actual emulator captures and logs: `output/raptor-radio-final-ui-20261129/stability-20261130/{360dp,320dp}/`. Inspected the 360dp 5/5 and 320dp no-photo images; Jump is visible, rightmost and largest. The no-photo album `A` is still actual fixture metadata. No design image is used as execution evidence.
+
+Next: reconcile the exact v2 patch when accessible; finish phone runtime acceptance when the user makes the device available; run current-branch CI before formal peer review.
