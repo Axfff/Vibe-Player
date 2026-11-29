@@ -17,7 +17,7 @@ Implementation assistance: Codex, directed by the user. No teammate approval is 
 
 ## Verification
 
-Production/test source commit: `234eeeaf7bb2f9f6391438a33ada4ed6b0657547`. Later evidence/scope-only commits do not change the APK source.
+Historical November 29 production/test source commit: `234eeeaf7bb2f9f6391438a33ada4ed6b0657547`. The integrated November 30 source and delivery supersede that APK as described below.
 
 Environment: Windows, JDK 17.0.20.1, Gradle 8.0, AGP 8.0.2, Kotlin 1.8.21, compile SDK 33 / Build Tools 30.0.3. Used the pre-existing offline dependency cache (including ONNX AAR) and local init script. The init script changes only the debug application ID to `com.iven.musicplayergo.raptor.finalui.debug`, allowing side-by-side installation; the ordinary debug ID had a signing conflict. Existing installation/data were not deleted.
 
@@ -48,6 +48,8 @@ Reconciliation decisions:
 | Original five-color gameplay test | Retained and adapted to the final view, current MediaStore identity and beat-aware jump timing. Adds foreground source removal/restoration; its old hidden-panel assertion now checks the visible album fallback. |
 
 The November 30 integrated build passes **158 JVM tests and 19 focused API 33 instrumentation tests**, including the recovered v2 test. The final-UI pair also passes at 320×720dp. Production coverage inventory now contains **106 files**, including the session controller, without exclusions. Whole-repository CI and cumulative measured coverage were not run for this local delivery.
+
+Integrated source/merge commit: `60002adb727ddfbd5be2f1058d1ab2b6acc8e42c`. APK SHA-256: `44958806443AA81C0EE8AE57FB24A4580A8BCECF52B2E58FE69EF41DCA9F1B42`. Delivery directory: `output/raptor-radio-final-ui-20261130/`. The final screenshot capture test waits for rendered frames before capture; the pair passes again at 360×800dp. The 19-test run, narrow pair and final capture pair are logged separately rather than presented as 23 distinct tests. Actual captures show a running game with a full-color photo, the fifth photo, retry, real album metadata with no source or wholly corrupt photos, and the 320dp layout.
 
 Technical review: Pass for the implemented/tested local scope; v2 reconciliation completed.
 Tests: Passed (158 JVM, 19 focused device; additional narrow-screen acceptance).
