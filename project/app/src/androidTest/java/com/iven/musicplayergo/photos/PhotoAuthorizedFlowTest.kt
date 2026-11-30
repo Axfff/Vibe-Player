@@ -137,7 +137,13 @@ class PhotoAuthorizedFlowTest {
                         activity.findViewById<TextView>(R.id.raptor_game_score).doAfterTextChanged {
                             val run = activity.findViewById<RaptorStageView>(R.id.raptor_game_stage).run
                             val next = run.obstacles.firstOrNull { it.x + it.w >= run.player.x }
-                            if (run.clearedCheckpoints < 4 && next != null && next.x - run.player.x <= 55f && run.jumpsUsed == 0) {
+                            // Use the supported second jump over the obstacle. A single
+                            // scripted jump can land on the tall third obstacle at 29 ms
+                            // display intervals, even though the 16/33 ms runs succeed.
+                            val gap = next?.let { it.x - run.player.x }
+                            val shouldJump = gap != null && ((gap <= 55f && run.jumpsUsed == 0) ||
+                                (gap <= 10f && run.jumpsUsed == 1))
+                            if (run.clearedCheckpoints < 4 && shouldJump) {
                                 activity.findViewById<View>(R.id.raptor_game_jump).performClick()
                             }
                         }
