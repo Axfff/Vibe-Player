@@ -1,5 +1,7 @@
 # Raptor Radio final UI — local verification, 2026-11-29–30
 
+The final November 30 playback/photo-actions delivery at the end of this record supersedes earlier phone-access limitations and APK hashes. Earlier results and failed attempts remain historical evidence.
+
 ## Scope
 
 Implement the two approved November 29 designs on the existing Android runner. The user's current approval supersedes the older HANDOFF.txt waiting-for-selection status. Related work: [PR #81](https://github.com/Axfff/Vibe-Player/pull/81), [PR #82](https://github.com/Axfff/Vibe-Player/pull/82).
@@ -74,3 +76,45 @@ Use one stable album region and animate the ImageView alone, because photo/metad
 The counts above describe the earlier pre-reconciliation APK. The v2 reconciliation section supersedes them for the new November 30 build. The phone still has the earlier installed preview: the new build has only been installed and tested on the emulator, since the user has not yet made the phone foreground available again.
 
 Next: finish phone runtime acceptance when the user makes the device available; run current-branch CI before formal peer review.
+
+## November 30 playback modes and song-photo actions
+
+Scope: the user subsequently authorized physical-device testing and requested default Playback mode, a separate Play mode, airborne repeat jumps, continuous playlist transitions, and photo-frame actions using the existing recommendation workflow. The older no-phone-interaction instruction was explicitly superseded. Related implementation remains PR #82, with analysis from PR #81; no remote PR or main branch was modified.
+
+Implemented:
+
+- Playback mode keeps audio running on collision and resumes the runner after three seconds at the current musical position. Play mode pauses audio and waits for retry. Pause and mode changes cancel recovery. The default is Playback; subsequent choices persist.
+- Two airborne jumps, replenished on landing. Original collision geometry remains unchanged. Following the library observes its prepared player without replacing its queue or callbacks; natural completion and manual/rapid skips update the runner atomically after analysis, with a 180ms stage fade. Leaving an attached Playback session keeps library audio playing.
+- The photo frame opens song rename, source selection and AI recommendation. Rename changes the app's display name, updates library reads/current playback metadata, and leaves embedded album tags intact. Song-specific source scopes override album sources; otherwise existing album photos remain available. A recommendation moves the chosen original image to the front, retains other photos and rejects stale callbacks. Playback audio continues through dialogs, the real system picker and model inference.
+- Foreground running/recovery/editing keeps the screen awake; it does not alter the phone's lock settings. Test fixtures create and delete only their own media and restore the individual preferences they change. The reset-based regression fixture is guarded to run only on an emulator.
+
+Decision: select two jumps to keep airborne timing predictable; use the existing player for a running playlist to avoid audio gaps; store song photos separately to avoid changing other songs' album bindings. Owner: user-directed, Codex-assisted implementation. Action: this independent branch, related PR #82. Verification: `RaptorModesTest`, `RaptorPlaylistDeviceTest`, `RaptorPhotoActionsDeviceTest` and the retained final-UI/checkpoint tests.
+
+Device compatibility: the original ONNX Runtime 1.20.0 preview repeatedly triggered an Android 17 native-page compatibility dialog. The optional `-PmodernOnnxPreview=true` build uses ONNX Runtime 1.22.0 (AAR manifest min SDK 24) and compressed JNI libraries; inspected arm64 ELF LOAD alignment is 16KB. The default build retains API 21 / ONNX 1.20.0. No AGP/Gradle/SDK upgrade or warning suppression was used. The delivered modern preview runs on the connected API 37 phone, whose actual page size is 4096 bytes; this is not a 16KB-hardware test. References: [Android page-size guidance](https://developer.android.com/guide/practices/page-sizes), [ONNX Runtime compatibility report](https://github.com/microsoft/onnxruntime/issues/25859).
+
+The APK does not bundle recommendation models. For actual phone inference, the existing evaluated audio and photo ONNX files were staged into this isolated app's external test directory and imported through `PhotoModelStore` checksum validation. The verified models remain installed for the user's experience. A fresh installation on another device still needs the existing model setup. No photos or audio were sent to a network AI service.
+
+Delivery directory: `output/raptor-radio-playback-20261130/`. Package: `com.iven.musicplayergo.raptor.finalui.debug`. APK SHA-256: `60FEFABFA576E2C6368D8A1CBADD59AAC1B10FB67AE17ABFB33C50E40B7F5E71`. Local toolchain/cache is as recorded above. Both modern-preview and default builds, including all **160 JVM tests**, passed. Build logs: `verification/raptor-ui-build/photo-actions-modern-build-v4.log` and `photo-actions-default-build.log`.
+
+Physical acceptance uses the normal MainActivity → Raptor Radio entry on the authorized API 37 phone. Its runtime captures are actual UiAutomation screenshots. The no-photo label is the real ID3 TALB of an owned test MP3, different from its song title. Music continuity assertions check the actual MediaPlayer playing flag and advancing position; audible quality was not independently audited by ear.
+
+Final production source: `7f6c2a95bbaedbbe3ebbb03eafbb154966f9e3cb` (photo actions `422bfade`, modes/playlist `3fababbe`). Final test-only synchronization follow-up: `dc5d6dd6`. The installed phone base.apk SHA-256 was read through ADB and exactly matches the delivery APK above. The beat worktree remains clean at `f0eb3c42c6a33d987ae540fbc7f365dd91c2240c`.
+
+| Check | Observed result and evidence |
+| --- | --- |
+| Physical playback/play modes | Both `RaptorModesTest` methods pass in `verification/raptor-phone/phone-final-v4.log`: actual audio clock advances during collision, recovery is approximately three seconds, Play mode stops, retry resets, pause/mode changes cancel recovery. MIUI's one-time test-helper launch confirmation was accepted; no persistent security setting was changed. |
+| Physical playlist and rename | `RaptorPlaylistDeviceTest` passes in the same log: two jumps and rejected third tap; airborne A→B, recovery B→C, rapid C→B→A, natural A→B; same Jump rectangle; actual album metadata; rename updates game/player/library without seeking; library keeps playing after leaving. |
+| Physical five photos and real AI | `photo-actions-phone-v5.log`: one complete passing test, 19.214s. Real DocumentsUI folder consent, all five counter values, collision/retry, active audio during rename/picker/inference, verified local ONNX inference and confirmed first-photo selection. Screenshots: `phone-photos-running.png`, `phone-photos-1-of-5.png`, `phone-photos-5-of-5.png`, `phone-photos-retry.png`, `phone-ai-recommendations.png`. |
+| API 33 Raptor regression | The 360dp cold-start batch passes 21 of 22 tests; its one fixed-delay MediaPlayer sampling assertion is superseded by the complete passing `photo-actions-emulator-final-v6.log` (21.313s). All **22 distinct Raptor methods** have final passing evidence. This is not described as one clean 22-test batch. |
+| Existing album-source and playlist regressions | Both `PhotoAuthorizedFlowTest` methods and all 12 `PlaylistRecoveryRegressionTest` methods pass in `related-emulator-final.log`. The extra photo-actions method in that 15-test batch initially fails at the same clock sample; the v6 rerun resolves it. **36 distinct emulator methods** have passing final evidence across these runs. |
+| Small screen and themes | Both `RaptorFinalUiTest` methods pass at 360×800dp in the cold batch and at 320×720dp in `narrow-final-320dp.log`. Actual image/frame/stage/control rectangles stay stable through 1/5→5/5, retry, absent and corrupt photos. Four themes retain photo colors; missing album metadata uses Unknown Album. The emulator's original 1080×2400 / density 420 settings were restored. |
+| Inventory | `scope-final.log`: 108 production files, no new exclusions (83 Android, 12 backend, 9 runner, 4 web). This validates inventory, not measured coverage. |
+
+Retained failures and fixes: the phone's DocumentsUI places the folder name in its message rather than title, and animates the consent button. The test now validates the exact owned folder anywhere in the consent dialog, waits for idle and uses the visible button's accessibility click. A missed coordinate tap in the v4 combined phone run is retained; v5 passes the entire photo flow. Long-lived emulator runs accumulated empty owned photo directories and produced inconsistent audio position samples. Only empty test directories were removed, the emulator was cold-booted without `-no-audio`, and modes/UI were rerun. The photo-actions harness now observes an advancing clock within a bounded two-second window while asserting `isPlaying` on every sample, rather than assuming one sample after exactly 500ms is fresh. No product assertion or audio behavior was removed. Initial batch/focused failures remain in the delivery logs.
+
+Technical review: Pass for local implemented scope; source identity, grant/revision validation, lifecycle/audio ownership, rename metadata isolation and original collision bounds reviewed.
+Tests: Passed for 160 JVM methods, 36 distinct focused emulator methods (with documented reruns), four physical acceptance methods and the additional 320dp pair.
+CI: Not run; whole-repository CI and the cumulative measured 80% gate remain unexecuted.
+Ready for peer review: No — current-branch CI remains unexecuted.
+
+Next: run current-branch CI before formal peer review. No further phone action is needed for this local delivery.
