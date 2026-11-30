@@ -161,6 +161,27 @@ class MediaPlayerHolder:
 
     // Media player
     private lateinit var mediaPlayer: MediaPlayer
+    private var playerPrepared = false
+    private var raptorMuted = false
+
+    /** Read on the main thread. Observers never replace the library's UI callbacks. */
+    data class PlaybackSnapshot(val song: Music, val positionMs: Int, val playing: Boolean)
+
+    fun playbackSnapshot(): PlaybackSnapshot? {
+        val song = currentSong ?: return null
+        if (!isMediaPlayer || !playerPrepared || isCurrentSongFM || isUnavailablePlaylistPlayer || isSongFromPrefs) return null
+        return try { PlaybackSnapshot(song, mediaPlayer.currentPosition, mediaPlayer.isPlaying) }
+        catch (_: IllegalStateException) { null }
+    }
+
+    /** Temporary game mute, independent of the user's saved precise volume. */
+    fun setRaptorMuted(muted: Boolean) {
+        raptorMuted = muted
+        if (playerPrepared) {
+            if (GoPreferences.getPrefsInstance().isPreciseVolumeEnabled) setPreciseVolume(currentVolumeInPercent)
+            else mediaPlayer.setVolume(if (muted) 0f else 1f, if (muted) 0f else 1f)
+        }
+    }
     private val playbackProgressHandler = Handler(Looper.getMainLooper())
     private var mSeekBarPositionUpdateTask: Runnable? = null
 
@@ -312,6 +333,19 @@ class MediaPlayerHolder:
     }
 
     fun getCurrentAlbumSize() = mPlayingSongs?.size ?: 0
+
+    /** Refresh labels only; never replace, prepare or seek the active player. */
+    fun refreshDisplayName(context: Context) {
+        if (isCurrentSongFM) return
+        val song = currentSong ?: return
+        val id = song.id ?: return
+        val uri = android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id)
+        val title = com.iven.musicplayergo.utils.SongNames.display(context, uri, song.title)
+        if (title != song.title) {
+            currentSong = song.copy(title = title)
+            if (playerPrepared) updateMediaSessionMetaData()
+        }
+    }
 
     private fun openAudioEffectSession() {
         val sessionId = mediaPlayer.audioSessionId
@@ -675,7 +709,7 @@ class MediaPlayerHolder:
      * not the constructor.
      */
     fun initMediaPlayer(song: Music?, forceReset: Boolean) {
-
+        playerPrepared = false
         cancelPlaylistRecovery()
         val attempt = ++mediaAttempt
         val recoverPlaylistFailure = isStandalonePlaylist
@@ -756,6 +790,7 @@ class MediaPlayerHolder:
     private fun handlePlaylistFailure(song: Music?, attempt: Long) {
         // prepare() can both throw and dispatch onError. Count that attempt exactly once.
         if (!isStandalonePlaylist || attempt != mediaAttempt || failedPlaylistAttempt == attempt) return
+        playerPrepared = false
         failedPlaylistAttempt = attempt
         state = GoConstants.PAUSED
         stopUpdatingCallbackWithPosition()
@@ -845,6 +880,9 @@ class MediaPlayerHolder:
     override fun onPrepared(mp: MediaPlayer) {
 
         if (mp !== mediaPlayer || isUnavailablePlaylistPlayer) return
+        playerPrepared = true
+        refreshDisplayName(mPlayerService)
+        setRaptorMuted(raptorMuted)
 
         if (currentSong?.startFrom != 0 && !isCurrentSongFM) {
             mediaPlayer.seekTo(currentSong?.startFrom!!)
@@ -996,6 +1034,8 @@ class MediaPlayerHolder:
     }
 
     fun release() {
+        playerPrepared = false
+        raptorMuted = false
         cancelPlaylistRecovery()
         mediaAttempt++
         if (isMediaPlayer) {
@@ -1178,11 +1218,11 @@ class MediaPlayerHolder:
                 stopPlaybackService(stopPlayback = true, fromUser = false, fromFocus = true)
                 pauseMediaPlayer()
             }
-            AUDIO_NO_FOCUS_CAN_DUCK -> mediaPlayer.setVolume(VOLUME_DUCK, VOLUME_DUCK)
+            AUDIO_NO_FOCUS_CAN_DUCK -> mediaPlayer.setVolume(if (raptorMuted) 0f else VOLUME_DUCK, if (raptorMuted) 0f else VOLUME_DUCK)
             else -> {
                 if (sRestoreVolume) {
                     sRestoreVolume = false
-                    mediaPlayer.setVolume(VOLUME_NORMAL, VOLUME_NORMAL)
+                    mediaPlayer.setVolume(if (raptorMuted) 0f else VOLUME_NORMAL, if (raptorMuted) 0f else VOLUME_NORMAL)
                 }
                 // If we were playing when we lost focus, we need to resume playing.
                 if (sPlayOnFocusGain) {
@@ -1218,7 +1258,7 @@ class MediaPlayerHolder:
                 if (percent == 100) return 1f
                 return (1 - (ln((101 - percent).toFloat()) / ln(101f)))
             }
-            val new = volFromPercent(percent)
+            val new = if (raptorMuted) 0f else volFromPercent(percent)
             mediaPlayer.setVolume(new, new)
         }
     }

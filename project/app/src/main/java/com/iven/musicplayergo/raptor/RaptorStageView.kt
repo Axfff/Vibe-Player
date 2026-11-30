@@ -23,12 +23,15 @@ class RaptorStageView @JvmOverloads constructor(
     // Each shape uses integer world coordinates for the stepped pixel-art edges.
     private val paint = Paint().apply { isAntiAlias = false }
     private val ridge = Path()
-    private var run = RaptorRun()
+    internal var run = RaptorRun()
+        private set
     private var palette = neutralPalette
     private var pulse = 0f
+    private var theme = "neutral"
 
     internal fun present(run: RaptorRun, signal: RaptorSignal) {
         this.run = run
+        theme = signal.theme
         palette = scenePalettes[signal.theme] ?: neutralPalette
         pulse = if (signal.pulse.isFinite()) signal.pulse.coerceIn(0f, 1f) else 0f
         invalidate()
@@ -53,8 +56,8 @@ class RaptorStageView @JvmOverloads constructor(
         canvas.scale(scale, scale)
         canvas.clipRect(0f, 0f, RAPTOR_WORLD_WIDTH, RAPTOR_WORLD_HEIGHT)
 
-        drawSky(canvas, run.travel)
-        drawSun(canvas)
+        drawSky(canvas)
+        if (theme != "surge") drawSun(canvas)
         drawTerrain(canvas, run.travel)
         drawGround(canvas, run.travel)
         run.obstacles.forEach { drawObstacle(canvas, it) }
@@ -62,18 +65,9 @@ class RaptorStageView @JvmOverloads constructor(
         canvas.restoreToCount(saved)
     }
 
-    private fun drawSky(canvas: Canvas, travel: Float) {
+    private fun drawSky(canvas: Canvas) {
         gradient(canvas, palette.skyFill, 0f, 0f, RAPTOR_WORLD_WIDTH, RAPTOR_GROUND)
-        val offset = travel * 0.028f % RAPTOR_WORLD_WIDTH
-        for (star in stars) {
-            val x = ((star.x + RAPTOR_WORLD_WIDTH - offset) % RAPTOR_WORLD_WIDTH).roundToInt().toFloat()
-            fill(canvas, x, star.y, 1f, 1f, palette.beat, if (star.dim) 56 else 138)
-            if (star.bright) {
-                fill(canvas, x - 2f, star.y, 5f, 1f, palette.beat, 77)
-                fill(canvas, x, star.y - 2f, 1f, 5f, palette.beat, 77)
-                fill(canvas, x, star.y, 1f, 1f, palette.beat, 230)
-            }
-        }
+        RaptorSceneArt.motif(canvas, theme, paint, pulse)
     }
 
     private fun drawSun(canvas: Canvas) {
@@ -99,18 +93,6 @@ class RaptorStageView @JvmOverloads constructor(
     private fun drawTerrain(canvas: Canvas, travel: Float) {
         drawRidge(canvas, palette.backProfile, 161f, travel * 0.065f, palette.ridge[0])
         drawRidge(canvas, palette.frontProfile, RAPTOR_GROUND, travel * 0.135f, palette.ridge[1])
-        for (x in 0 until RAPTOR_WORLD_WIDTH.toInt() step 4) {
-            val h = 11f + floor(ridgeHeight(palette.backProfile, x, travel * 0.21f + 113f) / 7f)
-            fill(canvas, x.toFloat(), RAPTOR_GROUND - h, 4f, h, palette.ridge[2])
-        }
-        val alpha = opacity(0.12f + pulse * 0.38f)
-        val offset = travel * 0.31f % RAPTOR_WORLD_WIDTH
-        for (index in 0 until 28) {
-            val x = ((index * 19 + RAPTOR_WORLD_WIDTH - offset) % RAPTOR_WORLD_WIDTH).roundToInt().toFloat()
-            val h = (2 + (index * 11 % 7) * pulse).roundToInt().toFloat()
-            fill(canvas, x, RAPTOR_GROUND - 3f - h, 1f, h, palette.beat, alpha)
-            if (index % 4 == 0) fill(canvas, x + 3f, RAPTOR_GROUND - 4f, 3f, 1f, palette.beat, alpha)
-        }
     }
 
     private fun drawRidge(canvas: Canvas, profile: IntArray, baseline: Float, offset: Float, color: Int) {
@@ -157,8 +139,20 @@ class RaptorStageView @JvmOverloads constructor(
         val w = obstacle.w
         val h = obstacle.h
         fill(canvas, x - 2f, y + h - 1f, w + 5f, 3f, palette.floor[1])
-        if (obstacle.kind == "crystal") {
-            val (shadow, body, face, glint) = palette.crystal
+        if (obstacle.kind == "cactus") {
+            val stem = (w * 0.38f).roundToInt().toFloat()
+            val stemWidth = (w * 0.30f).roundToInt().toFloat()
+            val elbow = (h * 0.54f).roundToInt().toFloat()
+            fill(canvas, x + stem, y + 2f, stemWidth, h - 2f, 0xFFFFE2B5.toInt())
+            fill(canvas, x + stem + 1f, y, stemWidth - 2f, h - 2f, 0xFFFFE2B5.toInt())
+            fill(canvas, x + 1f, y + 6f, 4f, elbow - 3f, 0xFFFFE2B5.toInt())
+            fill(canvas, x + 1f, y + elbow, stem, 4f, 0xFFFFE2B5.toInt())
+            fill(canvas, x + w - 5f, y + 3f, 4f, elbow - 5f, 0xFFFFE2B5.toInt())
+            fill(canvas, x + stem + stemWidth, y + elbow - 5f, w - stem - stemWidth - 1f, 4f, 0xFFFFE2B5.toInt())
+            fill(canvas, x + stem + 1f, y + 3f, 2f, h - 6f, 0xFFFFFFFF.toInt())
+            fill(canvas, x + 2f, y + 7f, 1f, elbow - 6f, 0xFFFFFFFF.toInt())
+        } else if (obstacle.kind == "crystal") {
+            val (shadow, body, face, glint) = colors(0x655568, 0xC7B69C, 0xFFF2DE, 0xFFFFFF)
             val left = (w * 0.24f).roundToInt()
             val right = (w * 0.65f).roundToInt()
             val heel = (h * 0.48f).roundToInt()
@@ -170,7 +164,7 @@ class RaptorStageView @JvmOverloads constructor(
             fill(canvas, x + right, y + 5f, 2f, h - 8f, face)
             fill(canvas, x + left + 2f, y + 2f, 1f, h - 9f, glint)
         } else {
-            val (shadow, body, face) = palette.spike
+            val (shadow, body, face) = colors(0x655568, 0xDBC5A5, 0xFFF2DE)
             for (row in 0 until h.toInt()) {
                 val remaining = 1f - row / h
                 val left = (remaining * w * 0.46f).roundToInt()
@@ -235,9 +229,9 @@ class RaptorStageView @JvmOverloads constructor(
     }
 }
 
-private const val SUN_Y = 95f
-private const val SUN_RADIUS = 42
-private const val HALO_RADIUS = 74f
+private const val SUN_Y = 38f
+private const val SUN_RADIUS = 22
+private const val HALO_RADIUS = 32f
 private const val RAPTOR_GREEN = 0xFF87AD4B.toInt()
 private const val RAPTOR_LIME = 0xFFDCFF73.toInt()
 private const val RAPTOR_EYE = 0xFF241837.toInt()
@@ -261,7 +255,7 @@ private class ScenePalette(
     val spike: IntArray,
     val backProfile: IntArray,
     val frontProfile: IntArray,
-    val sunX: Float = 347f
+    val sunX: Float = 420f
 ) {
     val skyFill = LinearGradient(0f, 0f, 0f, RAPTOR_GROUND, sky, floatArrayOf(0f, 0.58f, 1f), Shader.TileMode.CLAMP)
     val sunFill = LinearGradient(
@@ -274,35 +268,35 @@ private class ScenePalette(
 }
 
 private val neutralPalette = ScenePalette(
-    sky = colors(0x100E27, 0x302149, 0x9A4E78),
-    sun = colors(0xFFD1A1, 0xF988AD, 0xB94E9B),
-    glow = 0x45F36AA9,
-    ridge = colors(0x5C3C6C, 0x3C2857, 0x271A3B),
-    floor = colors(0x25152F, 0x120D22),
-    grid = opaque(0x523060), rim = opaque(0xE381BD), beat = opaque(0xFFB6D7),
+    sky = colors(0x293745, 0x24323F, 0x1E2B38),
+    sun = colors(0xA6B0BC, 0x929FAC, 0x81909F),
+    glow = 0x00000000,
+    ridge = colors(0x415362, 0x293B49, 0x20313D),
+    floor = colors(0x202B36, 0x0C1620),
+    grid = opaque(0x405364), rim = opaque(0xA6B0BC), beat = opaque(0xA6B0BC),
     crystal = colors(0x38234A, 0x825899, 0xD6A0ED, 0xF7CDF8),
     spike = colors(0x613052, 0xBA5F89, 0xF29BB4),
-    backProfile = intArrayOf(0, 15, 31, 26, 43, 49, 34, 47, 24, 38, 33, 13, 0),
-    frontProfile = intArrayOf(12, 24, 15, 6, 26, 31, 19, 31, 37, 20, 7, 20, 12)
+    backProfile = intArrayOf(12, 12, 12, 10, 10, 10, 12, 12, 12, 10, 10, 10, 12),
+    frontProfile = intArrayOf(15, 15, 15, 12, 12, 12, 15, 15, 15, 12, 12, 12, 15)
 )
 
 private val scenePalettes = mapOf(
     "neutral" to neutralPalette,
     "drift" to ScenePalette(
-        sky = colors(0x0A152A, 0x203650, 0x457E89),
+        sky = colors(0x0B2E3D, 0x103A49, 0x154554),
         sun = colors(0xD8FFEA, 0x83DFEB, 0x528EAE),
         glow = 0x4272E6E8,
-        ridge = colors(0x365675, 0x25445F, 0x16273F),
+        ridge = colors(0x286271, 0x194652, 0x12323E),
         floor = colors(0x162A41, 0x0D1528),
         grid = opaque(0x285070), rim = opaque(0x7AC9D7), beat = opaque(0xB3F3EB),
         crystal = colors(0x183B53, 0x427D9B, 0x74C6DB, 0xCCFDFF),
         spike = colors(0x30627A, 0x538BA2, 0xA6D7E0),
-        backProfile = intArrayOf(12, 17, 22, 19, 16, 35, 56, 33, 20, 16, 22, 24, 12),
+        backProfile = intArrayOf(14, 12, 14, 20, 26, 23, 18, 14, 18, 25, 28, 22, 14),
         frontProfile = intArrayOf(10, 18, 28, 24, 17, 9, 8, 15, 19, 12, 8, 6, 10),
-        sunX = 135f
+        sunX = 420f
     ),
     "groove" to ScenePalette(
-        sky = colors(0x1C1029, 0x4A2351, 0xAB5B6A),
+        sky = colors(0x351B3E, 0x492045, 0x542442),
         sun = colors(0xFFECAE, 0xFFB477, 0xF2728D),
         glow = 0x47F87E80,
         ridge = colors(0x73445E, 0x512B53, 0x2B1B3E),

@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#131120"
+    android:background="#08121B"
     android:fillViewport="true">
 
     <LinearLayout
@@ -13,54 +13,75 @@
         android:paddingTop="6dp"
         android:paddingBottom="16dp">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
         <Button
             android:id="@+id/raptor_game_back"
             style="?attr/borderlessButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="start|center_vertical"
+            android:text="‹  Vibe-Player"
+            android:textColor="#FFF2DE" />
+        <Button
+            android:id="@+id/raptor_game_mode"
+            style="?attr/borderlessButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/raptor_game_back"
-            android:textColor="#C3A7F5" />
+            android:text="@string/raptor_mode_game_button"
+            android:textColor="#FFF2DE"
+            android:textSize="13sp"
+            android:maxLines="1" />
+        </LinearLayout>
 
-        <TextView
+        <com.iven.musicplayergo.raptor.RaptorTitleView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-condensed"
-            android:includeFontPadding="false"
-            android:text="@string/raptor_game_title"
-            android:textColor="#DCFF73"
-            android:textSize="46sp"
-            android:textStyle="bold" />
+            android:layout_height="40dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:background="@drawable/raptor_game_panel"
             android:orientation="vertical">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/raptor_game_panel"
                 android:gravity="center_vertical"
                 android:paddingHorizontal="10dp"
-                android:paddingVertical="8dp">
+                android:paddingVertical="7dp">
 
                 <TextView
                     android:id="@+id/raptor_game_score"
+                    android:paddingEnd="4dp"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:maxLines="1"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="10sp"
+                    android:autoSizeMaxTextSize="14sp"
                     android:fontFamily="monospace"
                     android:textColor="#F6F1FC"
                     android:textSize="14sp" />
 
                 <TextView
                     android:id="@+id/raptor_game_best"
+                    android:paddingEnd="4dp"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:maxLines="1"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="10sp"
+                    android:autoSizeMaxTextSize="14sp"
                     android:fontFamily="monospace"
-                    android:textColor="#C5B6D4"
+                    android:textColor="#E2DCD3"
                     android:textSize="14sp" />
 
                 <TextView
@@ -68,6 +89,10 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:maxLines="1"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="10sp"
+                    android:autoSizeMaxTextSize="14sp"
                     android:fontFamily="monospace"
                     android:gravity="end"
                     android:textColor="#F6F1FC"
@@ -75,6 +100,7 @@
             </LinearLayout>
 
             <FrameLayout
+                android:layout_marginVertical="8dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -94,7 +120,7 @@
                     android:gravity="center"
                     android:orientation="vertical"
                     android:paddingHorizontal="14dp"
-                    android:paddingVertical="8dp">
+                    android:paddingVertical="7dp">
 
                     <TextView
                         android:id="@+id/raptor_game_message"
@@ -116,9 +142,10 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/raptor_game_panel"
                 android:gravity="center_vertical"
                 android:paddingHorizontal="10dp"
-                android:paddingVertical="8dp">
+                android:paddingVertical="7dp">
 
                 <TextView
                     android:id="@+id/raptor_game_track"
@@ -136,87 +163,100 @@
                     android:id="@+id/raptor_game_tempo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="10sp"
+                    android:autoSizeMaxTextSize="14sp"
                     android:fontFamily="monospace"
-                    android:textColor="#C5B6D4"
+                    android:textColor="#E2DCD3"
                     android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
 
+        <com.iven.musicplayergo.raptor.RaptorPhotoStrip
+            android:id="@+id/raptor_game_photos"
+            android:layout_width="match_parent"
+            android:layout_height="192dp"
+            android:layout_marginTop="8dp" />
+
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp">
-
-            <Button
-                android:id="@+id/raptor_game_jump"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="2"
-                android:text="@string/raptor_game_jump" />
-
-            <Button
+            android:layout_height="64dp"
+            android:layout_marginTop="8dp"
+            android:layoutDirection="ltr">
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/raptor_game_pause"
-                style="?attr/materialButtonOutlinedStyle"
+                style="@style/Raptor.Control"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
                 android:layout_marginEnd="6dp"
-                android:layout_weight="1"
                 android:text="@string/raptor_game_pause" />
-
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/raptor_game_mute"
-                style="?attr/materialButtonOutlinedStyle"
+                style="@style/Raptor.Control"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
+                android:layout_marginEnd="6dp"
                 android:text="@string/raptor_game_mute" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/raptor_game_jump"
+                style="@style/Raptor.Control.Jump"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="2"
+
+                android:text="@string/raptor_game_jump" />
         </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center"
+            android:layout_marginTop="8dp"
             android:text="@string/raptor_game_hint"
-            android:textColor="#C5B6D4"
+            android:textColor="#E2DCD3"
             android:textSize="14sp" />
 
-        <TextView
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/raptor_game_select"
+            style="@style/Raptor.Control"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:text="@string/raptor_game_soundtrack" />
+        <LinearLayout
+            android:id="@+id/raptor_game_choices_panel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/raptor_game_soundtrack"
-            android:textColor="#F6F1FC"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
+            android:orientation="vertical"
+            android:visibility="gone">
         <RadioGroup
             android:id="@+id/raptor_game_soundtrack_choices"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:orientation="horizontal">
+            android:orientation="vertical">
 
             <RadioButton
                 android:id="@+id/raptor_game_afterglow"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
                 android:text="@string/raptor_game_afterglow"
                 android:textColor="#F6F1FC" />
 
             <RadioButton
                 android:id="@+id/raptor_game_signal_hop"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
                 android:text="@string/raptor_game_signal_hop"
                 android:textColor="#F6F1FC" />
 
             <RadioButton
                 android:id="@+id/raptor_game_meteor_fm"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
                 android:text="@string/raptor_game_meteor_fm"
                 android:textColor="#F6F1FC" />
         </RadioGroup>
@@ -227,6 +267,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/raptor_game_open_audio" />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/raptor_game_status"

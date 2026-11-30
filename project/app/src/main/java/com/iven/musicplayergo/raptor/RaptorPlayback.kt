@@ -40,6 +40,14 @@ internal class RaptorPlayback(
     private var nativeLoop = false
     private var excerptMs = 0
     private var hasFocus = false
+    var followsLibrary = false
+        private set
+
+    fun followLibrary(analyzedSeconds: Double) {
+        close()
+        followsLibrary = true
+        excerptMs = (analyzedSeconds * 1000).roundToInt().coerceAtLeast(1)
+    }
 
     private val focusRequest = AudioFocusRequestCompat.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
         .setAudioAttributes(
@@ -65,8 +73,11 @@ internal class RaptorPlayback(
     private val readyPlayer: MediaPlayer?
         get() = if (prepared) player else null
 
+    val excerptDurationSeconds: Double get() = excerptMs / 1000.0
+
     val positionSeconds: Double
         get() {
+            if (followsLibrary) return ((MediaPlayerHolder.getInstance().playbackSnapshot()?.positionMs ?: 0) % excerptMs) / 1000.0
             val current = readyPlayer ?: return 0.0
             if (seekingToStart) return 0.0
             return try {
@@ -80,6 +91,7 @@ internal class RaptorPlayback(
     var muted = false
         set(value) {
             field = value
+            if (followsLibrary) MediaPlayerHolder.getInstance().setRaptorMuted(value)
             readyPlayer?.let(::applyVolume)
         }
 
@@ -157,6 +169,13 @@ internal class RaptorPlayback(
     }
 
     fun play(): Boolean {
+        if (followsLibrary) {
+            val library = MediaPlayerHolder.getInstance()
+            if (library.playbackSnapshot() == null) return false
+            if (!library.isPlaying) library.resumeMediaPlayer()
+            library.setRaptorMuted(muted)
+            return library.playbackSnapshot()?.playing == true
+        }
         val current = readyPlayer ?: return false
         if (playbackRequested) return true
         if (!hasFocus) {
@@ -189,6 +208,11 @@ internal class RaptorPlayback(
     }
 
     fun pause() {
+        if (followsLibrary) {
+            val library = MediaPlayerHolder.getInstance()
+            if (library.playbackSnapshot()?.playing == true) library.pauseMediaPlayer()
+            return
+        }
         playbackRequested = false
         handler.removeCallbacks(loopCheck)
         val current = readyPlayer
@@ -259,6 +283,9 @@ internal class RaptorPlayback(
 
     /** Releases the current source, including an unfinished preparation. */
     fun close() {
+        // Detaching the visualizer must never stop, seek, or replace the playlist.
+        if (followsLibrary) MediaPlayerHolder.getInstance().setRaptorMuted(false)
+        followsLibrary = false
         loadId++
         handler.removeCallbacks(loopCheck)
         playbackRequested = false

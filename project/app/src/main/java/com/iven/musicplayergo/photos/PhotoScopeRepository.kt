@@ -13,7 +13,7 @@ data class PhotoSource(val id: String, val name: String, val kind: PhotoSourceKi
     val uris: List<String>, val recursive: Boolean = false)
 @JsonClass(generateAdapter = true)
 data class PhotoScope(val key: String, val identity: String, val revision: Long = 0,
-    val sources: List<String> = emptyList(), val excluded: List<String> = emptyList())
+    val sources: List<String> = emptyList(), val excluded: List<String> = emptyList(), val featured: String? = null)
 @JsonClass(generateAdapter = true)
 data class PhotoScopeCollection(val schemaVersion: Int = 1,
     val sources: List<PhotoSource> = emptyList(), val scopes: List<PhotoScope> = emptyList())
@@ -24,6 +24,13 @@ class PhotoScopeIdentityChanged(val previous: PhotoScope) : PhotoScopeException(
 
 /** No global candidate query exists. Each operation starts with one stable target. */
 class PhotoScopeRepository(private val storage: PhotoScopeStorage, private val invalidateFeatures: () -> Unit = {}) {
+    @Synchronized fun feature(target: CoverTarget, request: PhotoRequest, photoId: String) {
+        require(photoId.matches(Regex("[0-9a-f]{64}")))
+        validate(target, request)
+        val scope = snapshot(target).first
+        val state = read()
+        write(state, scope.copy(featured = photoId, revision = scope.revision + 1))
+    }
     private val adapter = Moshi.Builder().build().adapter(PhotoScopeCollection::class.java)
     private fun read(): PhotoScopeCollection = try {
         val state = storage.read()?.let { adapter.fromJson(it) ?: error("invalid") } ?: PhotoScopeCollection()
@@ -34,6 +41,7 @@ class PhotoScopeRepository(private val storage: PhotoScopeStorage, private val i
     } catch (_: Exception) { throw PhotoScopeException("来源记录无法读取；保留原记录，请重试。") }
     private fun identity(target: CoverTarget): String = when (target) {
         is CoverTarget.Playlist -> target.storageKey
+        is CoverTarget.Track -> target.uri
         is CoverTarget.Album -> adapterIdentity(target.artistSnapshot, target.albumTitleSnapshot)
     }
     private fun adapterIdentity(artist: String?, title: String?) = "${artist?.length ?: -1}:$artist:${title?.length ?: -1}:$title"
