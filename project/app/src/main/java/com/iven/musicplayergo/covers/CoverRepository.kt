@@ -187,6 +187,17 @@ internal class SharedPreferencesCoverStorage(
         val old = legacy?.getString(KEY, null)
         if (old != null) {
             // Never discard the only durable copy. Other default preferences are untouched.
+            if (current != null) {
+                // Validate the destination without re-entering migration. An incomplete
+                // document must not cause removal of the still-usable legacy recovery copy.
+                val snapshot = CoverRecordRepository(object : CoverRecordStorage {
+                    override fun read(): String = current
+                    override fun write(json: String): Boolean = false
+                }).allCovers()
+                if (snapshot is CoverResult.Failure) {
+                    throw java.io.IOException("Current cover metadata is unreadable; legacy copy retained")
+                }
+            }
             if (current == null && !preferences.edit().putString(KEY, old).commit()) {
                 preferences.edit().remove(KEY).commit()
                 throw java.io.IOException("Cover metadata migration failed")

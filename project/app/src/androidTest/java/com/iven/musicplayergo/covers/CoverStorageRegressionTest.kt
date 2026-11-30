@@ -342,6 +342,41 @@ class CoverStorageRegressionTest {
         } finally { old.edit().clear().commit(); current.edit().clear().commit() }
     }
 
+    @Test fun incompleteCurrentMetadataCannotDiscardTheValidLegacyRecoveryCopy() {
+        val name = "migration-incomplete-${UUID.randomUUID()}"
+        val old = context.getSharedPreferences("$name-old", Context.MODE_PRIVATE)
+        val current = context.getSharedPreferences("$name-new", Context.MODE_PRIVATE)
+        val root = File(context.cacheDir, name)
+        val file = File(File(root, "album").apply { mkdirs() }, "71.webp").apply { writeText("durable bytes") }
+        try {
+            val original = CoverRecordRepository(SharedPreferencesCoverStorage(old))
+            success(original.prepareForWrite(allowInitialization = true))
+            val record = success(original.putCover(a, "71.webp", CoverSource.USER_SELECTED))
+            val recoveryCopy = old.getString(SharedPreferencesCoverStorage.KEY, null)
+            for (damaged in listOf("{}", "{\"schemaVersion\":1}", "{\"covers\":[]}", "{broken", "null")) {
+                assertTrue(current.edit().putString(SharedPreferencesCoverStorage.KEY, damaged).commit())
+                val storage = SharedPreferencesCoverStorage(current, old)
+                val repo = AndroidCustomCoverRepository(context, CoverRecordRepository(storage), root)
+                assertEquals(CoverResult.Failure(CoverError.STORAGE_READ_FAILED), repo.getCover(a))
+                assertEquals("The valid legacy recovery copy must survive", recoveryCopy,
+                    old.getString(SharedPreferencesCoverStorage.KEY, null))
+                assertEquals(damaged, current.getString(SharedPreferencesCoverStorage.KEY, null))
+                assertEquals("durable bytes", file.readText())
+            }
+            // After repairing the destination, normal migration can finish and remove the old key.
+            assertTrue(current.edit().remove(SharedPreferencesCoverStorage.KEY).commit())
+            val repaired = AndroidCustomCoverRepository(context,
+                CoverRecordRepository(SharedPreferencesCoverStorage(current, old)), root)
+            assertEquals(record, success(repaired.getCover(a)))
+            assertEquals("durable bytes", file.readText())
+            assertFalse(old.contains(SharedPreferencesCoverStorage.KEY))
+        } finally {
+            old.edit().clear().commit()
+            current.edit().clear().commit()
+            root.deleteRecursively()
+        }
+    }
+
     @Test fun backupRulesExcludePrivateImagesAndRecordsForCloudAndDeviceTransfer() {
         fun exclusions(resource: Int): Map<String, Set<Pair<String?, String?>>> {
             val result = mutableMapOf<String, MutableSet<Pair<String?, String?>>>()

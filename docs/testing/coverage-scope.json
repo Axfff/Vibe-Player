@@ -287,7 +287,8 @@
         ]
       ],
       "source_commits": [
-        "b596f3eb33d5b1e24f05b4d951d8601abc3ca70d"
+        "b596f3eb33d5b1e24f05b4d951d8601abc3ca70d",
+        "9e2c61edb6f4f56d2458904e68c0463beb02ffc6"
       ],
       "exception_reason": null
     },
@@ -321,7 +322,8 @@
         ]
       ],
       "source_commits": [
-        "f1f3843adc435936260a4a488f84558d43af05f1"
+        "f1f3843adc435936260a4a488f84558d43af05f1",
+        "9e2c61edb6f4f56d2458904e68c0463beb02ffc6"
       ],
       "exception_reason": null
     },
@@ -340,7 +342,8 @@
       "source_commits": [
         "f1f3843adc435936260a4a488f84558d43af05f1",
         "2c26fd411b6e9a33d85517c6ec6379a6f3af35a5",
-        "b596f3eb33d5b1e24f05b4d951d8601abc3ca70d"
+        "b596f3eb33d5b1e24f05b4d951d8601abc3ca70d",
+        "9e2c61edb6f4f56d2458904e68c0463beb02ffc6"
       ],
       "exception_reason": null
     },
@@ -348,18 +351,19 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/covers/CoverRepository.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "634aa1c4c6ed4d48d6e0e3d9e33ec7ac601ca06cce46a3187e17e0968161b948",
+      "source_sha256": "7098bdd8c7ce0b5e729f24fe90c336701e8b9cf5d5ebd98fbb7268f5b8506961",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          214
+          225
         ]
       ],
       "source_commits": [
         "902b4244e159bf1176867f842a23b1012044bef4",
         "2c26fd411b6e9a33d85517c6ec6379a6f3af35a5",
-        "b596f3eb33d5b1e24f05b4d951d8601abc3ca70d"
+        "b596f3eb33d5b1e24f05b4d951d8601abc3ca70d",
+        "9e2c61edb6f4f56d2458904e68c0463beb02ffc6"
       ],
       "exception_reason": null
     },
