@@ -40,3 +40,18 @@ adb -s emulator-5554 shell am instrument -w -r -e package com.iven.musicplayergo
 | Isolated Android tests | `a45919b68ecac5b86618077e80f98b6134401a2f03477c3c71aa15f431a1d9d3` |
 
 Full exact-head CI, original report audit and the new COMMENT Review are recorded on [PR #61](https://github.com/Axfff/Vibe-Player/pull/61). Local results above do not substitute for those checks or non-author human review. Original Story checkboxes, historical Review submissions and release tags remain unchanged.
+
+## Migration follow-up — final tested production revision
+
+While reviewing the same failure boundary, an additional Android regression demonstrated that an incomplete destination document could remove a valid legacy metadata copy before repository validation ran. This test failed at the previous revision; the failure is retained with the local verification receipts. The initial candidate's [full CI](https://github.com/Axfff/Vibe-Player/actions/runs/46443636723) passed, but does not certify this newly tested boundary or the final revision.
+
+Commit **`3ef91522d5ff2eb4a98e8c499b0a58743bb55b06`** validates the destination through the existing read-only repository snapshot before deleting a legacy key. Invalid/incomplete destination metadata leaves both copies and image bytes untouched. Repairing the destination permits normal migration; an explicitly stored empty destination still removes stale legacy data so deleted covers do not return. No duplicate metadata-validation rules were introduced.
+
+Rebuilt both APKs and reran all **144 JVM tests** and all **31 Android cover tests** on the same isolated API 33 emulator installation: zero failures/errors/skips. The Android package run completed in **18.492 seconds**, including five invalid-destination variants and successful migration after repair. The unchanged 25 process checks remain applicable; the 87-file coverage scope was regenerated and validated for this final production source. Full CI must pass again on the updated PR head.
+
+Final locally executed APK SHA-256 values supersede the earlier artifacts for this revision:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Isolated debug app | `5599b8b4ce3beca5148bf1634f7f4e5ce2cb1b80564ecf4f2a9347bfd5cf3ac9` |
+| Isolated Android tests | `3ac42b8b673ec7e045a41fdea8e2bfd583ed74cd5d9030635dfaea117b425fb9` |
