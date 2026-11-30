@@ -188,6 +188,7 @@ class RaptorPhotoActionsDeviceTest {
             var capturePreparation = false
             var meteredConfirmed = false
             var rewindSince = 0L
+            var longestNativeTransition = 0L
             await("real ONNX recommendation after automatic preparation", 300000) {
                 val finished = main {
                 val audio = playback(g)
@@ -195,10 +196,14 @@ class RaptorPhotoActionsDeviceTest {
                 val rewinding = RaptorPlayback::class.java.getDeclaredField("seekingToStart").apply { isAccessible=true }.getBoolean(audio)
                 assertTrue("Preparation must not pause playback: phase=${run.phase}, position=${player(g).currentPosition}, rewinding=$rewinding", requested)
                 if (!player(g).isPlaying) {
-                    assertTrue("Only the existing excerpt rewind may temporarily stop the native player", rewinding)
+                    // The native completion state can precede the main-thread seek callback.
+                    // Reject app pauses immediately and native stalls after a bounded interval.
                     if (rewindSince == 0L) rewindSince = SystemClock.elapsedRealtime()
-                    assertTrue("Excerpt rewind must finish promptly", SystemClock.elapsedRealtime() - rewindSince < 2000)
-                } else rewindSince = 0L
+                    assertTrue("Native audio must resume promptly: position=${player(g).currentPosition}, rewinding=$rewinding", SystemClock.elapsedRealtime() - rewindSince < 2000)
+                } else if (rewindSince != 0L) {
+                    longestNativeTransition = maxOf(longestNativeTransition, SystemClock.elapsedRealtime() - rewindSince)
+                    rewindSince = 0L
+                }
                 texts().filterIsInstance<Button>().firstOrNull { it.text.toString() == "继续下载" }?.let {
                     it.performClick(); meteredConfirmed = true
                 }
@@ -218,7 +223,8 @@ class RaptorPhotoActionsDeviceTest {
             if (freshModels) assertTrue("Cancellation and retry were exercised", cancelledOnce)
             if (InstrumentationRegistry.getArguments().getString("expectMetered") == "true")
                 assertTrue("Metered downloads require confirmation", meteredConfirmed)
-            main { assertTrue("Music continues during AI inference", player(g).isPlaying) }
+            await("Music continues after AI inference", 2000) { main { player(g).isPlaying } }
+            android.util.Log.i("RaptorPhotoQA", "Longest observed native loop transition: ${longestNativeTransition}ms")
             shot("phone-ai-recommendations")
             main {
                 val image = WindowInspector.getGlobalWindowViews().flatMap(::views).filterIsInstance<ImageView>().first { it.contentDescription?.toString() == "推荐照片" }
