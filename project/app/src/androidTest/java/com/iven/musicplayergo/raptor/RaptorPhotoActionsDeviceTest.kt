@@ -126,8 +126,13 @@ class RaptorPhotoActionsDeviceTest {
             click("为歌曲改名")
             main { assertTrue(player(g).isPlaying); texts().filterIsInstance<EditText>().single().setText("我的夜航电台") }
             val before = main { player(g).currentPosition }
-            SystemClock.sleep(500)
-            main { assertTrue(player(g).isPlaying); assertTrue(player(g).currentPosition > before + 200) }
+            // MediaPlayer positions may be quantized/stale on the software emulator.
+            // Observe an advancing clock while checking that playback never pauses.
+            await("audio clock advances while rename remains open", 2000) { main {
+                val audio = player(g)
+                assertTrue("The rename dialog must not pause music (position=${audio.currentPosition}, duration=${audio.duration})", audio.isPlaying)
+                audio.currentPosition > before + 200
+            } }
             click("保存")
             await("renamed without changing album") { main { g.findViewById<TextView>(R.id.raptor_game_track).text.toString() == "我的夜航电台" && run.phase == RaptorPhase.RUNNING } }
             main { strip.performClick() }; click("选择歌曲照片"); click("选择歌曲照片"); click("选择照片文件夹"); click("选择目录")
