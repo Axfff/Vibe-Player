@@ -5,6 +5,7 @@ Follow the [repository development workflow](docs/development/workflow.md). It o
 ## Before implementation
 
 - Check latest main, applicable instructions, related Issue/AC, owner, estimate and open PRs. Missing historical estimates stay not recorded; never backdate one.
+- Check the Issue's human owner confirmation, not just its Assignee or an agent role. A nomination stays Pending until the named person accepts; an explicitly requested draft proposal may proceed without claiming a confirmed Sprint commitment.
 - Keep the agreed scope. Use an independent branch/worktree, preserve others' work and do not rewrite shared history or move release tags.
 
 ## During implementation
@@ -21,6 +22,8 @@ Follow the [repository development workflow](docs/development/workflow.md). It o
 - Summarize Technical review: Pass / Issues found; Tests: Passed / Failed; CI: Passed / Failed; Ready for peer review: Yes / No. If a check has not run, use Not run / Pending (or justified N/A), never Passed.
 - Provide concise evidence and review focus. A Draft PR may run CI before formal peer review.
 - Never impersonate or claim teammate approval, dismiss a required review to unblock yourself, or bypass an unsatisfied required review. GitHub owns the peer-review gate.
+- For every agent-performed review, record a GitHub Review with event `COMMENT`, including the reviewed head, scope, findings (or none), verification and AI disclosure. A chat summary alone is not a Review record. Do not submit `APPROVE` as a substitute for personal teammate review; a general instruction to review or merge is not evidence that a person inspected the change.
+- Before every merge, follow the [recorded-review preflight](docs/development/review-and-integration.md#before-every-merge), including feature-target PRs. Keep technical readiness separate from human approval. Never merge first and add a Review later to imply it preceded the merge.
 
 ## Reporting and history
 
