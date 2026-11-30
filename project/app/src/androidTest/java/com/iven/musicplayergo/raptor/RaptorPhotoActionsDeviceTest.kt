@@ -80,11 +80,12 @@ class RaptorPhotoActionsDeviceTest {
         SystemClock.sleep(150)
         File(context.getExternalFilesDir(null), "$name.png").outputStream().use { ins.uiAutomation.takeScreenshot().compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
-    private fun player(game: RaptorRadioActivity): MediaPlayer {
+    private fun playback(game: RaptorRadioActivity): RaptorPlayback {
         val track = RaptorRadioActivity::class.java.getDeclaredField("track").apply { isAccessible=true }.get(game)!!
-        val playback = track.javaClass.getDeclaredField("playback").apply { isAccessible=true }.get(track)
-        return RaptorPlayback::class.java.getDeclaredField("player").apply { isAccessible=true }.get(playback) as MediaPlayer
+        return track.javaClass.getDeclaredField("playback").apply { isAccessible=true }.get(track) as RaptorPlayback
     }
+    private fun player(game: RaptorRadioActivity): MediaPlayer =
+        RaptorPlayback::class.java.getDeclaredField("player").apply { isAccessible=true }.get(playback(game)) as MediaPlayer
 
     @Test fun photoFrameRenamesSelectsFivePhotosAndRecommendsWithoutInterruptingPlayback() {
         require(context.packageName.endsWith(".debug"))
@@ -99,6 +100,13 @@ class RaptorPhotoActionsDeviceTest {
         val oldName = names.getString(target.id, null)
         val folder = "RaptorPhotoQA_${System.nanoTime()}"
         val owned = mutableListOf<Uri>()
+        val freshModels = InstrumentationRegistry.getArguments().getString("freshModels") == "true"
+        val modelDirectory = File(context.noBackupFilesDir, "photo-models")
+        val backup = File(context.noBackupFilesDir, "photo-models-qa-${System.nanoTime()}")
+        if (freshModels) {
+            require(android.os.Build.HARDWARE in setOf("ranchu", "goldfish")) { "Fresh-model tests use only the disposable emulator" }
+            if (modelDirectory.exists()) check(modelDirectory.renameTo(backup))
+        }
         var game: RaptorRadioActivity? = null
         var scenario: RaptorDeviceMainSession? = null
         try {
@@ -172,17 +180,44 @@ class RaptorPhotoActionsDeviceTest {
             await("retry resets first photo") { main { strip.counter.text.toString() == "1/5" } }
             shot("phone-photos-retry")
             main { button(R.id.raptor_game_mode).performClick() }; click(context.getString(R.string.raptor_mode_playback))
+            val wasReady = runBlocking { PhotoModelStore(context).inspect().values.all { it == PhotoModelStatus.READY } }
             main { strip.performClick() }; click("AI 推荐照片")
-            val store = PhotoModelStore(context)
-            runBlocking {
-                for ((model, state) in store.inspect()) if (state != PhotoModelStatus.READY) {
-                    val file = File(context.getExternalFilesDir(null),"test-models/${model.filename}")
-                    check(file.isFile) { "Stage the existing evaluated models in app-specific test-models before this acceptance run" }
-                    store.import(model, { file.inputStream() })
+            if (wasReady) click("分析当前歌曲")
+            var cancelledOnce = false
+            var capturedPreparation = false
+            var capturePreparation = false
+            var meteredConfirmed = false
+            var rewindSince = 0L
+            await("real ONNX recommendation after automatic preparation", 300000) {
+                val finished = main {
+                val audio = playback(g)
+                val requested = RaptorPlayback::class.java.getDeclaredField("playbackRequested").apply { isAccessible=true }.getBoolean(audio)
+                val rewinding = RaptorPlayback::class.java.getDeclaredField("seekingToStart").apply { isAccessible=true }.getBoolean(audio)
+                assertTrue("Preparation must not pause playback: phase=${run.phase}, position=${player(g).currentPosition}, rewinding=$rewinding", requested)
+                if (!player(g).isPlaying) {
+                    assertTrue("Only the existing excerpt rewind may temporarily stop the native player", rewinding)
+                    if (rewindSince == 0L) rewindSince = SystemClock.elapsedRealtime()
+                    assertTrue("Excerpt rewind must finish promptly", SystemClock.elapsedRealtime() - rewindSince < 2000)
+                } else rewindSince = 0L
+                texts().filterIsInstance<Button>().firstOrNull { it.text.toString() == "继续下载" }?.let {
+                    it.performClick(); meteredConfirmed = true
                 }
+                if (freshModels && !cancelledOnce && texts().any { it.text.toString().startsWith("正在准备音乐") }) texts().filterIsInstance<Button>().firstOrNull {
+                    it.text.toString() == "取消操作" && it.visibility == View.VISIBLE
+                }?.let { it.performClick(); cancelledOnce = true }
+                if (cancelledOnce) texts().filterIsInstance<Button>().firstOrNull {
+                    it.text.toString() == "自动准备推荐功能" && it.isEnabled
+                }?.performClick()
+                capturePreparation = texts().any { it.text.toString().startsWith("正在准备照片") }
+                texts().any { it.text.toString().contains("找到") && it.text.toString().contains("张照片") }
+                }
+                if (capturePreparation && !capturedPreparation) { shot("automatic-model-preparation"); capturedPreparation = true }
+                finished
             }
-            click("分析当前歌曲")
-            await("real ONNX recommendation", 180000) { main { texts().any { it.text.toString().contains("找到") && it.text.toString().contains("张照片") } } }
+            assertTrue(runBlocking { PhotoModelStore(context).inspect().values.all { it == PhotoModelStatus.READY } })
+            if (freshModels) assertTrue("Cancellation and retry were exercised", cancelledOnce)
+            if (InstrumentationRegistry.getArguments().getString("expectMetered") == "true")
+                assertTrue("Metered downloads require confirmation", meteredConfirmed)
             main { assertTrue("Music continues during AI inference", player(g).isPlaying) }
             shot("phone-ai-recommendations")
             main {
@@ -200,6 +235,10 @@ class RaptorPhotoActionsDeviceTest {
             owned.forEach { context.contentResolver.delete(it,null,null) }
             names.edit().apply { if(oldName == null) remove(target.id) else putString(target.id,oldName) }.commit()
             prefs.edit().apply { if(hadMode) putBoolean("playback_mode",oldMode) else remove("playback_mode") }.commit()
+            if (freshModels) {
+                modelDirectory.deleteRecursively()
+                if (backup.exists()) check(backup.renameTo(modelDirectory))
+            }
         }
     }
 }
