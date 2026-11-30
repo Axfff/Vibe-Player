@@ -38,7 +38,7 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/MusicViewModel.kt",
       "module": "android",
       "change": "modified",
-      "source_sha256": "6944ca228fbddbd478eb16e188131c8cbe69efae3c25eef611ec47b22eb8ae47",
+      "source_sha256": "ae28a8bef9f46766830be6a1dc6b3b550631f4edef4171bfaf54248f1c31532c",
       "line_policy": "cumulative-diff-executable",
       "candidate_line_ranges": [
         [
@@ -47,83 +47,111 @@
         ],
         [
           9,
-          9
+          10
         ],
         [
-          13,
-          13
+          14,
+          14
         ],
         [
-          16,
-          23
+          17,
+          24
         ],
         [
-          35,
-          36
+          36,
+          37
         ],
         [
-          39,
-          42
+          40,
+          43
         ],
         [
-          63,
-          63
+          64,
+          64
         ],
         [
-          78,
-          105
+          79,
+          106
         ],
         [
-          107,
-          112
+          108,
+          113
         ],
         [
-          117,
-          123
+          118,
+          124
         ],
         [
-          148,
-          148
+          142,
+          142
         ],
         [
-          151,
-          151
+          149,
+          149
         ],
         [
-          194,
-          194
+          152,
+          152
         ],
         [
-          198,
-          198
+          175,
+          175
         ],
         [
-          217,
-          217
+          195,
+          195
         ],
         [
-          224,
-          224
+          199,
+          199
         ],
         [
-          244,
-          245
+          218,
+          218
         ],
         [
-          257,
-          259
+          225,
+          225
         ],
         [
-          277,
-          279
+          245,
+          246
+        ],
+        [
+          258,
+          260
+        ],
+        [
+          271,
+          271
+        ],
+        [
+          275,
+          276
+        ],
+        [
+          279,
+          281
         ],
         [
           288,
-          291
+          293
+        ],
+        [
+          302,
+          303
         ],
         [
           317,
-          321
+          318
+        ],
+        [
+          322,
+          326
+        ],
+        [
+          334,
+          334
         ]
       ],
       "source_commits": [
@@ -237,8 +265,10 @@
         "e51ed58e4a54cc6378641e421172a46fd703b666",
         "5ade2672adc3896b9f9fbb30b45ff05bd6151796",
         "b30b7e265e32e2f15b6e479d349d102515007cbc",
+        "2e5195e5e322c5637c847f2237c8a20a3e0e23a7",
         "2c26fd411b6e9a33d85517c6ec6379a6f3af35a5",
-        "7f2c96d216732300663376dafdd06359b0c67eb7"
+        "7f2c96d216732300663376dafdd06359b0c67eb7",
+        "d8c7ef641ad67af3f9a46d9775a3ed1bff941561"
       ],
       "exception_reason": null
     },
@@ -1047,6 +1077,21 @@
       "exception_reason": null
     },
     {
+      "path": "project/app/src/main/java/com/iven/musicplayergo/library/SavedMusicLookup.kt",
+      "module": "android",
+      "change": "added",
+      "source_sha256": "fac1bd5df3948183c6f9d3d40a4017fe7a6deb19cd446d9d690883b2b9c4b590",
+      "line_policy": "all-executable",
+      "candidate_line_ranges": [
+        [
+          1,
+          14
+        ]
+      ],
+      "source_commits": [],
+      "exception_reason": null
+    },
+    {
       "path": "project/app/src/main/java/com/iven/musicplayergo/photos/PhotoAccess.kt",
       "module": "android",
       "change": "added",
@@ -1078,7 +1123,8 @@
       ],
       "source_commits": [
         "5ade2672adc3896b9f9fbb30b45ff05bd6151796",
-        "b30b7e265e32e2f15b6e479d349d102515007cbc"
+        "b30b7e265e32e2f15b6e479d349d102515007cbc",
+        "2e5195e5e322c5637c847f2237c8a20a3e0e23a7"
       ],
       "exception_reason": null
     },
@@ -1099,7 +1145,8 @@
         "5a87ae6017dafdb41b0e959f93971d39d62e0598",
         "1b10cc4210d1b232917d5c34503b7eb1dc7178b2",
         "b30b7e265e32e2f15b6e479d349d102515007cbc",
-        "14dd5ac8952f37ef72982ebd85ddb8c5873284ca"
+        "14dd5ac8952f37ef72982ebd85ddb8c5873284ca",
+        "2e5195e5e322c5637c847f2237c8a20a3e0e23a7"
       ],
       "exception_reason": null
     },
@@ -1119,7 +1166,8 @@
         "5a87ae6017dafdb41b0e959f93971d39d62e0598",
         "1b10cc4210d1b232917d5c34503b7eb1dc7178b2",
         "b30b7e265e32e2f15b6e479d349d102515007cbc",
-        "14dd5ac8952f37ef72982ebd85ddb8c5873284ca"
+        "14dd5ac8952f37ef72982ebd85ddb8c5873284ca",
+        "2e5195e5e322c5637c847f2237c8a20a3e0e23a7"
       ],
       "exception_reason": null
     },
@@ -1137,7 +1185,8 @@
       ],
       "source_commits": [
         "5a87ae6017dafdb41b0e959f93971d39d62e0598",
-        "1b10cc4210d1b232917d5c34503b7eb1dc7178b2"
+        "1b10cc4210d1b232917d5c34503b7eb1dc7178b2",
+        "2e5195e5e322c5637c847f2237c8a20a3e0e23a7"
       ],
       "exception_reason": null
     },
@@ -1157,7 +1206,9 @@
         "5ade2672adc3896b9f9fbb30b45ff05bd6151796",
         "1b10cc4210d1b232917d5c34503b7eb1dc7178b2",
         "b30b7e265e32e2f15b6e479d349d102515007cbc",
-        "14dd5ac8952f37ef72982ebd85ddb8c5873284ca"
+        "14dd5ac8952f37ef72982ebd85ddb8c5873284ca",
+        "351c8d1ee6a3a8b0453c58a67d27e7cb1e11fcb5",
+        "2e5195e5e322c5637c847f2237c8a20a3e0e23a7"
       ],
       "exception_reason": null
     },
@@ -1178,7 +1229,10 @@
         "5a87ae6017dafdb41b0e959f93971d39d62e0598",
         "1b10cc4210d1b232917d5c34503b7eb1dc7178b2",
         "b30b7e265e32e2f15b6e479d349d102515007cbc",
-        "14dd5ac8952f37ef72982ebd85ddb8c5873284ca"
+        "14dd5ac8952f37ef72982ebd85ddb8c5873284ca",
+        "351c8d1ee6a3a8b0453c58a67d27e7cb1e11fcb5",
+        "2e5195e5e322c5637c847f2237c8a20a3e0e23a7",
+        "bbb029d1ee072a2b74dce3541e617c2087aec2f7"
       ],
       "exception_reason": null
     },
@@ -1236,7 +1290,9 @@
         "0c51bf6acb9f90ab1ce40f7676d9d3538d17fb7d",
         "5a87ae6017dafdb41b0e959f93971d39d62e0598",
         "1b10cc4210d1b232917d5c34503b7eb1dc7178b2",
-        "b30b7e265e32e2f15b6e479d349d102515007cbc"
+        "b30b7e265e32e2f15b6e479d349d102515007cbc",
+        "351c8d1ee6a3a8b0453c58a67d27e7cb1e11fcb5",
+        "2e5195e5e322c5637c847f2237c8a20a3e0e23a7"
       ],
       "exception_reason": null
     },
@@ -1270,7 +1326,8 @@
         ]
       ],
       "source_commits": [
-        "a9d97b375242a7a29fe63eb41e7ff57695a61f57"
+        "a9d97b375242a7a29fe63eb41e7ff57695a61f57",
+        "2e5195e5e322c5637c847f2237c8a20a3e0e23a7"
       ],
       "exception_reason": null
     },
@@ -1289,7 +1346,8 @@
       "source_commits": [
         "0c51bf6acb9f90ab1ce40f7676d9d3538d17fb7d",
         "a057aa5aad4fcd4cdc30551d56aa47c4ccd1c948",
-        "1b10cc4210d1b232917d5c34503b7eb1dc7178b2"
+        "1b10cc4210d1b232917d5c34503b7eb1dc7178b2",
+        "2e5195e5e322c5637c847f2237c8a20a3e0e23a7"
       ],
       "exception_reason": null
     },
@@ -1911,6 +1969,21 @@
       "source_commits": [
         "24beffad3c0c89739b13420d2a07cedb947770c0"
       ],
+      "exception_reason": null
+    },
+    {
+      "path": "project/app/src/main/java/com/iven/musicplayergo/utils/Popups.kt",
+      "module": "android",
+      "change": "modified",
+      "source_sha256": "bf1e871a33fdb10acb4bc38b4ad778efe6cd7385fb387301fe0b4920e5f52dc6",
+      "line_policy": "cumulative-diff-executable",
+      "candidate_line_ranges": [
+        [
+          82,
+          82
+        ]
+      ],
+      "source_commits": [],
       "exception_reason": null
     },
     {
