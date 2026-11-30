@@ -65,7 +65,9 @@ class AndroidCustomCoverRepository internal constructor(
         source: CoverSource
     ): CoverResult<CustomCover> {
         if (!target.isValid()) return CoverResult.Failure(CoverError.INVALID_TARGET)
-        val snapshot = records.allCovers()
+        // Persist a complete empty collection before creating the first image. A missing
+        // preferences key alongside existing files must never authorize a destructive sweep.
+        val snapshot = records.prepareForWrite(allowInitialization = CoverFileRecovery.canInitialize(root))
         if (snapshot is CoverResult.Failure) return snapshot
         CoverFileRecovery.recover(root, (snapshot as CoverResult.Success).value)
         val bitmapResult = when (input) {

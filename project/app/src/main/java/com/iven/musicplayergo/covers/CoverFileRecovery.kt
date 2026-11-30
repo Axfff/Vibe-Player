@@ -9,6 +9,19 @@ internal object CoverFileRecovery {
     private val albumName = Regex("[1-9][0-9]*(?:-$UUID_PATTERN)?\\.webp(?:\\.tmp|\\.bak|\\.delete)?")
     private val playlistName = Regex("$UUID_PATTERN(?:-$UUID_PATTERN)?\\.webp(?:\\.tmp|\\.bak|\\.delete)?")
 
+    /** Missing metadata is a fresh start only if the complete private root has no files. */
+    fun canInitialize(root: File): Boolean = try {
+        !root.exists() || root.listFiles()?.all { directory ->
+            directory.name in setOf("album", "playlist") &&
+                directory.canonicalFile == File(root.canonicalFile, directory.name) &&
+                directory.listFiles()?.isEmpty() == true
+        } == true
+    } catch (_: IOException) {
+        false
+    } catch (_: SecurityException) {
+        false
+    }
+
     fun recover(root: File, covers: List<CustomCover>) {
         for (type in CoverTargetType.values()) {
             try {

@@ -158,7 +158,9 @@
         "fd00c099243b6f846e1128f1521f7676a3a0ee7b",
         "24beffad3c0c89739b13420d2a07cedb947770c0",
         "aca7ae7cacf04d594bc42660711ab352c26dd581",
-        "ebff6a843e8c445bf2c4b0142b27f06844650c50"
+        "ebff6a843e8c445bf2c4b0142b27f06844650c50",
+        "d1753de2e13c7e75abbc4501b464da4b20780280",
+        "1983562bf49ed578a10a96797e7cbb2fd15dab09"
       ],
       "exception_reason": null
     },
@@ -276,12 +278,12 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/covers/CoverFileRecovery.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "f32a7ac3132f7e39dde803647df1e299fe3443ce87ff3dd37c7fd68af5859bc9",
+      "source_sha256": "518fab84a9c29aea715cfaeba832455bea44ae3d841b4aca8598ab617da42716",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          43
+          56
         ]
       ],
       "source_commits": [
@@ -310,7 +312,7 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/covers/CoverModels.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "21ab205a6088ff948dac9963de7e57bf7539712d1c5fbb878cc95c9681a449cd",
+      "source_sha256": "97226f546cda2dd1547034e868bfa0712ad096e7cb6ad468a3d1cafe34f2920e",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
@@ -327,12 +329,12 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/covers/CoverRecordRepository.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "a86cc615a9eb8c3f9e4c5aa461716adac9c0d99b33ee9060b48c971408e8093f",
+      "source_sha256": "256bde576c59e3a079abf1d7d91fe4dd72e018f658e58e962a2c2fb1cdc3dea1",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          138
+          166
         ]
       ],
       "source_commits": [
@@ -346,12 +348,12 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/covers/CoverRepository.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "9034243667dfa7c4af428369a8fc45e49e67574610ac12ed67757a7476d790f0",
+      "source_sha256": "634aa1c4c6ed4d48d6e0e3d9e33ec7ac601ca06cce46a3187e17e0968161b948",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          212
+          214
         ]
       ],
       "source_commits": [
@@ -1088,7 +1090,9 @@
           14
         ]
       ],
-      "source_commits": [],
+      "source_commits": [
+        "1983562bf49ed578a10a96797e7cbb2fd15dab09"
+      ],
       "exception_reason": null
     },
     {
@@ -1983,7 +1987,9 @@
           82
         ]
       ],
-      "source_commits": [],
+      "source_commits": [
+        "a641e8d8cbfdf5e4e97b306079325edb6abc6fc9"
+      ],
       "exception_reason": null
     },
     {

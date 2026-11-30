@@ -11,6 +11,25 @@ class CoverFileRecoveryTest {
     private val uuid = "c6b34a22-2be6-4d32-b05f-94124b03b038"
     private val second = "17d20abd-1217-4fab-b8df-622100cabd76"
 
+    @Test fun initializationRequiresMissingOrProvablyEmptyPrivateDirectories() {
+        assertTrue(CoverFileRecovery.canInitialize(File(temp.root, "missing")))
+        val root = temp.newFolder()
+        assertTrue(CoverFileRecovery.canInitialize(root))
+        val album = File(root, "album").apply { mkdirs() }
+        File(root, "playlist").mkdir()
+        assertTrue(CoverFileRecovery.canInitialize(root))
+        val file = File(album, "71-$uuid.webp").apply { writeText("durable") }
+        assertFalse(CoverFileRecovery.canInitialize(root))
+        assertEquals("durable", file.readText())
+        assertTrue(file.delete())
+        val nested = File(album, "nested").apply { mkdir() }
+        assertFalse(CoverFileRecovery.canInitialize(root))
+        assertTrue(nested.delete())
+        File(root, "unknown").mkdir()
+        assertFalse(CoverFileRecovery.canInitialize(root))
+        assertFalse(CoverFileRecovery.canInitialize(temp.newFile()))
+    }
+
     @Test fun reclaimsUnreferencedImmutableLegacyAndPartialFilesInBothNamespaces() {
         val root = temp.newFolder()
         val album = File(root, "album").apply { mkdirs() }
