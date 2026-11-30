@@ -3,6 +3,10 @@ apply plugin: 'kotlin-android'
 apply plugin: 'kotlin-kapt'
 apply from: rootProject.file('gradle/coverage.gradle')
 
+// Optional device preview: ORT 1.22 aligns its native libraries to 16 KB and
+// declares API 24. The normal build retains the existing API 21 contract.
+def modernOnnxPreview = providers.gradleProperty('modernOnnxPreview').map { it.toBoolean() }.getOrElse(false)
+
 def raptorAssets = layout.buildDirectory.dir('generated/raptor-assets')
 def stageRaptorModel = tasks.register('stageRaptorModel', Copy) {
     from rootProject.file('../demos/beat-runner/public/model.json')
@@ -18,7 +22,7 @@ android {
     //noinspection GradleDependency
     defaultConfig {
         applicationId "com.iven.musicplayergo"
-        minSdkVersion 21
+        minSdkVersion modernOnnxPreview ? 24 : 21
         targetSdkVersion 33
         versionCode 187
         versionName "4.4.24"
@@ -85,6 +89,7 @@ android {
     }
     packagingOptions {
         jniLibs {
+            if (modernOnnxPreview) useLegacyPackaging = true
             excludes += ['META-INF/*']
         }
         resources {
@@ -127,7 +132,7 @@ dependencies {
     implementation 'com.google.android.material:material:1.9.0'
 
 // Third-party
-    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.20.0'
+    implementation "com.microsoft.onnxruntime:onnxruntime-android:${modernOnnxPreview ? '1.22.0' : '1.20.0'}"
 
     //https://mvnrepository.com/artifact/com.squareup.moshi/moshi-kotlin
     implementation 'com.squareup.moshi:moshi:1.15.0'
