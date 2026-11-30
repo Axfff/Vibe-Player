@@ -98,6 +98,7 @@ internal class RaptorPhotoSession(
                 }
                 val wasVisible = shown >= 0
                 shown = index
+                strip.songSpecific = source.songSpecific
                 strip.showPhoto(image, shown, photos.size, animate && wasVisible && shouldAnimate())
                 finishPreparation()
                 index++

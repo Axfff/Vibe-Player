@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="raptor_song_photos">Song photos · tap to edit</string>
     <string name="raptor_game_title">RAPTOR RADIO</string>
     <string name="raptor_game_back">Back</string>
     <string name="raptor_game_score">Score %1$04d</string>

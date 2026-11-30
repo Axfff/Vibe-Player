@@ -18,8 +18,15 @@ sealed class CoverTarget {
         override val storageKey: String get() = "playlist:$playlistId"
     }
 
+    data class Track(val uri: String) : CoverTarget() {
+        val id: String get() = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(uri.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it.toInt() and 255) }
+        override val storageKey: String get() = "track:$id"
+    }
+
     fun isValid(): Boolean = when (this) {
         is Album -> albumId > 0
+        is Track -> runCatching { java.net.URI(uri).scheme in setOf("content", "file", "android.resource") }.getOrDefault(false)
         is Playlist -> try {
             UUID.fromString(playlistId).toString().equals(playlistId, ignoreCase = true)
         } catch (_: IllegalArgumentException) {
@@ -28,7 +35,7 @@ sealed class CoverTarget {
     }
 }
 
-enum class CoverTargetType { ALBUM, PLAYLIST }
+enum class CoverTargetType { ALBUM, PLAYLIST, TRACK }
 enum class CoverSource { USER_SELECTED, RECOMMENDED }
 
 @JsonClass(generateAdapter = true)

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="raptor_song_photos">歌曲照片 · 点击编辑</string>
     <string name="raptor_game_back">返回</string>
     <string name="raptor_game_score">分数 %1$04d</string>
     <string name="raptor_game_best">最高 %1$04d</string>

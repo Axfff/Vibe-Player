@@ -24,6 +24,7 @@ class RaptorPhotoStrip @JvmOverloads constructor(context: Context, attrs: Attrib
     LinearLayout(context, attrs) {
     internal val image = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
     internal val counter = TextView(context)
+    internal var songSpecific = false
     internal val progress = LinearLayout(context)
     internal val album = TextView(context).apply {
         setTextColor(0xFFFFF2DE.toInt())
@@ -96,7 +97,7 @@ class RaptorPhotoStrip @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     private fun showPhotoMode(hasPhotos: Boolean) {
-        title.setText(if (hasPhotos) R.string.raptor_album_photos else R.string.raptor_album)
+        title.setText(if (!hasPhotos) R.string.raptor_album else if (songSpecific) R.string.raptor_song_photos else R.string.raptor_album_photos)
         image.isVisible = hasPhotos
         album.isVisible = !hasPhotos
         motif.isVisible = !hasPhotos

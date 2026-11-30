@@ -16,11 +16,15 @@ import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import com.iven.musicplayergo.R
 import com.iven.musicplayergo.analysis.RaptorTrackAnalyzer
 import com.iven.musicplayergo.databinding.RaptorRadioActivityBinding
 import com.iven.musicplayergo.extensions.toContentUri
 import com.iven.musicplayergo.player.MediaPlayerHolder
+import com.iven.musicplayergo.utils.SongNames
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -59,6 +63,8 @@ class RaptorRadioActivity : AppCompatActivity() {
     private var followingLibrary = false
     private var autoStartPending = false
     private var resumeFollowing = false
+    private var editingTrack = false
+    private var resumeAfterEdit = false
     private val library get() = MediaPlayerHolder.getInstance()
     private val libraryWatch = object : Runnable {
         override fun run() {
@@ -66,14 +72,15 @@ class RaptorRadioActivity : AppCompatActivity() {
             if (followingLibrary) {
                 library.playbackSnapshot()?.let { snapshot ->
                     val selection = Selection(snapshot.song.id!!.toContentUri(), snapshot.song.title ?: snapshot.song.displayName)
-                    if ((pendingSelection ?: track?.selection) != selection) {
+                    if ((pendingSelection ?: track?.selection)?.uri != selection.uri) {
                         selectTrack(selection, follow = true, autoStart = playbackMode && snapshot.playing)
                     } else if (!snapshot.playing && (run.phase == RaptorPhase.RUNNING || restartAtNanos != 0L)) {
                         pauseRun(pauseAudio = false)
                     }
-                    if (autoStartPending && snapshot.playing && pendingSelection == null && !photoSession.preparing) startRun()
                 }
             }
+            if (autoStartPending && !editingTrack && pendingSelection == null && !photoSession.preparing &&
+                (!followingLibrary || !playbackMode || library.playbackSnapshot()?.playing == true)) startRun()
             binding.raptorGameStage.postDelayed(this, 100)
         }
     }
@@ -136,6 +143,8 @@ class RaptorRadioActivity : AppCompatActivity() {
         setContentView(binding.root)
         best = preferences.getInt(KEY_BEST, 0)
         muted = savedInstanceState?.getBoolean(KEY_MUTED) ?: false
+        editingTrack = savedInstanceState?.getBoolean("editing_track") ?: false
+        resumeAfterEdit = savedInstanceState?.getBoolean("resume_after_edit") ?: false
         playbackMode = preferences.getBoolean(KEY_PLAYBACK_MODE, true)
         updateModeLabel()
         renderBest()
@@ -148,6 +157,13 @@ class RaptorRadioActivity : AppCompatActivity() {
         }
         binding.raptorGameBack.setOnClickListener { finish() }
         binding.raptorGameMode.setOnClickListener { showModeMenu() }
+        binding.raptorGamePhotos.setOnClickListener { openTrackActions() }
+        binding.raptorGamePhotos.contentDescription = "歌曲照片与改名，点击打开"
+        supportFragmentManager.registerFragmentLifecycleCallbacks(object : FragmentManager.FragmentLifecycleCallbacks() {
+            override fun onFragmentDetached(fm: FragmentManager, fragment: Fragment) {
+                binding.raptorGameStage.post { finishTrackEditIfClosed() }
+            }
+        }, false)
         binding.raptorGameStage.setOnClickListener { jumpOrStart() }
         binding.raptorGamePrimary.setOnClickListener { startRun() }
         binding.raptorGameJump.setOnClickListener { run.jump() }
@@ -198,7 +214,7 @@ class RaptorRadioActivity : AppCompatActivity() {
 
     override fun onPause() {
         resumeFollowing = followingLibrary && playbackMode && (run.phase == RaptorPhase.RUNNING || restartAtNanos != 0L)
-        pauseRun(pauseAudio = !resumeFollowing)
+        pauseRun(pauseAudio = !resumeFollowing && !(editingTrack && playbackMode))
         saveBest()
         super.onPause()
     }
@@ -216,6 +232,8 @@ class RaptorRadioActivity : AppCompatActivity() {
         }
         outState.putBoolean(KEY_MUTED, muted)
         outState.putBoolean(KEY_FOLLOW, followingLibrary)
+        outState.putBoolean("editing_track", editingTrack)
+        outState.putBoolean("resume_after_edit", resumeAfterEdit)
         super.onSaveInstanceState(outState)
     }
 
@@ -316,7 +334,7 @@ class RaptorRadioActivity : AppCompatActivity() {
 
     private fun startRun() {
         val current = track ?: return
-        if (pendingSelection != null || photoSession.preparing || run.phase == RaptorPhase.RUNNING ||
+        if (editingTrack || pendingSelection != null || photoSession.preparing || run.phase == RaptorPhase.RUNNING ||
             !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         val resetAttempt = run.phase != RaptorPhase.PAUSED || restartPending
         val keepPosition = current.playback.followsLibrary || playbackMode && (restartPending || run.phase == RaptorPhase.OVER)
@@ -354,6 +372,31 @@ class RaptorRadioActivity : AppCompatActivity() {
         renderFrame()
     }
 
+    private fun openTrackActions() {
+        val current = track ?: return
+        if (pendingSelection != null || editingTrack || supportFragmentManager.isStateSaved) return
+        editingTrack = true
+        resumeAfterEdit = run.phase == RaptorPhase.RUNNING || restartAtNanos != 0L
+        pauseRun(pauseAudio = !playbackMode)
+        RaptorTrackActionsDialog.newInstance(current.selection.uri,
+            SongNames.display(this, current.selection.uri, current.title) ?: current.title)
+            .show(supportFragmentManager, "raptor-track-actions")
+    }
+
+    private fun finishTrackEditIfClosed() {
+        if (!editingTrack || isFinishing || supportFragmentManager.isDestroyed ||
+            supportFragmentManager.fragments.any { it is DialogFragment && it.isAdded && !it.isRemoving }) return
+        editingTrack = false
+        updateTrackLabel()
+        if (foreground) refreshPhotos()
+        if (resumeAfterEdit) {
+            restartPending = playbackMode
+            autoStartPending = true
+        }
+        resumeAfterEdit = false
+        updateControls()
+    }
+
     private fun handlePlaybackError() {
         pauseRun()
         track?.playback?.close()
@@ -370,7 +413,7 @@ class RaptorRadioActivity : AppCompatActivity() {
 
     private fun updateTrackLabel() {
         val current = track
-        binding.raptorGameTrack.text = current?.title
+        binding.raptorGameTrack.text = current?.let { SongNames.display(this, it.selection.uri, it.title) }
             ?: pendingSelection?.title ?: getString(R.string.raptor_game_local_audio)
         binding.raptorGameTempo.text = when {
             current == null -> ""
@@ -384,6 +427,7 @@ class RaptorRadioActivity : AppCompatActivity() {
 
     private fun updateControls() {
         val running = run.phase == RaptorPhase.RUNNING
+        binding.root.keepScreenOn = foreground && (running || restartAtNanos != 0L || editingTrack)
         binding.raptorGameOverlay.isVisible = !running
         binding.raptorGamePause.isEnabled = running || restartAtNanos != 0L
         binding.raptorGameJump.isEnabled = running
@@ -406,6 +450,7 @@ class RaptorRadioActivity : AppCompatActivity() {
                 if (selected != playbackMode) {
                     if (restartAtNanos != 0L) pauseRun()
                     playbackMode = selected
+                    if (!playbackMode) autoStartPending = false
                     if (playbackMode && !followingLibrary) library.playbackSnapshot()?.takeIf { it.playing && it.song.id != null }?.let {
                         selectTrack(Selection(it.song.id!!.toContentUri(), it.song.title ?: it.song.displayName), follow = true, autoStart = true)
                     }

@@ -19,6 +19,7 @@ class RepositoryCoverResolver(private val repository: CustomCoverRepository) : C
             if (file.isFile && file.canRead()) return CoverDisplaySource.CustomFile(file)
         }
         return when (target) {
+            is CoverTarget.Track -> CoverDisplaySource.DefaultAlbum
             is CoverTarget.Album -> if (target.albumId > 0) CoverDisplaySource.MediaStoreAlbum(target.albumId)
             else CoverDisplaySource.DefaultAlbum
             is CoverTarget.Playlist -> CoverDisplaySource.DefaultPlaylist

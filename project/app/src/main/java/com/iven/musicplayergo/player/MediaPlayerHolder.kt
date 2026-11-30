@@ -334,6 +334,19 @@ class MediaPlayerHolder:
 
     fun getCurrentAlbumSize() = mPlayingSongs?.size ?: 0
 
+    /** Refresh labels only; never replace, prepare or seek the active player. */
+    fun refreshDisplayName(context: Context) {
+        if (isCurrentSongFM) return
+        val song = currentSong ?: return
+        val id = song.id ?: return
+        val uri = android.content.ContentUris.withAppendedId(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id)
+        val title = com.iven.musicplayergo.utils.SongNames.display(context, uri, song.title)
+        if (title != song.title) {
+            currentSong = song.copy(title = title)
+            if (playerPrepared) updateMediaSessionMetaData()
+        }
+    }
+
     private fun openAudioEffectSession() {
         val sessionId = mediaPlayer.audioSessionId
         if (sessionId <= 0 || audioEffectSessionId == sessionId) return
@@ -868,6 +881,7 @@ class MediaPlayerHolder:
 
         if (mp !== mediaPlayer || isUnavailablePlaylistPlayer) return
         playerPrepared = true
+        refreshDisplayName(mPlayerService)
         setRaptorMuted(raptorMuted)
 
         if (currentSong?.startFrom != 0 && !isCurrentSongFM) {

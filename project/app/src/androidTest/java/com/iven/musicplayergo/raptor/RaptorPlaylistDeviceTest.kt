@@ -61,7 +61,7 @@ class RaptorPlaylistDeviceTest {
         val session = "RaptorDeviceQA_${System.nanoTime()}"
         val albums = listOf("晨光电台", "夜航电台", "星河电台").map { "$it · $session" }
         var activity: RaptorRadioActivity? = null
-        var scenario: ActivityScenario<MainActivity>? = null
+        var scenario: RaptorDeviceMainSession? = null
         var oldContinue: Boolean? = null
         var oldEnd: String? = null
         try {
@@ -83,7 +83,7 @@ class RaptorPlaylistDeviceTest {
             assertEquals(3, songs.size)
             assertEquals(albums, songs.map { it.album }) // The scanner read real embedded ID3 metadata.
             prefs.edit().remove("playback_mode").commit()
-            scenario = ActivityScenario.launch(MainActivity::class.java)
+            scenario = RaptorDeviceMainSession.open()
             val preferences = GoPreferences.getPrefsInstance()
             oldContinue = preferences.continueOnEnd; oldEnd = preferences.onListEnded
             preferences.continueOnEnd = true; preferences.onListEnded = "1"
@@ -133,6 +133,25 @@ class RaptorPlaylistDeviceTest {
             }
             SystemClock.sleep(200)
             File(context.getExternalFilesDir(null), "playlist-no-photos.png").outputStream().use { ins.uiAutomation.takeScreenshot().compress(Bitmap.CompressFormat.PNG, 100, it) }
+            // Rename through the visible photo-frame action while following library playback.
+            main { game.findViewById<View>(R.id.raptor_game_photos).performClick() }
+            await("track actions") { game.supportFragmentManager.findFragmentByTag("raptor-track-actions")?.isAdded == true }
+            main {
+                val dialog = (game.supportFragmentManager.findFragmentByTag("raptor-track-actions") as RaptorTrackActionsDialog).dialog as androidx.appcompat.app.AlertDialog
+                dialog.listView.performItemClick(dialog.listView.getChildAt(0), 0, 0)
+            }
+            await("rename dialog") { game.supportFragmentManager.findFragmentByTag("raptor-rename")?.isAdded == true }
+            val renamePosition = main { holder.playbackSnapshot()!!.positionMs }
+            main {
+                val dialog = (game.supportFragmentManager.findFragmentByTag("raptor-rename") as RaptorRenameSongDialog).dialog as androidx.appcompat.app.AlertDialog
+                descendants(dialog.window!!.decorView).filterIsInstance<android.widget.EditText>().single().setText("夜航的新名字")
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).performClick()
+            }
+            await("rename refreshes game and player labels") { title() == "夜航的新名字" && holder.currentSong?.title == "夜航的新名字" && run().phase == RaptorPhase.RUNNING }
+            SystemClock.sleep(400)
+            main { assertTrue(holder.playbackSnapshot()!!.playing); assertTrue(holder.playbackSnapshot()!!.positionMs > renamePosition + 150) }
+            assertEquals("夜航的新名字", model.queryForMusic(context.applicationContext as Application)!!.first { it.id == songs[1].id }.title)
+            assertEquals(albums[1], model.queryForMusic(context.applicationContext as Application)!!.first { it.id == songs[1].id }.album)
             main { game.finish() }
             activity = null
             await("leaving playback mode keeps playlist alive") { holder.playbackSnapshot()?.playing == true }
@@ -143,6 +162,9 @@ class RaptorPlaylistDeviceTest {
             oldEnd?.let { GoPreferences.getPrefsInstance().onListEnded = it }
             prefs.edit().apply { if (hadMode) putBoolean("playback_mode", previousMode) else remove("playback_mode") }.commit()
             owned.forEach { context.contentResolver.delete(it, null, null) }
+            context.getSharedPreferences("song_display_names", Context.MODE_PRIVATE).edit().apply {
+                owned.forEach { remove(com.iven.musicplayergo.covers.CoverTarget.Track(it.toString()).id) }
+            }.commit()
         }
     }
     private fun descendants(v: View): List<View> = listOf(v) + if (v is android.view.ViewGroup) (0 until v.childCount).flatMap { descendants(v.getChildAt(it)) } else emptyList()

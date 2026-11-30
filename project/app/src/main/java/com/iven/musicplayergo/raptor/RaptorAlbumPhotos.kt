@@ -43,10 +43,11 @@ internal data class RaptorPhoto(val uri: String, val grant: String)
 /** Ordered photo references from one album. Bitmaps are decoded on demand. */
 internal class RaptorAlbumPhotos private constructor(
     private val context: Context,
-    private val target: CoverTarget.Album,
+    private val target: CoverTarget,
     private val request: PhotoRequest,
     val photos: List<RaptorPhoto>
 ) {
+    val songSpecific get() = target is CoverTarget.Track
     suspend fun bitmap(photo: RaptorPhoto): Bitmap? = withContext(Dispatchers.IO) {
         val repository = PhotoRepositories.get(context)
         repository.validate(target, request)
@@ -67,6 +68,9 @@ internal class RaptorAlbumPhotos private constructor(
 
     companion object {
         suspend fun open(context: Context, song: Uri): RaptorAlbumPhotos? {
+            val ownTarget = CoverTarget.Track(song.toString())
+            val ownSources = withContext(Dispatchers.IO) { PhotoRepositories.get(context).snapshot(ownTarget).second.isNotEmpty() }
+            if (ownSources) return withContext(Dispatchers.IO) { readSources(context, ownTarget) }
             if (song.scheme != ContentResolver.SCHEME_CONTENT || song.authority != MediaStore.AUTHORITY ||
                 song.pathSegments.drop(1).take(2) != listOf("audio", "media")) return null
             return withContext(Dispatchers.IO) {
@@ -98,6 +102,12 @@ internal class RaptorAlbumPhotos private constructor(
                         match
                     } ?: return@withContext null
                 }
+                readSources(context, target)
+            }
+        }
+
+        private suspend fun readSources(context: Context, target: CoverTarget): RaptorAlbumPhotos? {
+                val repository = PhotoRepositories.get(context)
                 val (scope, sources) = repository.snapshot(target)
                 val request = PhotoRequest(scope.key, scope.identity, scope.revision)
                 val byId = sources.associateBy { it.id }
@@ -114,9 +124,9 @@ internal class RaptorAlbumPhotos private constructor(
                     }
                 }
                 repository.validate(target, request)
-                if (photos.isEmpty()) null
-                else RaptorAlbumPhotos(context.applicationContext, target, request, photos.values.toList())
-            }
+                val ordered = photos.values.sortedBy { if (com.iven.musicplayergo.photos.photoId(it.uri) == scope.featured) 0 else 1 }
+                return if (photos.isEmpty()) null
+                else RaptorAlbumPhotos(context.applicationContext, target, request, ordered)
         }
     }
 }
