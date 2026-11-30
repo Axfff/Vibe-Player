@@ -89,6 +89,10 @@ class RaptorPhotoActionsDeviceTest {
 
     @Test fun photoFrameRenamesSelectsFivePhotosAndRecommendsWithoutInterruptingPlayback() {
         require(context.packageName.endsWith(".debug"))
+        ins.uiAutomation.grantRuntimePermission(context.packageName, if (android.os.Build.VERSION.SDK_INT >= 33)
+            android.Manifest.permission.READ_MEDIA_AUDIO else android.Manifest.permission.READ_EXTERNAL_STORAGE)
+        if (android.os.Build.VERSION.SDK_INT >= 33)
+            ins.uiAutomation.grantRuntimePermission(context.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
         val sourceUri = Uri.parse("android.resource://${context.packageName}/${R.raw.raptor_afterglow}")
         val target = CoverTarget.Track(sourceUri.toString())
         val repo = PhotoRepositories.get(context)
