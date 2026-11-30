@@ -41,20 +41,26 @@ internal class RaptorRun {
     private var elapsedSeconds = 0.0
     private var distanceTravelled = 0.0
     private var velocity = 0f
+    var jumpsUsed = 0
+        private set
     private var nextObstacle = 0
 
     private var course: RaptorBeatCourse? = null
     private var nextArrival = 0.0
     private var lap = 0L
     private var lastPosition = 0.0
+    private var playbackOrigin = 0.0
 
     init {
         reset()
     }
 
-    fun reset(beatCourse: RaptorBeatCourse? = null) {
+    fun reset(beatCourse: RaptorBeatCourse? = null, playbackPosition: Double = 0.0) {
+        require(playbackPosition.isFinite() && playbackPosition >= 0.0 &&
+            (beatCourse == null || playbackPosition <= beatCourse.duration))
         course = beatCourse
-        lastPosition = 0.0
+        playbackOrigin = if (beatCourse == null) 0.0 else playbackPosition
+        lastPosition = playbackOrigin
         lap = 0L
         phase = RaptorPhase.READY
         player.y = RAPTOR_GROUND - player.h
@@ -62,20 +68,22 @@ internal class RaptorRun {
         elapsedSeconds = 0.0
         distanceTravelled = 0.0
         velocity = 0f
+        jumpsUsed = 0
         nextObstacle = 0
         activeObstacles.clear()
         if (beatCourse == null) {
             addObstacle(370f)
         } else {
-            nextArrival = beatCourse.nextArrival(RaptorBeatCourse.OPENING_SECONDS)
+            nextArrival = beatCourse.nextArrival(playbackOrigin + RaptorBeatCourse.OPENING_SECONDS) - playbackOrigin
             placeBeatObstacles(beatCourse)
         }
     }
 
     fun jump(): Boolean {
-        if (phase != RaptorPhase.RUNNING || velocity != 0f || player.y + player.h < RAPTOR_GROUND) {
+        if (phase != RaptorPhase.RUNNING || jumpsUsed >= 2) {
             return false
         }
+        jumpsUsed++
         velocity = -267f
         return true
     }
@@ -92,7 +100,7 @@ internal class RaptorRun {
         if (phase != RaptorPhase.RUNNING || !position.isFinite() || position !in 0.0..beatCourse.duration) return
         // Excerpt playback wraps, while MediaPlayer can also report small backward jitter.
         if (lastPosition - position > beatCourse.duration / 2) lap++
-        val target = lap * beatCourse.duration + position
+        val target = lap * beatCourse.duration + position - playbackOrigin
         if (target <= elapsedSeconds) return
         lastPosition = position
         // Simulate a delayed display frame in small steps so collisions cannot be skipped.
@@ -112,6 +120,7 @@ internal class RaptorRun {
         if (player.y + player.h >= RAPTOR_GROUND) {
             player.y = RAPTOR_GROUND - player.h
             velocity = 0f
+            jumpsUsed = 0
         }
 
         val beatCourse = course
@@ -139,7 +148,7 @@ internal class RaptorRun {
             val x = beatX(nextArrival, patterns[nextObstacle].w)
             if (x > RAPTOR_WORLD_WIDTH + 20f) return
             addObstacle(x, nextArrival)
-            nextArrival = beatCourse.nextArrival(nextArrival + RaptorBeatCourse.MIN_GAP_SECONDS)
+            nextArrival = beatCourse.nextArrival(playbackOrigin + nextArrival + RaptorBeatCourse.MIN_GAP_SECONDS) - playbackOrigin
         }
     }
 

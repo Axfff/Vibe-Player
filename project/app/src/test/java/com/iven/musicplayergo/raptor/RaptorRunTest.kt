@@ -50,18 +50,27 @@ class RaptorRunTest {
     }
 
     @Test
-    fun jumpClearsTheFirstObstacleAndRejectsAirborneInput() {
+    fun doubleJumpReversesDescentRejectsThirdInputAndRefillsOnLanding() {
         val run = RaptorRun().apply { phase = RaptorPhase.RUNNING }
         repeat(120) { run.step(1f / 60f) }
         assertTrue(run.jump())
+        repeat(24) { run.step(1f / 60f) }
+        assertTrue(run.player.y + run.player.h < RAPTOR_GROUND)
+        val fallingY = run.player.y
+        assertTrue(run.jump())
         assertFalse(run.jump())
         run.step(1f / 60f)
-        assertTrue(run.player.y + run.player.h < RAPTOR_GROUND)
+        assertTrue(run.player.y < fallingY)
+        run.phase = RaptorPhase.PAUSED
         assertFalse(run.jump())
-        repeat(50) { run.step(1f / 60f) }
+        run.phase = RaptorPhase.RUNNING
+        repeat(65) { run.step(1f / 60f) }
         assertEquals(RaptorPhase.RUNNING, run.phase)
         assertEquals(RAPTOR_GROUND, run.player.y + run.player.h, 0f)
         assertTrue(run.jump())
+        assertEquals(1, run.jumpsUsed)
+        run.reset()
+        assertEquals(0, run.jumpsUsed)
     }
 
     @Test
@@ -108,7 +117,7 @@ class RaptorRunTest {
         repeat(120 * 80) {
             val distanceToJump = 22f + minOf(224f, 118f + run.time * 2.5f) * 0.24f
             val next = run.obstacles.firstOrNull { it.x >= run.player.x }
-            if (next != null && next.x - run.player.x <= distanceToJump && run.jump()) {
+            if (next != null && next.x - run.player.x <= distanceToJump && run.jumpsUsed == 0 && run.jump()) {
                 encounteredKinds.add(next.kind)
                 jumps++
             }

@@ -14,6 +14,12 @@
     <string name="raptor_game_pause">Pause</string>
     <string name="raptor_game_resume">Resume run</string>
     <string name="raptor_game_retry">Run again</string>
+    <string name="raptor_mode_playback">Playback mode</string>
+    <string name="raptor_mode_game">Play mode</string>
+    <string name="raptor_mode_playback_button">Playback ▾</string>
+    <string name="raptor_mode_game_button">Play mode ▾</string>
+    <string name="raptor_game_auto_restart">Music continues\nRun resumes in %1$d s</string>
+    <string name="raptor_game_resume_now">Resume now</string>
     <string name="raptor_game_jump">Jump</string>
     <string name="raptor_game_mute">Mute</string>
     <string name="raptor_game_unmute">Unmute</string>
@@ -27,7 +33,7 @@
     <string name="raptor_game_signal_hop">Signal Hop</string>
     <string name="raptor_game_meteor_fm">Meteor FM</string>
     <string name="raptor_game_stage_description">Dinosaur runner. Tap to start or jump.</string>
-    <string name="raptor_game_hint">Tap the game or press Jump to clear the obstacles.</string>
+    <string name="raptor_game_hint">Tap Jump again in the air for a double jump.</string>
     <style name="Theme.RaptorRadio" parent="Theme.MaterialComponents.NoActionBar">
         <item name="android:windowBackground">#08121B</item>
         <item name="android:statusBarColor">#08121B</item>

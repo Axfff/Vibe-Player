@@ -13,13 +13,30 @@
         android:paddingTop="6dp"
         android:paddingBottom="16dp">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
         <Button
             android:id="@+id/raptor_game_back"
             style="?attr/borderlessButtonStyle"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="start|center_vertical"
             android:text="‹  Vibe-Player"
             android:textColor="#FFF2DE" />
+        <Button
+            android:id="@+id/raptor_game_mode"
+            style="?attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/raptor_mode_game_button"
+            android:textColor="#FFF2DE"
+            android:textSize="13sp"
+            android:maxLines="1" />
+        </LinearLayout>
 
         <com.iven.musicplayergo.raptor.RaptorTitleView
             android:layout_width="match_parent"

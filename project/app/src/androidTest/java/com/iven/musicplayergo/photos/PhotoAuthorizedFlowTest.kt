@@ -32,6 +32,7 @@ import java.security.MessageDigest
  * not model quality; the optional licensed four-case inference test is separate. */
 @RunWith(AndroidJUnit4::class)
 class PhotoAuthorizedFlowTest {
+    @get:org.junit.Rule val playMode = com.iven.musicplayergo.raptor.RaptorPlayModeRule()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private fun descendants(view: View): List<View> = listOf(view) +
         if (view is ViewGroup) (0 until view.childCount).flatMap { descendants(view.getChildAt(it)) } else emptyList()
@@ -136,7 +137,7 @@ class PhotoAuthorizedFlowTest {
                         activity.findViewById<TextView>(R.id.raptor_game_score).doAfterTextChanged {
                             val run = activity.findViewById<RaptorStageView>(R.id.raptor_game_stage).run
                             val next = run.obstacles.firstOrNull { it.x + it.w >= run.player.x }
-                            if (run.clearedCheckpoints < 4 && next != null && next.x - run.player.x <= 55f) {
+                            if (run.clearedCheckpoints < 4 && next != null && next.x - run.player.x <= 55f && run.jumpsUsed == 0) {
                                 activity.findViewById<View>(R.id.raptor_game_jump).performClick()
                             }
                         }

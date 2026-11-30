@@ -25,6 +25,7 @@ import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class RaptorFinalUiTest {
+    @get:org.junit.Rule val playMode = RaptorPlayModeRule()
     private val ins=InstrumentationRegistry.getInstrumentation()
     private fun children(v:View):List<View> = listOf(v) + if(v is ViewGroup) (0 until v.childCount).flatMap { children(v.getChildAt(it)) } else emptyList()
     private fun texts()=WindowInspector.getGlobalWindowViews().flatMap(::children).filterIsInstance<TextView>()
@@ -157,7 +158,7 @@ class RaptorFinalUiTest {
                     strip.counter.doAfterTextChanged { observed += it.toString() }
                     g.findViewById<TextView>(R.id.raptor_game_score).doAfterTextChanged {
                         val run=stage.run;val next=run.obstacles.firstOrNull { it.x+it.w>=run.player.x }
-                        if(autoJump && next!=null && next.x-run.player.x<=55f) g.findViewById<View>(R.id.raptor_game_jump).performClick()
+                        if(autoJump && next!=null && next.x-run.player.x<=55f && run.jumpsUsed == 0) g.findViewById<View>(R.id.raptor_game_jump).performClick()
                         if(autoJump && run.clearedCheckpoints>=4) { autoJump=false;g.findViewById<View>(R.id.raptor_game_pause).performClick() }
                     }
                     g.findViewById<View>(R.id.raptor_game_primary).performClick()

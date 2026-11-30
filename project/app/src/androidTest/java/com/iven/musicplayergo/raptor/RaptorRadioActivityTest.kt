@@ -19,6 +19,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class RaptorRadioActivityTest {
+    @get:org.junit.Rule val playMode = RaptorPlayModeRule()
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test

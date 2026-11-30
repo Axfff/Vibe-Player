@@ -90,4 +90,25 @@ class RaptorBeatCourseTest {
             assertTrue(clears > 30)
         }
     }
+
+    @Test fun midSongRestartUsesUpcomingBeatsWithoutFastForwardingTheNewAttempt() {
+        val course = periodic(113, 5.0)
+        val origin = 4.75
+        val run = RaptorRun().apply { reset(course, origin); phase = RaptorPhase.RUNNING }
+        assertEquals(0, run.score)
+        assertEquals(course.nextArrival(origin + 2.0) - origin, run.obstacles.first().arrivalSeconds, 0.00001)
+        assertTrue(run.obstacles.first().arrivalSeconds >= 2.0)
+        val jumped = mutableSetOf<RaptorObstacle>()
+        for (frame in 1..900) {
+            val next = run.obstacles.firstOrNull { it.arrivalSeconds >= run.time && it !in jumped }
+            if (next != null && next.arrivalSeconds - run.time <= .37 && run.jump()) jumped += next
+            run.stepToPlayback((origin + frame / 60.0) % course.duration)
+            assertEquals(RaptorPhase.RUNNING, run.phase)
+        }
+        assertEquals(15f, run.time, .0001f)
+        assertTrue(run.clearedCheckpoints >= 4)
+        run.reset(course)
+        assertEquals(0, run.clearedCheckpoints)
+        assertEquals(course.nextArrival(2.0), run.obstacles.first().arrivalSeconds, .00001)
+    }
 }
