@@ -74,6 +74,82 @@ separately. Existing branches must incorporate this workflow change before its
 new checks are available. Do not claim that merging the process PR retroactively
 reran or certified every open stacked PR.
 
+## Before every merge
+
+This applies to **every PR target**, including a stacked feature branch, and to
+documentation changes. The operator uses the actual records below rather than
+equating `CLEAN`, a reviewer request or a green CI badge with human review.
+
+1. Read the linked Issue's confirmed human owner and task scope. A proposal or
+   missing acceptance remains Pending; do not invent an owner to finish a merge.
+2. Refresh the PR's full head and base, changed files, Review submissions and
+   unresolved conversations. Verify the exact-head build/coverage and integration
+   evidence. A newly advanced base or changed head requires renewed verification.
+3. Open the recorded Reviews. Every agent technical review must have its own
+   `COMMENT` Review identifying the head, scope, findings and evidence. At least
+   one eligible non-author human must personally review the current changes and
+   submit their own `APPROVED` decision. Verify reviewer identity, reviewed commit
+   and submission time, account for later changes/reviews, and reject dismissed
+   or superseded approvals. Resolve blocking findings before merging. A human may
+   use AI assistance, but an agent-submitted approval alone cannot prove that
+   person's review. General chat permission to merge is not a review record.
+4. Link the actual Review URLs in the PR's **Recorded reviews** section. If a
+   record is missing, stale or only agent-performed, retain the technical result
+   and stop the merge until the corresponding record exists. Do not manufacture
+   a teammate Review or describe the missing step as a code defect.
+5. Reread required checks and the head immediately before merging. Use the
+   reviewed full SHA with the merge tool's head-match safeguard, without admin
+   bypass. After success, verify the merged commit and GitHub merge event; report
+   the PR, Review link and merged SHA. Review submission must precede the merge.
+   A later retrospective review is useful follow-up, never pre-merge evidence.
+
+Read-only starting point (substitute the actual PR number):
+
+```sh
+gh pr view <number> --repo Axfff/Vibe-Player --json url,headRefOid,baseRefOid,baseRefName,reviewDecision,mergeStateStatus,reviews,statusCheckRollup
+gh api repos/Axfff/Vibe-Player/pulls/<number>/reviews --paginate
+```
+
+These queries expose commits, timestamps and account-authored records. They do
+not authenticate personal inspection, replace reading the diff/conversations, or
+grant approval. The human review should say what AC/boundary and evidence the
+person checked, whether they found issues, and identify any testing they actually
+performed. Do not claim to rerun CI or device tests when only reading a report.
+The same four-line technical result format can be reused; the human's decision
+is the GitHub Review event, not a copied template checkbox.
+
+## November 30 TA feedback follow-up
+
+Tracked in [Issue #93](https://github.com/Axfff/Vibe-Player/issues/93). The TA's
+November 29 feedback concerned unconfirmed human task owners and missing visible
+teammate review before #31/#32 merged. The November 30 API audit found:
+
+| Evidence | Observed history | Correct treatment |
+| --- | --- | --- |
+| [PR #31](https://github.com/Axfff/Vibe-Player/pull/31) | Merged 2026-11-03 14:59:03 UTC; no submitted GitHub Reviews | Preserve the missing pre-merge Review record |
+| [PR #32](https://github.com/Axfff/Vibe-Player/pull/32) | Merged 2026-11-03 15:00:58 UTC; no submitted GitHub Reviews | Its coverage-bot comment is verification, not teammate review |
+| [Discovery task ownership](../requirements/vibe-discovery.md#tasks-and-responsibility) | D3/D4/E3 tasks list agents or unspecified human roles | Confirm actual members task by task in parent [Issue #36](https://github.com/Axfff/Vibe-Player/issues/36); retain original dates |
+
+Absence of a GitHub Review does not establish whether an off-platform discussion
+occurred; none is invented here. Do not retroactively fill these missing records
+or relabel a later review as pre-merge. At this audit, 16 of 20 open Issues lacked
+an Assignee; that is a triage signal, not proof that all 16 lack an owner elsewhere.
+Use each Issue's actual confirmation evidence rather than copying a second owner
+status table into this document.
+
+The existing main ruleset was active at this audit, requiring one approval,
+latest-push/stale-review controls, conversation resolution and strict current
+`build`, `Team line coverage gate` and `PR integration` checks. It targets the
+default branch. These settings cannot distinguish a person's review from an
+agent operating their account, and feature-target PRs do not inherit that main
+protection automatically. The preflight above applies to both. An administrator
+can separately extend appropriate protections to integration branches; this
+documentation change does not change or claim to enable those settings.
+
+For #93 the user nominated **Peihan ZENG / peihanZENG**, explicitly subject to
+Peihan's own confirmation. This is a proposed responsibility, not a confirmed
+assignment or an approval. The Issue owns subsequent confirmation and progress.
+
 ## Administrator rollout
 
 For [PR #72](https://github.com/Axfff/Vibe-Player/pull/72), Axfff should update the

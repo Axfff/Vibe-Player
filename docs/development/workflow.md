@@ -13,10 +13,30 @@ Issue → Implementation → Automated tests → Agent technical review → PR �
 3. Inspect latest main, open PRs and local changes; use an independent branch/worktree. One PR has one coherent scope. A commit may contain behavior plus its direct tests; unrelated CI, documentation or features belong in separate changes. Never rewrite shared history or move historical release tags.
 4. Run relevant checks, review the actual diff against Issue/AC, fix technical blockers and rerun affected checks. A Draft PR may obtain CI before formal peer review; request teammate review when technical preparation and current-SHA checks are complete.
 5. Use the [PR template](../../.github/PULL_REQUEST_TEMPLATE.md): Why, What, Verification, Related Issues, Review focus and concise contribution disclosure. Link commits, commands/results and full reports. Use `Refs #N` for partial work; `Closes #N` only when all Issue requirements are met and closure is intended.
-6. At least **one team member who did not author the change** reviews Story/AC, design, boundaries, test evidence, regressions and maintainability, then submits genuine comments or approval through GitHub Review. The author fixes comments; resolutions and updated approvals must reflect the latest material changes.
-7. Merge only with the required non-author approval, resolved blocking conversations, passing current-SHA checks and satisfied in-scope AC. Test an integration candidate after combining branches; separate branch passes do not certify it. Do not bypass protection or use an agent to approve for a teammate.
+6. At least **one team member who did not author the change** personally reviews Story/AC, design, boundaries, test evidence, regressions and maintainability, then records their own decision through GitHub Review. AI may assist that person, but an agent's technical review or use of their account does not establish their personal review. The author fixes comments; resolutions and updated approvals must reflect the latest material changes.
+7. Before **every merge**, including merges into feature branches, require a recorded GitHub Review covering the current changes, the required genuine non-author approval, resolved blocking conversations, passing current-SHA checks and satisfied in-scope AC. Use the [merge preflight](review-and-integration.md#before-every-merge). Test an integration candidate after combining branches; separate branch passes do not certify it. Do not bypass protection or use an agent to approve for a teammate. A Review added after merging cannot satisfy the pre-merge requirement.
 
 For an operational task changing no repository content, **PR: N/A** is valid: link the Issue's actual command/result record. Do not create empty PRs. Documentation changes still use a branch/PR and relevant document checks.
+
+## Confirm task ownership
+
+The Issue records **Proposed → Confirmed** ownership. Use the person's name and
+account from the [team registry](../../README.md#team-members). The named person
+accepts the Issue and its tasks in a dated comment, or confirms personally in
+chat/meeting and that source, date, scope and actual words are accurately recorded
+in the Issue. Someone else's nomination, an Assignee, a commit author, a release
+owner or an agent role is not this confirmation. Never invent a confirmation or
+infer one from access to an account.
+
+Before a task becomes a committed Sprint task or is marked In progress, link its
+confirmation and set its Assignee. Tasks inherit the confirmed Issue owner only
+when that acceptance includes them; list a different named owner and their
+acceptance for any delegated task. Record a handover when responsibility changes.
+Unconfirmed work stays Pending in the backlog. Explicitly requested draft
+preparation may proceed, labelled as such, without reporting a confirmed Sprint
+commitment. Bug reports may be filed without an owner; triage applies this step
+before committing implementation. Historical work gets a dated reconciliation,
+not a backdated owner or estimate.
 
 ## Technical review
 
@@ -34,6 +54,16 @@ Ready for peer review: Yes / No
 ```
 
 Before execution, use **Not run / Pending** (or justified N/A), never Passed. Ready for peer review means technical preparation is complete, not approval or permission to merge.
+
+Every agent-performed PR review is retained as a **GitHub Review with event
+`COMMENT`**, including the full reviewed head SHA, scope/AC, findings or an
+explicit no-findings conclusion, actual verification and AI-assistance disclosure.
+If it happened before a PR existed, attach the result once the PR opens; a chat
+summary or CI bot comment alone is not a Review record. Human reviewers may use
+these findings, but personally inspect the changes and record their own decision.
+An instruction such as “review this” or “merge it” is not evidence of that
+inspection. Automated checks establish GitHub events and revisions, not which
+person actually read the code.
 
 ## Planning, evidence and contribution
 
