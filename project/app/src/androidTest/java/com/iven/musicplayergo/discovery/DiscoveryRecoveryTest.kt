@@ -53,8 +53,12 @@ class DiscoveryRecoveryTest {
             if (!activity.findViewById<View>(R.id.discovery_options).isShown) activity.findViewById<View>(R.id.discovery_options_toggle).performClick()
         }
         instrumentation.waitForIdleSync()
-        scenario.onActivity { it.findViewById<ScrollView>(R.id.discovery_scroll).fullScroll(View.FOCUS_DOWN) }
-        await(scenario) { it.findViewById<ScrollView>(R.id.discovery_scroll).let { scroll -> scroll.scrollY > 0 && !scroll.canScrollVertically(1) } }
+        // Window resizing and expanded options can request a later layout even after idle.
+        // Scroll against the current bounds until the actual bottom is reached.
+        await(scenario) { it.findViewById<ScrollView>(R.id.discovery_scroll).let { scroll ->
+            scroll.fullScroll(View.FOCUS_DOWN)
+            scroll.scrollY > 0 && !scroll.canScrollVertically(1)
+        } }
         instrumentation.waitForIdleSync()
         scenario.onActivity {
             // Resizing can deliver spinner selection callbacks, which correctly invalidate consent.
