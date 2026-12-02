@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="raptor_analysis_progress">正在分析整首歌曲 · 已处理 %1$d 秒…</string>
     <string name="raptor_analysis_action">分析音乐</string>
     <string name="raptor_analysis_title">Raptor Radio 音乐分析</string>
     <string name="raptor_analysis_unknown_track">未知歌曲</string>

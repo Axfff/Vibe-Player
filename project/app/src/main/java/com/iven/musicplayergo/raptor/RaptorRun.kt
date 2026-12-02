@@ -47,7 +47,6 @@ internal class RaptorRun {
 
     private var course: RaptorBeatCourse? = null
     private var nextArrival = 0.0
-    private var lap = 0L
     private var lastPosition = 0.0
     private var playbackOrigin = 0.0
 
@@ -61,7 +60,6 @@ internal class RaptorRun {
         course = beatCourse
         playbackOrigin = if (beatCourse == null) 0.0 else playbackPosition
         lastPosition = playbackOrigin
-        lap = 0L
         phase = RaptorPhase.READY
         player.y = RAPTOR_GROUND - player.h
         clearedCheckpoints = 0
@@ -98,9 +96,20 @@ internal class RaptorRun {
     fun stepToPlayback(position: Double) {
         val beatCourse = course ?: return
         if (phase != RaptorPhase.RUNNING || !position.isFinite() || position !in 0.0..beatCourse.duration) return
-        // Excerpt playback wraps, while MediaPlayer can also report small backward jitter.
-        if (lastPosition - position > beatCourse.duration / 2) lap++
-        val target = lap * beatCourse.duration + position - playbackOrigin
+        // A seek or a real playlist repeat reanchors upcoming beats, preserving earned progress.
+        // Never simulate minutes of skipped audio (or award skipped checkpoints) on the UI thread.
+        if (position < lastPosition - 0.25 || position > lastPosition + 2.0) {
+            playbackOrigin = position - elapsedSeconds
+            lastPosition = position
+            activeObstacles.clear()
+            player.y = RAPTOR_GROUND - player.h
+            velocity = 0f
+            jumpsUsed = 0
+            nextArrival = beatCourse.nextArrival(position + RaptorBeatCourse.OPENING_SECONDS) - playbackOrigin
+            placeBeatObstacles(beatCourse)
+            return
+        }
+        val target = position - playbackOrigin
         if (target <= elapsedSeconds) return
         lastPosition = position
         // Simulate a delayed display frame in small steps so collisions cannot be skipped.
@@ -144,7 +153,7 @@ internal class RaptorRun {
     }
 
     private fun placeBeatObstacles(beatCourse: RaptorBeatCourse) {
-        while (true) {
+        while (nextArrival.isFinite()) {
             val x = beatX(nextArrival, patterns[nextObstacle].w)
             if (x > RAPTOR_WORLD_WIDTH + 20f) return
             addObstacle(x, nextArrival)

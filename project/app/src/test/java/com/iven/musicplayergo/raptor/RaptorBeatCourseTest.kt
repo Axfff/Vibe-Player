@@ -35,10 +35,10 @@ class RaptorBeatCourseTest {
         assertTrue(run.travel > 0)
     }
 
-    @Test fun clipBoundaryPreservesMinimumGapAcrossUnsortedDuplicateBeats() {
+    @Test fun songEndDoesNotInventMoreBeatsFromTheOpening() {
         val course = RaptorBeatCourse.from(3.0, listOf(2.85, 0.15, 0.96, 0.96, 2.2))!!
         assertEquals(2.2, course.nextArrival(2.0), 0.0001)
-        assertEquals(3.96, course.nextArrival(2.85 + 0.8), 0.0001)
+        assertEquals(Double.POSITIVE_INFINITY, course.nextArrival(2.85 + 0.8), 0.0)
     }
 
     @Test fun collisionOnDelayedFramesAndRetryUseTheNewTracksOwnOpening() {
@@ -48,7 +48,8 @@ class RaptorBeatCourseTest {
         assertEquals("cactus", run.obstacles.first().kind)
         val opening = run.obstacles.first().x
         run.phase = RaptorPhase.RUNNING
-        run.stepToPlayback(8.0)
+        run.stepToPlayback(1.5)
+        run.stepToPlayback(3.0)
         assertEquals(RaptorPhase.OVER, run.phase)
         assertTrue(run.time < first.nextArrival(2.0))
         run.reset(first)
@@ -57,9 +58,9 @@ class RaptorBeatCourseTest {
         assertNotEquals(opening, run.obstacles.first().x, 0.1f)
     }
 
-    @Test fun jumpClearsBeatCenteredObstaclesAcrossLoopsPausesAndSpeedRamp() {
+    @Test fun jumpClearsFullSongBeatObstaclesAcrossPausesAndSpeedRamp() {
         for (bpm in listOf(86, 145)) {
-            val duration = 5.0
+            val duration = 61.0
             val run = RaptorRun().apply { reset(periodic(bpm, duration)); phase = RaptorPhase.RUNNING }
             val seen = mutableSetOf<RaptorObstacle>()
             var clears = 0
@@ -67,7 +68,7 @@ class RaptorBeatCourseTest {
                 val time = frame / 60.0
                 val obstacle = run.obstacles.firstOrNull { it.arrivalSeconds >= run.time && it !in seen }
                 if (obstacle != null && obstacle.arrivalSeconds - run.time <= 0.37 && run.jump()) seen.add(obstacle)
-                run.stepToPlayback(time % duration)
+                run.stepToPlayback(time)
                 assertEquals(RaptorPhase.RUNNING, run.phase)
                 for (item in run.obstacles) {
                     if (time >= item.arrivalSeconds && time - item.arrivalSeconds < 1.0 / 60.0) {
@@ -92,8 +93,8 @@ class RaptorBeatCourseTest {
     }
 
     @Test fun midSongRestartUsesUpcomingBeatsWithoutFastForwardingTheNewAttempt() {
-        val course = periodic(113, 5.0)
-        val origin = 4.75
+        val course = periodic(113, 120.0)
+        val origin = 64.75
         val run = RaptorRun().apply { reset(course, origin); phase = RaptorPhase.RUNNING }
         assertEquals(0, run.score)
         assertEquals(course.nextArrival(origin + 2.0) - origin, run.obstacles.first().arrivalSeconds, 0.00001)
@@ -102,7 +103,7 @@ class RaptorBeatCourseTest {
         for (frame in 1..900) {
             val next = run.obstacles.firstOrNull { it.arrivalSeconds >= run.time && it !in jumped }
             if (next != null && next.arrivalSeconds - run.time <= .37 && run.jump()) jumped += next
-            run.stepToPlayback((origin + frame / 60.0) % course.duration)
+            run.stepToPlayback(origin + frame / 60.0)
             assertEquals(RaptorPhase.RUNNING, run.phase)
         }
         assertEquals(15f, run.time, .0001f)
@@ -110,5 +111,28 @@ class RaptorBeatCourseTest {
         run.reset(course)
         assertEquals(0, run.clearedCheckpoints)
         assertEquals(course.nextArrival(2.0), run.obstacles.first().arrivalSeconds, .00001)
+    }
+
+    @Test fun seekAndActualRepeatReanchorWithoutAwardingSkippedProgress() {
+        val course = periodic(120, 180.0)
+        val run = RaptorRun().apply { reset(course); phase = RaptorPhase.RUNNING }
+        run.stepToPlayback(1.0)
+        val before = run.score
+        run.stepToPlayback(140.0)
+        assertEquals(before, run.score)
+        assertEquals(0, run.clearedCheckpoints)
+        assertEquals(RaptorPhase.RUNNING, run.phase)
+        assertTrue(run.obstacles.all { it.arrivalSeconds >= run.time + 2.0 })
+        run.stepToPlayback(140.1)
+        assertEquals(1.1f, run.time, .001f)
+        run.stepToPlayback(0.0)
+        assertEquals(1.1f, run.time, .001f)
+        run.stepToPlayback(.1)
+        assertEquals(1.2f, run.time, .001f)
+        run.reset(course, 179.0)
+        assertTrue(run.obstacles.isEmpty())
+        run.phase = RaptorPhase.RUNNING
+        run.stepToPlayback(180.0)
+        assertTrue(run.obstacles.isEmpty())
     }
 }

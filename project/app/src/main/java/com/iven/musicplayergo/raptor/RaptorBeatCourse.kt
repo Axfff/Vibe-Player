@@ -1,14 +1,10 @@
 package com.iven.musicplayergo.raptor
 
-import kotlin.math.floor
-
-/** A repeating excerpt. Choose the first measured beat after each jump's recovery window. */
+/** Finite full-song beat map. Infinity means no measured beat remains in this song. */
 internal class RaptorBeatCourse private constructor(val duration: Double, private val beats: List<Double>) {
     fun nextArrival(earliest: Double): Double {
-        val lap = floor(earliest / duration)
-        val start = lap * duration
-        val index = beats.binarySearch(earliest - start).let { if (it < 0) -it - 1 else it }
-        return if (index < beats.size) start + beats[index] else (lap + 1) * duration + beats.first()
+        val index = beats.binarySearch(earliest).let { if (it < 0) -it - 1 else it }
+        return beats.getOrNull(index) ?: Double.POSITIVE_INFINITY
     }
 
     companion object {

@@ -56,12 +56,17 @@ class RaptorPlaybackTest {
     }
 
     @Test
-    fun longAudioLoopsInsideTheAnalyzedPrefix() = withGeneratedTrack { playback, uri ->
+    fun loopsTheWholeSourceInsteadOfTheAnalyzedPrefix() = withGeneratedTrack { playback, uri ->
         playback.prepare(uri, 0.6)
         assertTrue(playback.play())
         await { playback.positionSeconds > 0.3 }
-        await { playback.positionSeconds < 0.15 }
-        await { playback.positionSeconds in 0.2..0.6 }
+        await { playback.positionSeconds > 0.8 }
+        assertEquals(2.0, playback.durationSeconds, .05)
+        await { playback.positionSeconds > 1.5 }
+        await { playback.positionSeconds < .15 }
+        playback.rewind()
+        assertTrue(playback.play())
+        await { playback.positionSeconds in .05..0.6 }
     }
 
     @Test
