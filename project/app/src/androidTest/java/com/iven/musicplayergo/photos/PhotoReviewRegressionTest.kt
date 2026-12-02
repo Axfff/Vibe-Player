@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.iven.musicplayergo.R
+import com.iven.musicplayergo.preferences.UiText
 import com.iven.musicplayergo.covers.*
 import com.iven.musicplayergo.regression.RegressionFixture
 import kotlinx.coroutines.*
@@ -103,20 +104,20 @@ class PhotoReviewRegressionTest {
                     f.context.contentResolver.openOutputStream(uri)!!.use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
                 }
                 f.onActivity { PhotoSourcesDialogFragment.newInstance(target, playlist.name).showNow(it.supportFragmentManager, "review-sources") }
-                f.onMain { click("添加照片") }
-                f.await("folder action") { f.onMain { texts().contains("选择照片文件夹") } }
-                f.onMain { click("选择照片文件夹"); click("选择目录") }
+                f.onMain { click(f.context.getString(R.string.photo_add)) }
+                f.await("folder action") { f.onMain { texts().contains(f.context.getString(R.string.photo_choose_folder)) } }
+                f.onMain { click(f.context.getString(R.string.photo_choose_folder)); click(f.context.getString(R.string.photo_select_folder)) }
                 systemClick(f, "Pictures"); systemClick(f, folder)
                 systemClick(f, "USE THIS FOLDER"); systemClick(f, "ALLOW")
-                f.await("target consent") { f.onMain { texts().any { it.contains("用于：${playlist.name}") } } }
-                f.onMain { click("添加") }
-                f.await("six readable authorized photos") { f.onMain { texts().any { it.contains("当前可用 6 张") } } }
+                f.await("target consent") { f.onMain { texts().any { it.contains(playlist.name) } } }
+                f.onMain { click(f.context.getString(R.string.photo_add_confirm)) }
+                f.await("six readable authorized photos") { f.onMain { texts().any { it.contains("6 photos available") } } }
                 val originalScope = repo.snapshot(target)
                 val source = originalScope.second.single()
                 val photos = runBlocking { PhotoCandidateProvider(f.context).enumerate(source).photos }
                 assertEquals(6, photos.size)
                 assertTrue(PhotoAccessManager(f.context).hasGrant(Uri.parse(source.uris.single())))
-                f.onMain { click("关闭") }
+                f.onMain { click(f.context.getString(R.string.photo_close)) }
 
                 // Missing and corrupt ONNX are distinct setup states, never an instruction
                 // to re-authorize a perfectly readable source. Neither case starts inference.
@@ -125,22 +126,22 @@ class PhotoReviewRegressionTest {
                     assertEquals(if (invalid) PhotoModelStatus.INVALID else PhotoModelStatus.MISSING,
                         runBlocking { PhotoModelStore(f.context).inspect()[PhotoModel.PHOTO] })
                     f.onActivity { PhotoRecommendationsDialogFragment.newInstance(target).showNow(it.supportFragmentManager, "review-recommend") }
-                    f.onMain { click("自己选氛围") }
-                    f.await("manual atmosphere options") { f.onMain { texts().contains("舒缓") } }
-                    f.onMain { click("舒缓") }
+                    f.onMain { click(f.context.getString(R.string.photo_choose_atmosphere)) }
+                    f.await("manual atmosphere options") { f.onMain { texts().contains(f.context.getString(R.string.photo_mood_calm)) } }
+                    f.onMain { click(f.context.getString(R.string.photo_mood_calm)) }
                     f.await("model setup guidance") { f.onMain { texts().contains(f.context.getString(R.string.photo_model_setup_required)) } }
                     f.onMain {
-                        assertFalse(texts().contains("照片暂时打不开，请检查照片或重新添加。"))
-                        assertEquals(0, views().filterIsInstance<ImageView>().count { it.contentDescription == "推荐照片" })
+                        assertFalse(texts().contains(f.context.getString(R.string.photo_access_failed)))
+                        assertEquals(0, views().filterIsInstance<ImageView>().count { it.contentDescription == f.context.getString(R.string.photo_recommended_image) })
                         click(f.context.getString(R.string.photo_model_setup_action))
                     }
                     f.await("actual model settings opened") { f.onMain {
-                        texts().contains("推荐功能设置") && texts().any { it.startsWith(PhotoModel.PHOTO.title + " ·") }
+                        texts().contains(f.context.getString(R.string.photo_settings)) && texts().any { it.startsWith(PhotoModel.PHOTO.title.resolve(f.context) + " ·") }
                     } }
-                    f.onMain { click("返回") }
-                    f.await("model settings closed") { f.onMain { !texts().contains("推荐功能设置") } }
-                    f.onMain { click("关闭") }
-                    f.await("recommendations closed") { f.onMain { !texts().contains("自己选氛围") } }
+                    f.onMain { click(f.context.getString(R.string.photo_back)) }
+                    f.await("model settings closed") { f.onMain { !texts().contains(f.context.getString(R.string.photo_settings)) } }
+                    f.onMain { click(f.context.getString(R.string.photo_close)) }
+                    f.await("recommendations closed") { f.onMain { !texts().contains(f.context.getString(R.string.photo_choose_atmosphere)) } }
                     assertEquals(originalScope, repo.snapshot(target))
                     assertArrayEquals(originalCover, covers.coverFile(cover).readBytes())
                 }
@@ -153,26 +154,26 @@ class PhotoReviewRegressionTest {
                 val ranked = photos.mapIndexed { index, photo ->
                     val bytes = SafePhotoDecoder(f.context).bytes(Uri.parse(photo.uri))
                     val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) }
-                    RankedPhoto(PhotoFeatures(photo, hash, "ui-test-only", emptyList()), (index + 1) / 10f, listOf("Evidence ${index + 1}"))
+                    RankedPhoto(PhotoFeatures(photo, hash, "ui-test-only", emptyList()), (index + 1) / 10f, listOf(UiText.Literal("Evidence ${index + 1}"), UiText.of(R.string.photo_mood_calm)))
                 }
                 val request = repo.request(target)
                 lateinit var render: Job
                 f.onMain { render = dialog.lifecycleScope.launch { dialog.showRecommendations(ranked, request, "Controlled UI result") } }
                 runBlocking { render.join() }
-                fun imageCount() = views().filterIsInstance<ImageView>().count { it.contentDescription == "推荐照片" }
+                fun imageCount() = views().filterIsInstance<ImageView>().count { it.contentDescription == f.context.getString(R.string.photo_recommended_image) }
                 assertEquals(5, f.onMain { imageCount() })
-                f.onMain { click("继续查看") }
+                f.onMain { click(f.context.getString(R.string.photo_see_more)) }
                 f.await("sixth result is displayed") { f.onMain { imageCount() == 6 } }
-                f.onMain { click("更多") }
-                f.await("analysis details action") { f.onMain { texts().contains("分析详情") } }
-                f.onMain { click("分析详情") }
+                f.onMain { click(f.context.getString(R.string.photo_more)) }
+                f.await("analysis details action") { f.onMain { texts().contains(f.context.getString(R.string.photo_analysis_details)) } }
+                f.onMain { click(f.context.getString(R.string.photo_analysis_details)) }
                 f.await("sixth result has both reason and score") { f.onMain {
-                    texts().any { it.contains("Evidence 6") && it.contains("0.60") }
+                    texts().any { it.contains("Evidence 6; calm") && it.contains("0.60") }
                 } }
                 f.onMain {
                     val details = texts().single { it.contains("Controlled UI result") }
-                    for (index in 1..6) assertTrue(details.contains("$index. Evidence $index"))
-                    click("知道了"); click("关闭")
+                    for (index in 1..6) assertTrue(details.contains("$index. Evidence $index; calm"))
+                    click(f.context.getString(R.string.photo_ok)); click(f.context.getString(R.string.photo_close))
                 }
                 assertEquals(originalScope, repo.snapshot(target))
                 assertArrayEquals(originalCover, covers.coverFile(cover).readBytes())
