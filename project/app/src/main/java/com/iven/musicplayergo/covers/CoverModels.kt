@@ -46,8 +46,8 @@ data class CustomCover(
 
 @JsonClass(generateAdapter = true)
 data class CustomCoverCollection(
-    val schemaVersion: Int = 1,
-    val covers: List<CustomCover> = emptyList()
+    val schemaVersion: Int,
+    val covers: List<CustomCover>
 )
 
 sealed class CoverResult<out T> {
