@@ -141,10 +141,12 @@ class PhotoReviewRegressionTest {
                         click(f.context.getString(R.string.photo_model_setup_action))
                     }
                     f.await("actual model settings opened") { f.onMain {
-                        texts().contains(f.context.getString(R.string.photo_settings)) && texts().any { it.startsWith(PhotoModel.PHOTO.title.resolve(f.context) + " ·") }
+                        texts().contains(f.context.getString(R.string.photo_setup_title)) && texts().contains(f.context.getString(
+                            R.string.photo_setup_row, PhotoModel.PHOTO.title.resolve(f.context),
+                            PhotoModel.PHOTO.bytes / 1_000_000.0, expected.label.resolve(f.context)))
                     } }
                     f.onMain { click(f.context.getString(R.string.photo_back)) }
-                    f.await("model settings closed") { f.onMain { !texts().contains(f.context.getString(R.string.photo_settings)) } }
+                    f.await("model settings closed") { f.onMain { !texts().contains(f.context.getString(R.string.photo_setup_title)) } }
                     f.onMain { click(f.context.getString(R.string.photo_close)) }
                     f.await("recommendations closed") { f.onMain { !texts().contains(f.context.getString(R.string.photo_choose_atmosphere)) } }
                     assertEquals(originalScope, repo.snapshot(target))
