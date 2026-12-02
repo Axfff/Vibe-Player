@@ -52,7 +52,11 @@ class RaptorFinalUiTest {
             // DocumentsUI exposes off-screen folder nodes. Scroll them above the
             // pinned consent button before tapping, never tap their off-screen bounds.
             if (scrollToFolder) {
-                nodes.firstOrNull { it.isScrollable }?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+                // Narrow layouts expose a scrollable outer shell before the folder grid.
+                // Scroll the actual directory list so folders below the consent bar become visible.
+                val folders = nodes.firstOrNull { it.isScrollable && it.viewIdResourceName?.endsWith("/dir_list") == true }
+                    ?: nodes.firstOrNull { it.isScrollable }
+                folders?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
                 ins.uiAutomation.waitForIdle(300, 5000)
             }
             false

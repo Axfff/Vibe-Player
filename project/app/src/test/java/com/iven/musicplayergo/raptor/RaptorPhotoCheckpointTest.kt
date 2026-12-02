@@ -26,7 +26,8 @@ class RaptorPhotoCheckpointTest {
         run.reset(course)
         assertEquals(0, run.clearedCheckpoints)
         run.phase = RaptorPhase.RUNNING
-        run.stepToPlayback(4.0)
+        run.stepToPlayback(1.5)
+        run.stepToPlayback(3.0)
         assertEquals(RaptorPhase.OVER, run.phase)
         assertEquals(0, run.clearedCheckpoints)
         run.stepToPlayback(.1)

@@ -15,6 +15,8 @@ import com.iven.musicplayergo.databinding.RaptorAnalysisDialogBinding
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -42,7 +44,11 @@ class RaptorAnalysisDialogFragment : DialogFragment() {
         val uri = Uri.parse(requireNotNull(requireArguments().getString(TRACK_URI)))
         analysis = lifecycleScope.launch {
             try {
-                val result = RaptorTrackAnalyzer(appContext).analyze(uri)
+                val result = RaptorTrackAnalyzer(appContext).analyze(uri) { seconds ->
+                    withContext(Dispatchers.Main.immediate) {
+                        views.raptorAnalysisSummary.text = getString(R.string.raptor_analysis_progress, seconds.toInt())
+                    }
+                }
                 render(views, result)
             } catch (cancelled: CancellationException) {
                 throw cancelled

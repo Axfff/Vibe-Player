@@ -25,9 +25,9 @@ class RaptorTimelineTest {
         assertEquals(RaptorSignal("drift", 1f), timeline.signalAt(0.5))
         assertEquals(0.31947f, timeline.signalAt(0.6).pulse, 0.00001f)
         assertEquals(0f, timeline.signalAt(0.74).pulse, 0f)
-        assertEquals("drift", timeline.signalAt(8.0).theme)
+        assertEquals("surge", timeline.signalAt(8.0).theme)
         assertEquals(RaptorSignal("surge", 1f), timeline.signalAt(8.5))
-        assertEquals("surge", timeline.signalAt(16.0).theme)
+        assertEquals("neutral", timeline.signalAt(16.0).theme)
         assertEquals(RaptorSignal("neutral", 1f), timeline.signalAt(16.5))
     }
 
@@ -40,12 +40,24 @@ class RaptorTimelineTest {
     }
 
     @Test
-    fun aLoopRestartsTheBeatGridAndSceneSelection() {
+    fun endDoesNotInventALoopAndAnActualClockResetStartsAtTheBeginning() {
         val timeline = RaptorTimeline(analysis)
         assertEquals(RaptorSignal(), timeline.signalAt(23.99))
-        assertEquals(timeline.signalAt(0.0), timeline.signalAt(24.0))
-        assertEquals(timeline.signalAt(0.5), timeline.signalAt(24.5))
-        assertEquals(timeline.signalAt(8.5), timeline.signalAt(56.5))
+        assertEquals(RaptorSignal(), timeline.signalAt(24.0))
+        assertEquals(RaptorSignal(), timeline.signalAt(24.5))
+        assertEquals(RaptorSignal(), timeline.signalAt(56.5))
+        assertEquals(RaptorSignal("drift", 1f), timeline.signalAt(0.5))
+    }
+
+    @Test fun laterScenesAndSilenceUseTheirOwnAbsolutePositions() {
+        val timeline = RaptorTimeline(analysis.copy(durationSeconds = 120.0,
+            beats = listOf(0.5, 39.8, 40.5, 70.0), scenes = listOf(
+                RaptorSceneWindow(0.0, "drift", .9),
+                RaptorSceneWindow(40.0, "surge", .9),
+                RaptorSceneWindow(80.0, "neutral", 0.0))))
+        assertEquals("drift", timeline.signalAt(40.0).theme)
+        assertEquals(RaptorSignal("surge", 1f), timeline.signalAt(40.5))
+        assertEquals("neutral", timeline.signalAt(90.0).theme)
     }
 
     @Test

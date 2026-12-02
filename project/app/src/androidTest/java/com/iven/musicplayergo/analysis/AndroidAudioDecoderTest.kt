@@ -57,6 +57,22 @@ class AndroidAudioDecoderTest {
     }
 
     @Test
+    fun fullSongWindowsRetainStereoAt44100AndBoundTheirFrameStorage() = runBlocking {
+        val uri = wave(44_100, 44_100 * 41, shortArrayOf(8192, -8192))
+        val starts = mutableListOf<Double>()
+        decoder.forEachNativeWindow(uri) { window ->
+            starts += window.startSeconds
+            assertEquals(44_100, window.sampleRate)
+            assertEquals(2, window.channels.size)
+            assertTrue(window.channels[0].size <= 44_100 * 24)
+            assertTrue(window.channels[0].all { it == .25f })
+            assertTrue(window.channels[1].all { it == -.25f })
+            if (window.final) assertEquals(41.0, window.startSeconds + window.channels[0].size.toDouble() / 44_100, .001)
+        }
+        assertEquals(listOf(0.0, 16.0, 32.0), starts)
+    }
+
+    @Test
     fun decoderRejectsRemoteInputAndInvalidExcerptLimits() = runBlocking {
         val remote = Uri.parse("https://example.invalid/audio.wav")
         val local = Uri.fromFile(File(context.cacheDir, "unused.wav"))

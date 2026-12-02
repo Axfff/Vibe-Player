@@ -37,8 +37,7 @@ internal class RaptorPlayback(
     private var prepared = false
     private var playbackRequested = false
     private var seekingToStart = false
-    private var nativeLoop = false
-    private var excerptMs = 0
+    private var durationMs = 0
     private var hasFocus = false
     var followsLibrary = false
         private set
@@ -46,7 +45,7 @@ internal class RaptorPlayback(
     fun followLibrary(analyzedSeconds: Double) {
         close()
         followsLibrary = true
-        excerptMs = (analyzedSeconds * 1000).roundToInt().coerceAtLeast(1)
+        durationMs = (analyzedSeconds * 1000).roundToInt().coerceAtLeast(1)
     }
 
     private val focusRequest = AudioFocusRequestCompat.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
@@ -65,23 +64,18 @@ internal class RaptorPlayback(
         }, handler)
         .build()
 
-    private val loopCheck = Runnable {
-        val current = readyPlayer ?: return@Runnable
-        if (playbackRequested && !seekingToStart) checkLoopEnd(current)
-    }
-
     private val readyPlayer: MediaPlayer?
         get() = if (prepared) player else null
 
-    val excerptDurationSeconds: Double get() = excerptMs / 1000.0
+    val durationSeconds: Double get() = durationMs / 1000.0
 
     val positionSeconds: Double
         get() {
-            if (followsLibrary) return ((MediaPlayerHolder.getInstance().playbackSnapshot()?.positionMs ?: 0) % excerptMs) / 1000.0
+            if (followsLibrary) return (MediaPlayerHolder.getInstance().playbackSnapshot()?.positionMs ?: 0).coerceIn(0, durationMs) / 1000.0
             val current = readyPlayer ?: return 0.0
             if (seekingToStart) return 0.0
             return try {
-                current.currentPosition.coerceIn(0, excerptMs - 1) / 1000.0
+                current.currentPosition.coerceIn(0, durationMs) / 1000.0
             } catch (error: IllegalStateException) {
                 failed(current, error)
                 0.0
@@ -97,7 +91,7 @@ internal class RaptorPlayback(
 
     suspend fun prepare(uri: Uri, analyzedSeconds: Double) {
         require(uri.scheme in setOf("content", "file", "android.resource")) { "Choose local audio" }
-        require(analyzedSeconds.isFinite() && analyzedSeconds > 0.0) { "Audio excerpt must have a duration" }
+        require(analyzedSeconds.isFinite() && analyzedSeconds > 0.0) { "Audio must have a duration" }
         withContext(Dispatchers.Main.immediate) {
             close()
             val request = loadId
@@ -108,14 +102,14 @@ internal class RaptorPlayback(
                 source.use {
                     withContext(Dispatchers.Main.immediate) {
                         if (request != loadId) throw CancellationException("Audio source was replaced")
-                        preparePlayer(source, (analyzedSeconds * 1000).roundToInt().coerceAtLeast(1))
+                        preparePlayer(source)
                     }
                 }
             }
         }
     }
 
-    private suspend fun preparePlayer(source: AssetFileDescriptor, requestedMs: Int) =
+    private suspend fun preparePlayer(source: AssetFileDescriptor) =
         suspendCancellableCoroutine<Unit> { continuation ->
             val candidate = MediaPlayer()
             player = candidate
@@ -135,7 +129,7 @@ internal class RaptorPlayback(
                 } else {
                     candidate.setDataSource(source.fileDescriptor)
                 }
-                candidate.setOnPreparedListener { onPrepared(it, requestedMs) }
+                candidate.setOnPreparedListener { onPrepared(it) }
                 candidate.setOnSeekCompleteListener { onRewound(it) }
                 candidate.setOnCompletionListener {
                     if (player === it && playbackRequested) seekToStart(it)
@@ -150,14 +144,14 @@ internal class RaptorPlayback(
             }
         }
 
-    private fun onPrepared(current: MediaPlayer, requestedMs: Int) {
+    private fun onPrepared(current: MediaPlayer) {
         if (player !== current) return
         try {
             val duration = current.duration
             if (duration <= 0) throw IOException("Game audio has no playable duration")
-            excerptMs = minOf(duration, requestedMs)
-            nativeLoop = duration <= requestedMs
-            current.isLooping = nativeLoop
+            durationMs = duration
+            // Preserve standalone repeat, now over the entire source rather than an excerpt.
+            current.isLooping = true
             applyVolume(current)
             prepared = true
             val continuation = pendingPrepare
@@ -200,7 +194,6 @@ internal class RaptorPlayback(
 
     private fun startPlayer(current: MediaPlayer): Boolean = try {
         current.start()
-        if (!nativeLoop) checkLoopEnd(current)
         player === current
     } catch (error: IllegalStateException) {
         failed(current, error)
@@ -214,7 +207,6 @@ internal class RaptorPlayback(
             return
         }
         playbackRequested = false
-        handler.removeCallbacks(loopCheck)
         val current = readyPlayer
         try {
             if (current?.isPlaying == true) current.pause()
@@ -232,7 +224,6 @@ internal class RaptorPlayback(
     @Suppress("DEPRECATION") // The int overload works on all supported Android versions.
     private fun seekToStart(current: MediaPlayer) {
         if (seekingToStart) return
-        handler.removeCallbacks(loopCheck)
         try {
             seekingToStart = true
             if (current.isPlaying) current.pause()
@@ -246,19 +237,6 @@ internal class RaptorPlayback(
         if (player !== current || !seekingToStart) return
         seekingToStart = false
         if (playbackRequested) startPlayer(current)
-    }
-
-    private fun checkLoopEnd(current: MediaPlayer) {
-        try {
-            val remainingMs = excerptMs - current.currentPosition
-            if (remainingMs <= 0) {
-                seekToStart(current)
-            } else {
-                handler.postDelayed(loopCheck, remainingMs.coerceAtMost(100).toLong())
-            }
-        } catch (error: IllegalStateException) {
-            failed(current, error)
-        }
     }
 
     private fun applyVolume(current: MediaPlayer) {
@@ -287,7 +265,6 @@ internal class RaptorPlayback(
         if (followsLibrary) MediaPlayerHolder.getInstance().setRaptorMuted(false)
         followsLibrary = false
         loadId++
-        handler.removeCallbacks(loopCheck)
         playbackRequested = false
         seekingToStart = false
         prepared = false

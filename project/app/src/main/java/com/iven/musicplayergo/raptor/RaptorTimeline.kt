@@ -13,10 +13,11 @@ internal class RaptorTimeline(private val analysis: RaptorTrackAnalysis) {
             return RaptorSignal()
         }
 
-        val position = seconds % duration
+        val position = seconds.coerceAtMost(duration)
         val beat = analysis.beats.lastAtOrBefore(position) { it }
         // A new scene takes effect on its first beat, with time-based changes for beatless audio.
-        val sceneTime = if (analysis.beats.isEmpty()) position else beat ?: 0.0
+        // Silence later in a song must not freeze the scene at a much earlier beat.
+        val sceneTime = if (beat == null || position - beat > 1.0) position else beat
         val scene = analysis.scenes.lastAtOrBefore(sceneTime) { it.startSeconds }
         val theme = if (scene != null &&
             scene.confidence >= RaptorStyleModel.MIN_SCENE_CONFIDENCE &&

@@ -4,6 +4,7 @@
     <string name="raptor_analysis_title">Raptor Radio music analysis</string>
     <string name="raptor_analysis_unknown_track">Unknown track</string>
     <string name="raptor_analysis_loading">Analyzing on this device…</string>
+    <string name="raptor_analysis_progress">Analyzing full song · %1$d s processed…</string>
     <string name="raptor_analysis_error">Couldn’t analyze this track. Check that the file is available and try again.</string>
     <string name="raptor_analysis_close">Close</string>
     <string name="raptor_analysis_duration">Analyzed %1$s seconds</string>

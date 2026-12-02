@@ -45,16 +45,16 @@ class RaptorRadioActivityTest {
             var clearedFirstObstacle = false
             scenario.onActivity { activity ->
                 val stage = activity.findViewById<RaptorStageView>(R.id.raptor_game_stage)
-                var firstObstacle: RaptorObstacle? = null
                 activity.findViewById<TextView>(R.id.raptor_game_score).doAfterTextChanged {
                     val run = stage.run
-                    val obstacle = firstObstacle ?: run.obstacles.firstOrNull() ?: return@doAfterTextChanged
-                    firstObstacle = obstacle
-                    if (!jumped && obstacle.x - run.player.x <= 55f) {
+                    val obstacle = run.obstacles.firstOrNull { !it.cleared }
+                    // Use the measured arrival, as in the simulation test, rather than a pixel
+                    // threshold sampled only when the integer score happens to change.
+                    if (!jumped && obstacle != null && obstacle.arrivalSeconds - run.time <= .37) {
                         val jump = activity.findViewById<View>(R.id.raptor_game_jump)
                         jumped = jump.isEnabled && jump.performClick()
                     }
-                    if (jumped && !clearedFirstObstacle && obstacle.x + obstacle.w < run.player.x) {
+                    if (jumped && !clearedFirstObstacle && run.clearedCheckpoints >= 1) {
                         val pause = activity.findViewById<View>(R.id.raptor_game_pause)
                         clearedFirstObstacle = pause.isEnabled && pause.performClick()
                     }
