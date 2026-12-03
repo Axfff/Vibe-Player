@@ -60,6 +60,10 @@ class RaptorModesTest {
     }
     private fun withGame(test: (ActivityScenario<RaptorRadioActivity>) -> Unit) {
         val prefs = context.getSharedPreferences("raptor_radio", Context.MODE_PRIVATE)
+        val companionPrefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(context)
+        val hadCompanion = companionPrefs.contains(RaptorCompanion.ENABLED)
+        val oldCompanion = companionPrefs.getBoolean(RaptorCompanion.ENABLED, false)
+        companionPrefs.edit().putBoolean(RaptorCompanion.ENABLED, true).commit()
         val hadMode = prefs.contains("playback_mode")
         val previousMode = prefs.getBoolean("playback_mode", false)
         try {
@@ -69,6 +73,9 @@ class RaptorModesTest {
             }
         } finally {
             prefs.edit().apply { if (hadMode) putBoolean("playback_mode", previousMode) else remove("playback_mode") }.commit()
+            companionPrefs.edit().apply {
+                if (hadCompanion) putBoolean(RaptorCompanion.ENABLED, oldCompanion) else remove(RaptorCompanion.ENABLED)
+            }.commit()
         }
     }
 
@@ -115,7 +122,11 @@ class RaptorModesTest {
         }
         mode(s, R.string.raptor_mode_playback)
         await(s, "playback-mode collision") { run(it).phase == RaptorPhase.OVER }
-        s.onFrame { it.findViewById<View>(R.id.raptor_game_pause).performClick() }
+        s.onFrame {
+            it.findViewById<View>(R.id.raptor_game_pause).performClick()
+            assertFalse("Explicit pause stops even a fresh settlement animation",
+                it.findViewById<RaptorPhotoStrip>(R.id.raptor_game_photos).companion.frameScheduled)
+        }
         SystemClock.sleep(3300)
         s.onFrame { assertEquals(RaptorPhase.PAUSED, run(it).phase); assertFalse(player(it).isPlaying) }
         s.moveToState(Lifecycle.State.CREATED)

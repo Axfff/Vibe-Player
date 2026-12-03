@@ -69,6 +69,10 @@ internal class RaptorPlayback(
 
     val durationSeconds: Double get() = durationMs / 1000.0
 
+    val isPlaying: Boolean get() = if (followsLibrary)
+        MediaPlayerHolder.getInstance().playbackSnapshot()?.playing == true
+        else playbackRequested && prepared && !seekingToStart
+
     val positionSeconds: Double
         get() {
             if (followsLibrary) return (MediaPlayerHolder.getInstance().playbackSnapshot()?.positionMs ?: 0).coerceIn(0, durationMs) / 1000.0
