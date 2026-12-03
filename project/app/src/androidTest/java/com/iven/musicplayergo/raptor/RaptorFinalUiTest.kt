@@ -156,6 +156,10 @@ class RaptorFinalUiTest {
                 val geometry = f.onMain { fixedGeometry(g) }
                 val counterBounds = f.onMain { screenBounds(strip.counter) }
                 shot("photos-1-of-5")
+                val companionPrefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(f.context)
+                companionPrefs.edit().putBoolean(RaptorCompanion.ENABLED, true).commit()
+                f.await("corner companion with real photos") { f.onMain { strip.companionPlacement == CompanionPlacement.CORNER } }
+                shot("companion-photos-corner")
                 val observed=linkedSetOf("1/5")
                 var autoJump=true
                 f.onMain {
@@ -175,6 +179,7 @@ class RaptorFinalUiTest {
                     assertEquals("Photo changes keep the counter fixed", counterBounds, screenBounds(strip.counter))
                 }
                 shot("photos-5-of-5")
+                shot("companion-photos-5-of-5")
                 f.onMain { assertEquals(0f,strip.image.translationX,0f);g.findViewById<View>(R.id.raptor_game_primary).performClick() }
                 f.await("collision",10000) { f.onMain { stage.run.phase==RaptorPhase.OVER } }
                 f.onMain { assertEquals("5/5",strip.counter.text.toString());g.findViewById<View>(R.id.raptor_game_primary).performClick() }
@@ -197,6 +202,9 @@ class RaptorFinalUiTest {
                     }
                 }
                 assertAlbumFallback()
+                f.await("unreadable photos show companion") { f.onMain {
+                    game!!.findViewById<RaptorPhotoStrip>(R.id.raptor_game_photos).companionPlacement == CompanionPlacement.FULL
+                } }
                 shot("unreadable-photos-real-album")
                 f.onMain { game!!.finish() };game=null
                 repo.snapshot(target).second.forEach { repo.remove(target,it.id) }
@@ -205,6 +213,8 @@ class RaptorFinalUiTest {
                 shot("no-photos-real-album")
             } finally {
                 f.onMain { game?.finish() }
+                androidx.preference.PreferenceManager.getDefaultSharedPreferences(f.context).edit()
+                    .remove(RaptorCompanion.ENABLED).remove(RaptorCompanion.ALTERNATE).commit()
                 repo.snapshot(target).second.forEach { repo.remove(target,it.id) }
                 owned.forEach { f.context.contentResolver.delete(it,null,null) }
             }

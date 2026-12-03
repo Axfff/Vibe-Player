@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.provider.Settings
 import android.view.KeyEvent
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,6 +20,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import androidx.preference.PreferenceManager
 import com.iven.musicplayergo.R
 import com.iven.musicplayergo.analysis.RaptorTrackAnalyzer
 import com.iven.musicplayergo.databinding.RaptorRadioActivityBinding
@@ -47,6 +49,9 @@ class RaptorRadioActivity : AppCompatActivity() {
     private lateinit var binding: RaptorRadioActivityBinding
     private val analyzer by lazy { RaptorTrackAnalyzer(applicationContext) }
     private val preferences by lazy { getSharedPreferences("raptor_radio", MODE_PRIVATE) }
+    private val companionPreferences by lazy { PreferenceManager.getDefaultSharedPreferences(this) }
+    private var companionForeground = false
+    private var companionResult: CompanionPose? = null
     private val run = RaptorRun()
     private val photoSession by lazy {
         RaptorPhotoSession(binding.raptorGamePhotos, lifecycleScope, ::updateControls) {
@@ -81,6 +86,7 @@ class RaptorRadioActivity : AppCompatActivity() {
             }
             if (autoStartPending && !editingTrack && pendingSelection == null && !photoSession.preparing &&
                 (!followingLibrary || !playbackMode || library.playbackSnapshot()?.playing == true)) startRun()
+            renderCompanion()
             binding.raptorGameStage.postDelayed(this, 100)
         }
     }
@@ -123,6 +129,7 @@ class RaptorRadioActivity : AppCompatActivity() {
             }
             lastFrameNanos = now
             if (run.phase == RaptorPhase.OVER) {
+                companionResult = RaptorCompanion.settlement(run.score, best)
                 binding.raptorGamePhotos.stopMotion()
                 if (playbackMode) {
                     restartPending = true
@@ -213,6 +220,8 @@ class RaptorRadioActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        companionForeground = false
+        binding.raptorGamePhotos.suspendCompanion()
         resumeFollowing = followingLibrary && playbackMode && (run.phase == RaptorPhase.RUNNING || restartAtNanos != 0L)
         pauseRun(pauseAudio = !resumeFollowing && !(editingTrack && playbackMode))
         saveBest()
@@ -221,6 +230,7 @@ class RaptorRadioActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        companionForeground = true
         if (resumeFollowing) { autoStartPending = true; resumeFollowing = false; restartPending = true }
     }
 
@@ -259,6 +269,7 @@ class RaptorRadioActivity : AppCompatActivity() {
     private fun selectTrack(selection: Selection, follow: Boolean = false, autoStart: Boolean = false) {
         if (followingLibrary == follow && (pendingSelection == selection || (pendingSelection == null && track?.selection == selection))) return
         pauseRun(pauseAudio = !follow)
+        companionResult = null
         followingLibrary = follow
         autoStartPending = autoStart
         restartAtNanos = 0L
@@ -351,7 +362,10 @@ class RaptorRadioActivity : AppCompatActivity() {
             return
         }
         if (track !== current) return
-        if (resetAttempt) run.reset(current.course, if (keepPosition) current.playback.positionSeconds else 0.0)
+        if (resetAttempt) {
+            run.reset(current.course, if (keepPosition) current.playback.positionSeconds else 0.0)
+            companionResult = null
+        }
         restartPending = false
         autoStartPending = false
         restartAtNanos = 0L
@@ -409,6 +423,7 @@ class RaptorRadioActivity : AppCompatActivity() {
         track = null
         photoSession.select(null, null, 0)
         run.reset()
+        companionResult = null
         restartPending = false
         restartAtNanos = 0L
         showStatus(R.string.raptor_game_load_error)
@@ -452,6 +467,11 @@ class RaptorRadioActivity : AppCompatActivity() {
             inflate(R.menu.raptor_modes)
             menu.findItem(if (playbackMode) R.id.raptor_mode_playback else R.id.raptor_mode_game).isChecked = true
             setOnMenuItemClickListener { item ->
+                if (item.itemId == R.id.raptor_companion_settings) {
+                    if (!supportFragmentManager.isStateSaved && supportFragmentManager.findFragmentByTag("raptor-companion-settings") == null)
+                        RaptorCompanionSettingsDialog().show(supportFragmentManager, "raptor-companion-settings")
+                    return@setOnMenuItemClickListener true
+                }
                 val selected = item.itemId == R.id.raptor_mode_playback
                 if (selected != playbackMode) {
                     if (restartAtNanos != 0L) pauseRun()
@@ -482,6 +502,7 @@ class RaptorRadioActivity : AppCompatActivity() {
         val signal = track?.timeline?.signalAt(seconds) ?: RaptorSignal()
         val motionEnabled = Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
         binding.raptorGamePhotos.present(run.clearedCheckpoints, signal.theme, run.phase == RaptorPhase.RUNNING && motionEnabled)
+        renderCompanion()
         if (foreground && pendingSelection == null) photoSession.update(run.clearedCheckpoints)
         binding.raptorGameStage.present(run,
             if (run.phase == RaptorPhase.RUNNING && motionEnabled) signal else signal.copy(pulse = 0f))
@@ -500,6 +521,20 @@ class RaptorRadioActivity : AppCompatActivity() {
             binding.raptorGameScene.text = "${RaptorSceneArt.symbol(signal.theme)} ${getString(name)}"
             binding.raptorGameScene.setTextColor(RaptorSceneArt.accent(signal.theme))
         }
+    }
+
+    private fun renderCompanion() {
+        val current = track
+        val seconds = current?.playback?.positionSeconds ?: 0.0
+        val motionEnabled = if (Build.VERSION.SDK_INT >= 26) ValueAnimator.areAnimatorsEnabled()
+            else Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+        val playing = current?.playback?.isPlaying == true
+        binding.raptorGamePhotos.presentCompanion(
+            companionPreferences.getBoolean(RaptorCompanion.ENABLED, false),
+            companionPreferences.getBoolean(RaptorCompanion.ALTERNATE, false),
+            current?.timeline?.signalAt(seconds) ?: RaptorSignal(), seconds,
+            playing, motionEnabled, companionResult,
+            companionForeground && (run.phase != RaptorPhase.PAUSED || playing))
     }
 
     private fun showStatus(message: Int?) {
