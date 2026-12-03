@@ -1986,6 +1986,57 @@
       "exception_reason": null
     },
     {
+      "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorCompanion.kt",
+      "module": "android",
+      "change": "added",
+      "source_sha256": "d8fe13cd96f5de5ca2d0c2d83d9861d0f0de001a878d2f7e928fd7b136a9cde0",
+      "line_policy": "all-executable",
+      "candidate_line_ranges": [
+        [
+          1,
+          49
+        ]
+      ],
+      "source_commits": [
+        "d4430cb60451433c5665d8de1efe39a8cf151082"
+      ],
+      "exception_reason": null
+    },
+    {
+      "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorCompanionSettingsDialog.kt",
+      "module": "android",
+      "change": "added",
+      "source_sha256": "e75f72b67d0fd5e0bf1d123e12faadcf2ff1f6a45dc3b54b7a119b9e3c2978d0",
+      "line_policy": "all-executable",
+      "candidate_line_ranges": [
+        [
+          1,
+          48
+        ]
+      ],
+      "source_commits": [
+        "d4430cb60451433c5665d8de1efe39a8cf151082"
+      ],
+      "exception_reason": null
+    },
+    {
+      "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorCompanionView.kt",
+      "module": "android",
+      "change": "added",
+      "source_sha256": "8fdf065832e4664a502ef3d433a4c6ad0daac1fb3a56dc292e991b2e550a7b32",
+      "line_policy": "all-executable",
+      "candidate_line_ranges": [
+        [
+          1,
+          111
+        ]
+      ],
+      "source_commits": [
+        "d4430cb60451433c5665d8de1efe39a8cf151082"
+      ],
+      "exception_reason": null
+    },
+    {
       "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorPhotoSession.kt",
       "module": "android",
       "change": "added",
@@ -2007,19 +2058,20 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorPhotoStrip.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "b5c53f505db5afb39d12752a0d72c42a0cccab705ca08fb098e7061759f42e5b",
+      "source_sha256": "0da0109398b769033a74216a04daa9315502d06f4b22f9a01cb86e1b4028fcfd",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          171
+          229
         ]
       ],
       "source_commits": [
         "234eeeaf7bb2f9f6391438a33ada4ed6b0657547",
         "2830c6904db0397f7e0e58ed4c5306875738ec0b",
         "60002adb727ddfbd5be2f1058d1ab2b6acc8e42c",
-        "422bfade4418f9c78f6922510374ef9bce31a3b8"
+        "422bfade4418f9c78f6922510374ef9bce31a3b8",
+        "d4430cb60451433c5665d8de1efe39a8cf151082"
       ],
       "exception_reason": null
     },
@@ -2027,19 +2079,20 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorPlayback.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "e3642bb7c063b8adc8f5371d2a406858399c86beb1919f36998a97578cf213fe",
+      "source_sha256": "a35a4c63bf9ad5ebe440f46ca59eaf72e7a8ce8d9405fc91bd2b7f05da136afd",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          279
+          283
         ]
       ],
       "source_commits": [
         "fc6927d5830027074c8c360b11bf1a4140756d9e",
         "9be65fc440db38ca0a68770b835373467e09e4bc",
         "3fababbe39bc231cb03cfd9195506154e62f594a",
-        "e908338e8281abe357280a806b4d8bea36c6ba9c"
+        "e908338e8281abe357280a806b4d8bea36c6ba9c",
+        "d4430cb60451433c5665d8de1efe39a8cf151082"
       ],
       "exception_reason": null
     },
@@ -2047,12 +2100,12 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorRadioActivity.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "7185b63599952215c0628be5cd9e68f43e3b0690b4ea629062981dc04838050a",
+      "source_sha256": "c0ea695c2c252239c696a0b053d1cc46838c8a0b743a58091b6c06984b964e04",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          542
+          577
         ]
       ],
       "source_commits": [
@@ -2063,7 +2116,8 @@
         "60002adb727ddfbd5be2f1058d1ab2b6acc8e42c",
         "3fababbe39bc231cb03cfd9195506154e62f594a",
         "422bfade4418f9c78f6922510374ef9bce31a3b8",
-        "e908338e8281abe357280a806b4d8bea36c6ba9c"
+        "e908338e8281abe357280a806b4d8bea36c6ba9c",
+        "d4430cb60451433c5665d8de1efe39a8cf151082"
       ],
       "exception_reason": null
     },
