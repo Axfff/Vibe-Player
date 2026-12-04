@@ -49,7 +49,7 @@ class GameRulesTest {
         assertEquals(0, score.collided().score)
         assertEquals(100, score.avoided().score)
         assertEquals(0, score.collided().score)
-        assertEquals(100, score.snapshot().avoided)
+        assertEquals(1, score.snapshot().avoided)
 
         val hp = RunnerScoreState(RuleSet.HP)
         assertTrue(hp.collided().failed)
