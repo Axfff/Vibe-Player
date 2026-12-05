@@ -8,4 +8,5 @@
     <plurals name="library_song_count">
         <item quantity="other">%d Пісні</item>
     </plurals>
+    <string name="library_shuffle_label">%1$s</string>
 </resources>

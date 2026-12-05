@@ -9,9 +9,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.iven.musicplayergo.R
 import com.iven.musicplayergo.extensions.toAlbumAndSongCount
+import com.iven.musicplayergo.extensions.toShuffleDescription
+import com.iven.musicplayergo.extensions.toShuffleLabel
 import com.iven.musicplayergo.extensions.toSongCount
 import com.iven.musicplayergo.regression.RegressionFixture
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -80,5 +83,26 @@ class LibraryRowsTest {
     private fun localized(locale: Locale): Context {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         return context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(locale) })
+    }
+
+    @Test
+    fun shuffleButtonNamesItsActionAndSongCount() {
+        val english = localized(Locale.ENGLISH).resources
+        assertEquals("Shuffle$nbsp·${nbsp}1 song", english.toShuffleLabel(1))
+        assertEquals("Shuffle$nbsp·${nbsp}12 songs", english.toShuffleLabel(12))
+        assertEquals("Shuffle$nbsp·${nbsp}0 songs", english.toShuffleLabel(null))
+        assertEquals("随机播放$nbsp·${nbsp}3 首歌曲", localized(Locale.SIMPLIFIED_CHINESE).resources.toShuffleLabel(3))
+        // Most translations label the button with the count alone; their spoken name adds the action.
+        assertNull(english.toShuffleDescription(3))
+        assertEquals("Alle Lieder zufällig wiedergeben, 3 Lieder", localized(Locale.GERMAN).resources.toShuffleDescription(3))
+        RegressionFixture.open().use { fixture ->
+            fixture.onActivity { activity ->
+                val songs = activity.findViewById<RecyclerView>(R.id.all_music_rv).adapter!!.itemCount
+                val shuffle = activity.findViewById<TextView>(R.id.shuffle_fab)
+                assertEquals(activity.resources.toShuffleLabel(songs), shuffle.text.toString())
+                // Follows the device language: no description where the label names the action, else action and count.
+                assertEquals(activity.resources.toShuffleDescription(songs), shuffle.contentDescription?.toString())
+            }
+        }
     }
 }

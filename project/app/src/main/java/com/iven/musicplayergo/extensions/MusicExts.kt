@@ -190,6 +190,22 @@ fun Resources.toSongCount(songs: Int?): String {
     return getQuantityString(R.plurals.library_song_count, count, count)
 }
 
+/** Label of the Songs shuffle button: the action, then the size of the list it draws from. */
+fun Resources.toShuffleLabel(songs: Int?): String = getString(R.string.library_shuffle_label, toSongCount(songs))
+
+/**
+ * Spoken name of the shuffle button where a language labels it with the count alone, as most translations do:
+ * that language's "Shuffle all songs", then the count. Null where the label already names the action.
+ */
+fun Resources.toShuffleDescription(songs: Int?): String? {
+    val count = toSongCount(songs)
+    return if (getString(R.string.library_shuffle_label, count) == count) {
+        getString(R.string.library_shuffle_spoken, getString(R.string.shuffle_am), count)
+    } else {
+        null
+    }
+}
+
 fun Resources.toAlbumAndSongCount(albums: Int?, songs: Int?): String {
     val count = albums ?: 0
     return getString(
