@@ -6,7 +6,8 @@
     android:layout_height="match_parent"
     android:background="?attr/main_bg"
     android:clickable="true"
-    android:focusable="true"
+    android:focusable="false"
+    android:importantForAccessibility="no"
     android:orientation="vertical"
     tools:ignore="Overdraw">
 
@@ -17,6 +18,7 @@
         android:elevation="0dp"
         android:theme="@style/ToolbarStyle"
         app:collapseIcon="@drawable/ic_navigate_before"
+        app:navigationContentDescription="@string/abc_action_bar_up_description"
         app:navigationIcon="@drawable/ic_navigate_before"
         app:subtitleTextAppearance="@style/ToolbarStyle.Subtitle"
         app:titleTextAppearance="@style/ToolbarStyle.Title"
@@ -40,7 +42,7 @@
             android:layout_height="@android:dimen/notification_large_icon_width"
             android:layout_gravity="center"
             android:background="?attr/colorPrimary"
-            android:contentDescription="@string/covers_pref_title"
+            android:importantForAccessibility="no"
             android:scaleType="centerInside"
             app:shapeAppearanceOverlay="@style/ImageView.Cover"
             app:srcCompat="@drawable/ic_music_note_cover" />
@@ -162,7 +164,7 @@
         <ImageButton
             android:id="@+id/queue_add_button"
             style="@style/Widget.Vibe.IconButton"
-            android:contentDescription="@string/queue"
+            android:contentDescription="@string/queue_add"
             app:srcCompat="@drawable/ic_queue_add" />
     </LinearLayout>
 

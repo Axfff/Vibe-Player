@@ -151,6 +151,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        activity?.findViewById<View>(R.id.view_pager2)?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         _detailsFragmentBinding = null
     }
 
@@ -166,6 +167,9 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // The library pages stay under this page; screen readers should not walk through them.
+        requireActivity().findViewById<View>(R.id.view_pager2)?.importantForAccessibility =
+            View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
 
         childFragmentManager.setFragmentResultListener(
             CoverCropDialogFragment.RESULT_KEY, viewLifecycleOwner

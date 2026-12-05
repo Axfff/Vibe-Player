@@ -5,7 +5,10 @@
     android:layout_height="wrap_content"
     android:layout_gravity="center_vertical"
     android:background="?android:attr/selectableItemBackground"
+    android:gravity="center"
+    android:minWidth="48dp"
+    android:minHeight="48dp"
     android:padding="16dp"
     android:singleLine="true"
-    android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
-    android:textColor="?android:attr/textColorTertiary" />
+    android:textAppearance="@style/TextAppearance.Vibe.ListTitle"
+    android:textColor="?android:attr/textColorPrimary" />

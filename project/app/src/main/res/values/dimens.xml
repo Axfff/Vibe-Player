@@ -2,8 +2,8 @@
 <resources>
     <dimen name="album_stroke">2dp</dimen>
     <dimen name="preset_dim">56dp</dimen>
-    <dimen name="accent_dim">40dp</dimen>
-    <dimen name="accent_radius">20dp</dimen>
+    <dimen name="accent_dim">48dp</dimen>
+    <dimen name="accent_radius">24dp</dimen>
     <dimen name="accent_radius_alt">6dp</dimen>
     <dimen name="accent_stroke">2dp</dimen>
     <dimen name="album_height">148dp</dimen>
