@@ -258,4 +258,20 @@ class AccentTextTest {
                 assertEquals(context.resources.getResourceEntryName(icon), setOf(accentText), fill)
             }
     }
+
+    @Test
+    fun settingsSectionHeadersStayReadableWithEveryAccent() {
+        // Category rows are always bound disabled, so the colour must not have a faint disabled state.
+        listOf(R.style.BaseTheme_Default, R.style.BaseTheme_Yellow, R.style.BaseTheme_Lime).forEach { theme ->
+            themed(theme) { context ->
+                val header = context.inflate(R.layout.custom_preference_category) as TextView
+                header.isEnabled = false
+                val background = Theming.resolveColorAttr(context, R.attr.main_bg)
+                val contrast = ColorUtils.calculateContrast(
+                    ColorUtils.compositeColors(header.currentTextColor, background), background
+                )
+                assertTrue("Header contrast $contrast with ${context.resources.getResourceEntryName(theme)}", contrast >= 4.5)
+            }
+        }
+    }
 }
