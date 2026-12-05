@@ -827,6 +827,9 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
                     val displayedTitle =
                         if (sShowDisplayName || sLaunchedByFolderView) {
                             itemSong?.displayName?.toFilenameWithoutExtension()
+                        } else if (itemSong?.track?.toFormattedTrack() == 0) {
+                            // No track tag: show the bare title instead of "0 - Title".
+                            itemSong.title
                         } else {
                             getString(
                                 R.string.track_song,
