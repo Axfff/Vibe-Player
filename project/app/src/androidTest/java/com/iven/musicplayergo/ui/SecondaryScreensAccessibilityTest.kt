@@ -8,6 +8,7 @@ import com.google.android.material.switchmaterial.SwitchMaterial
 import com.iven.musicplayergo.GoConstants
 import com.iven.musicplayergo.R
 import com.iven.musicplayergo.regression.RegressionFixture
+import com.iven.musicplayergo.utils.Theming
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -108,5 +109,13 @@ class SecondaryScreensAccessibilityTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun accentSwatchesAndSleepTimerOptionsAre48dpTargets() = themed { context ->
+        val swatch = context.inflate(R.layout.accent_item).layoutParams
+        assertTrue("Accent swatch is a 48dp target", swatch.width >= context.dp(48) && swatch.height >= context.dp(48))
+        val option = context.inflate(R.layout.sleeptimer_item)
+        assertTrue("Sleep timer option is a 48dp target", option.minimumWidth >= context.dp(48) && option.minimumHeight >= context.dp(48))
     }
 }
