@@ -1,6 +1,11 @@
 package com.iven.musicplayergo.ui
 
+import android.content.Context
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.view.Menu
 import android.widget.TextView
+import androidx.appcompat.widget.Toolbar
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -11,8 +16,10 @@ import com.iven.musicplayergo.R
 import com.iven.musicplayergo.fragments.DetailsFragment
 import com.iven.musicplayergo.regression.RegressionFixture
 import com.iven.musicplayergo.utils.Lists
+import com.iven.musicplayergo.utils.Theming
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -96,5 +103,42 @@ class SongLabelDefaultTest {
                 assertEquals(0, detailRows(fixture)!!.adapter!!.itemCount)
             }
         }
+    }
+
+    @Test
+    fun pagesHighlightTheSortOrderTheyApply() {
+        RegressionFixture.open().use { fixture ->
+            val song = fixture.tracks.getValue("A")
+            openPage(fixture, song.album!!, GoConstants.ALBUM_VIEW)
+            fixture.onMain {
+                val toolbar = detail(fixture)!!.requireView().findViewById<Toolbar>(R.id.details_toolbar)
+                assertEquals("Album pages apply and highlight track order", R.id.track_sorting, highlighted(toolbar.menu, toolbar.context))
+                fixture.preferences.isSetDefSorting = false
+                assertTrue(toolbar.menu.performIdentifierAction(R.id.track_sorting_inv, 0))
+                assertEquals(R.id.track_sorting_inv, highlighted(toolbar.menu, toolbar.context))
+            }
+            fixture.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            fixture.await("album page closed") { fixture.onMain { detail(fixture) == null } }
+            val folder = fixture.onMain {
+                fixture.viewModel.deviceMusicByFolder!!.entries.first { entry -> entry.value.any { it.id == song.id } }.key
+            }
+            openPage(fixture, folder, GoConstants.FOLDER_VIEW)
+            fixture.onMain {
+                val toolbar = detail(fixture)!!.requireView().findViewById<Toolbar>(R.id.details_toolbar)
+                assertEquals("Folders highlight the file-name order they apply", R.id.ascending_sorting, highlighted(toolbar.menu, toolbar.context))
+            }
+        }
+    }
+
+    /** The sort option drawn in a colour other than plain menu text. */
+    private fun highlighted(menu: Menu, context: Context): Int? {
+        val plain = Theming.resolveColorAttr(context, android.R.attr.textColorPrimary)
+        return listOf(R.id.default_sorting, R.id.ascending_sorting, R.id.descending_sorting, R.id.track_sorting, R.id.track_sorting_inv)
+            .mapNotNull { menu.findItem(it) }
+            .firstOrNull { item ->
+                // setTitleColor adds a span over the previous one, so the last span is the colour drawn.
+                val drawn = (item.title as? Spanned)?.let { title -> title.getSpans(0, title.length, ForegroundColorSpan::class.java).lastOrNull() }
+                drawn != null && drawn.foregroundColor != plain
+            }?.itemId
     }
 }
