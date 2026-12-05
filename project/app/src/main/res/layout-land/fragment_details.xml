@@ -6,7 +6,8 @@
     android:layout_height="match_parent"
     android:background="?attr/main_bg"
     android:clickable="true"
-    android:focusable="true"
+    android:focusable="false"
+    android:importantForAccessibility="no"
     android:orientation="vertical"
     tools:ignore="Overdraw">
 

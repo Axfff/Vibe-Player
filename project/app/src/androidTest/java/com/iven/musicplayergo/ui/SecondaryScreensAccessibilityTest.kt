@@ -5,7 +5,9 @@ import androidx.appcompat.widget.Toolbar
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.switchmaterial.SwitchMaterial
+import com.iven.musicplayergo.GoConstants
 import com.iven.musicplayergo.R
+import com.iven.musicplayergo.regression.RegressionFixture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -58,6 +60,29 @@ class SecondaryScreensAccessibilityTest {
                     assertFalse("${context.resources.getResourceEntryName(layout)} (landscape=$landscape)", name.isNullOrBlank())
                 }
             }
+        }
+    }
+
+    @Test
+    fun screenReadersStayOnTheDetailsPage() {
+        RegressionFixture.open().use { fixture ->
+            fun pager() = fixture.activityView<View>(R.id.view_pager2)!!
+            fun page(): View? {
+                var view: View? = null
+                fixture.onActivity { view = it.supportFragmentManager.findFragmentByTag(GoConstants.DETAILS_FRAGMENT_TAG)?.view }
+                return view
+            }
+            fixture.onActivity { it.onArtistOrFolderSelected(fixture.tracks.getValue("A").album!!, GoConstants.ALBUM_VIEW) }
+            fixture.await("album page shown") { fixture.onMain { page()?.isShown == true } }
+            fixture.onMain {
+                // The library stays under the page and is hidden from screen readers while it is covered.
+                assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS, pager().importantForAccessibility)
+                assertFalse("The page is not one big focus stop", page()!!.isFocusable)
+                assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, page()!!.importantForAccessibility)
+            }
+            fixture.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            fixture.await("album page closed") { fixture.onMain { page() == null } }
+            fixture.onMain { assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO, pager().importantForAccessibility) }
         }
     }
 }
