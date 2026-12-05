@@ -19,6 +19,8 @@ import com.iven.musicplayergo.databinding.GenericItemBinding
 import com.iven.musicplayergo.extensions.handleViewVisibility
 import com.iven.musicplayergo.extensions.loadWithError
 import com.iven.musicplayergo.extensions.setTitleColor
+import com.iven.musicplayergo.extensions.toAlbumAndSongCount
+import com.iven.musicplayergo.extensions.toSongCount
 import com.iven.musicplayergo.extensions.waitForCover
 import com.iven.musicplayergo.covers.CoverTarget
 import com.iven.musicplayergo.covers.loadCover
@@ -399,16 +401,12 @@ class MusicContainersFragment : Fragment(),
                 GoConstants.ARTIST_VIEW ->
                     getArtistSubtitle(item)
                 GoConstants.FOLDER_VIEW ->
-                    getString(
-                        R.string.folder_info,
-                        mMusicViewModel.deviceMusicByFolder?.getValue(item)?.size
-                    )
+                    resources.toSongCount(mMusicViewModel.deviceMusicByFolder?.getValue(item)?.size)
                 else -> mMusicViewModel.deviceMusicByAlbum?.get(item)?.first()?.artist
             }
         }
 
-        private fun getArtistSubtitle(item: String) = getString(
-            R.string.artist_info,
+        private fun getArtistSubtitle(item: String) = resources.toAlbumAndSongCount(
             mMusicViewModel.deviceAlbumsByArtist?.getValue(item)?.size,
             mMusicViewModel.deviceSongsByArtist?.getValue(item)?.size
         )

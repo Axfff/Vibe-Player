@@ -185,6 +185,20 @@ fun Int.toFormattedTrack(): Int {
     }
 }
 
+fun Resources.toSongCount(songs: Int?): String {
+    val count = songs ?: 0
+    return getQuantityString(R.plurals.library_song_count, count, count)
+}
+
+fun Resources.toAlbumAndSongCount(albums: Int?, songs: Int?): String {
+    val count = albums ?: 0
+    return getString(
+        R.string.library_counts_joined,
+        getQuantityString(R.plurals.library_album_count, count, count),
+        toSongCount(songs)
+    )
+}
+
 fun Int.toFormattedYear(resources: Resources): String {
     if (this != 0) return toString()
     return resources.getString(R.string.unknown_year)

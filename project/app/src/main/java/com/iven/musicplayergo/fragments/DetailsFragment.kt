@@ -227,7 +227,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
         _detailsFragmentBinding?.run {
             clearDetailsMenu()
             detailsToolbar.title = mSelectedArtistOrFolder
-            detailsToolbar.subtitle = getString(R.string.folder_info, 0)
+            detailsToolbar.subtitle = resources.toSongCount(0)
             detailsToolbar.setNavigationOnClickListener {
                 requireActivity().onBackPressedDispatcher.onBackPressed()
             }
@@ -331,10 +331,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
 
                 if (sLaunchedByFolderView) {
                     albumViewCoverContainer.handleViewVisibility(show = false)
-                    detailsToolbar.subtitle = getString(
-                        R.string.folder_info,
-                        mSongsList?.size
-                    )
+                    detailsToolbar.subtitle = resources.toSongCount(mSongsList?.size)
                 } else if (sLaunchedByAlbumView) {
                     albumViewCoverContainer.handleViewVisibility(show = true)
                     val firstSong = mSongsList?.firstOrNull()
@@ -342,10 +339,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
                     selectedAlbumViewTitle.isSelected = true
                     selectedAlbumViewArtist.text = firstSong?.artist
                     selectedAlbumViewArtist.isSelected = true
-                    selectedAlbumViewSize.text = getString(
-                        R.string.folder_info,
-                        mSongsList?.size
-                    )
+                    selectedAlbumViewSize.text = resources.toSongCount(mSongsList?.size)
                     selectedAlbumViewSize.isSelected = true
 
                     albumViewArt.background.alpha = Theming.getAlbumCoverAlpha(requireContext())
@@ -669,11 +663,8 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
 
         updateSelectedAlbumTitle()
 
-        _detailsFragmentBinding?.detailsToolbar?.subtitle = getString(
-            R.string.artist_info,
-            mSelectedArtistAlbums?.size,
-            mSongsList?.size
-        )
+        _detailsFragmentBinding?.detailsToolbar?.subtitle =
+            resources.toAlbumAndSongCount(mSelectedArtistAlbums?.size, mSongsList?.size)
 
         _detailsFragmentBinding?.albumsRv?.run {
 
