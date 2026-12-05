@@ -134,7 +134,8 @@
         "24beffad3c0c89739b13420d2a07cedb947770c0",
         "aca7ae7cacf04d594bc42660711ab352c26dd581",
         "ebff6a843e8c445bf2c4b0142b27f06844650c50",
-        "d1753de2e13c7e75abbc4501b464da4b20780280"
+        "d1753de2e13c7e75abbc4501b464da4b20780280",
+        "1983562bf49ed578a10a96797e7cbb2fd15dab09"
       ],
       "exception_reason": null
     },
@@ -882,19 +883,20 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/library/LibraryActionsFragment.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "770079f6cecf112d910961f518762a2346c85fc41c01a7b4749bd27e4e4fdd6b",
+      "source_sha256": "e2e835e9674def23c5f9fce8df6d1c0fb2f7ada6da9014c7cb9fc12537126c1b",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          120
+          96
         ]
       ],
       "source_commits": [
         "5fc5d13825413f2c58ee80af9840528116f4ebc8",
         "49c7b948c4ccebd018c55a5509646efef4db841c",
         "867a1a0d5daaee9b1076bd3303de24b7e6f154cb",
-        "8ef69e0bdfd113dc690ac935a40e40e298c8cbe7"
+        "8ef69e0bdfd113dc690ac935a40e40e298c8cbe7",
+        "bdbe034d7032da51e0b5dc219f3eadc1e525e74b"
       ],
       "exception_reason": null
     },
@@ -978,7 +980,9 @@
           14
         ]
       ],
-      "source_commits": [],
+      "source_commits": [
+        "1983562bf49ed578a10a96797e7cbb2fd15dab09"
+      ],
       "exception_reason": null
     },
     {
@@ -1656,85 +1660,127 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/ui/MainActivity.kt",
       "module": "android",
       "change": "modified",
-      "source_sha256": "0d4819d43045566d8f0025523a469aebb38cbedf4aaf1e9ef4ea3ff37968bca3",
+      "source_sha256": "83efa23c230e286f692dc97f6cb45a94ac11a524917de57996fd7cfc87168c0e",
       "line_policy": "cumulative-diff-executable",
       "candidate_line_ranges": [
         [
-          47,
-          47
+          30,
+          31
         ],
         [
-          82,
-          84
+          48,
+          48
         ],
         [
-          125,
-          135
+          53,
+          57
         ],
         [
-          196,
-          199
+          88,
+          90
+        ],
+        [
+          131,
+          141
         ],
         [
           202,
-          206
+          205
         ],
         [
-          299,
-          299
+          208,
+          212
         ],
         [
-          333,
-          337
+          305,
+          305
         ],
         [
-          347,
-          356
+          339,
+          343
         ],
         [
-          364,
-          364
+          353,
+          362
         ],
         [
-          377,
-          389
+          370,
+          370
         ],
         [
-          673,
-          674
+          383,
+          395
         ],
         [
-          697,
-          711
+          435,
+          436
         ],
         [
-          784,
-          784
+          440,
+          444
         ],
         [
-          789,
-          794
+          449,
+          449
         ],
         [
-          824,
-          824
+          454,
+          454
         ],
         [
-          847,
-          847
+          474,
+          474
         ],
         [
-          868,
-          901
+          569,
+          572
         ],
         [
-          1054,
-          1063
+          682,
+          683
+        ],
+        [
+          706,
+          720
+        ],
+        [
+          787,
+          789
+        ],
+        [
+          796,
+          796
+        ],
+        [
+          801,
+          806
+        ],
+        [
+          836,
+          836
+        ],
+        [
+          851,
+          851
+        ],
+        [
+          860,
+          860
+        ],
+        [
+          881,
+          914
+        ],
+        [
+          1067,
+          1076
         ]
       ],
       "source_commits": [
         "fd00c099243b6f846e1128f1521f7676a3a0ee7b",
-        "8ff9e2f268f48caff0eca1ba1a93ad4731bd6c9f"
+        "8ff9e2f268f48caff0eca1ba1a93ad4731bd6c9f",
+        "c9c0d767b3c6280fe4cfc1d67ee6112b942d0686",
+        "90676f4e0b618892e92eb81fd89e68238bad1c4f"
       ],
       "exception_reason": null
     },
