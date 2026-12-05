@@ -17,6 +17,7 @@
         android:elevation="0dp"
         android:theme="@style/ToolbarStyle"
         app:collapseIcon="@drawable/ic_navigate_before"
+        app:navigationContentDescription="@string/abc_action_bar_up_description"
         app:navigationIcon="@drawable/ic_navigate_before"
         app:subtitleTextAppearance="@style/ToolbarStyle.Subtitle"
         app:titleTextAppearance="@style/ToolbarStyle.Title"

@@ -44,4 +44,20 @@ class SecondaryScreensAccessibilityTest {
             }
         }
     }
+
+    @Test
+    fun backButtonsOnDetailsAndEqualizerAreNamed() {
+        listOf(false, true).forEach { landscape ->
+            themed(landscape = landscape) { context ->
+                listOf(
+                    R.layout.fragment_details to R.id.details_toolbar,
+                    R.layout.fragment_details_alt_land to R.id.details_toolbar,
+                    R.layout.fragment_equalizer to R.id.eq_toolbar
+                ).forEach { (layout, toolbar) ->
+                    val name = context.inflate(layout).findViewById<Toolbar>(toolbar).navigationContentDescription
+                    assertFalse("${context.resources.getResourceEntryName(layout)} (landscape=$landscape)", name.isNullOrBlank())
+                }
+            }
+        }
+    }
 }
