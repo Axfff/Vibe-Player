@@ -7,6 +7,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.doOnPreDraw
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.iven.musicplayergo.GoConstants
@@ -84,7 +86,9 @@ class NowPlaying: BottomSheetDialogFragment() {
             npArtistAlbum.isSelected = true
             setupNPCoverLayout()
             with(npPlayingSongContainer) {
-                contentDescription = getString(R.string.open_details_fragment)
+                // Screen readers read the title, artist and rates, then this as the double-tap action.
+                ViewCompat.replaceAccessibilityAction(this, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                    getString(R.string.open_details_fragment), null)
                 setOnClickListener {
                     mUIControlInterface.onOpenPlayingArtistAlbum()
                     dismiss()

@@ -3,6 +3,7 @@ package com.iven.musicplayergo.ui
 import android.content.res.Configuration
 import android.os.SystemClock
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageButton
 import androidx.core.content.res.ResourcesCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -101,5 +102,20 @@ class NowPlayingLayoutTest {
         }
         assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, view(R.id.np_volume).importantForAccessibility)
         assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, view(R.id.np_cover).importantForAccessibility)
+    }
+
+    @Test
+    fun titleBlockReadsTheTrackAndOpensDetails() {
+        RegressionFixture.open().use { fixture ->
+            val sheet = openNowPlaying(fixture)
+            fixture.onMain {
+                val title = sheet.requireView().findViewById<View>(R.id.np_playing_song_container)
+                assertTrue("Track text is spoken", title.contentDescription.isNullOrEmpty())
+                @Suppress("DEPRECATION") val info = AccessibilityNodeInfo.obtain()
+                title.onInitializeAccessibilityNodeInfo(info)
+                assertEquals(fixture.context.getString(R.string.open_details_fragment),
+                    info.actionList.first { it.id == AccessibilityNodeInfo.ACTION_CLICK }.label?.toString())
+            }
+        }
     }
 }
