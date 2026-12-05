@@ -212,7 +212,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
                     android:text="@string/equalizer_bb"
-                    android:textAppearance="@style/TextAppearance.MaterialComponents.Overline"
+                    android:textAppearance="@style/TextAppearance.Vibe.ListSubtitle"
                     android:textColor="?android:attr/textColorPrimary"
                     android:textStyle="bold" />
 
@@ -237,7 +237,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
                     android:text="@string/equalizer_v"
-                    android:textAppearance="@style/TextAppearance.MaterialComponents.Overline"
+                    android:textAppearance="@style/TextAppearance.Vibe.ListSubtitle"
                     android:textColor="?android:attr/textColorPrimary"
                     android:textStyle="bold" />
 

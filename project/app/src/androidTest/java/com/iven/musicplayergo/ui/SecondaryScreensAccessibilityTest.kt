@@ -179,4 +179,20 @@ class SecondaryScreensAccessibilityTest {
         )
         layout(0, 0, measuredWidth, measuredHeight)
     }
+
+    @Test
+    fun sheetAndSettingsTextIsReadable() = themed { context ->
+        val background = Theming.resolveColorAttr(context, R.attr.main_bg)
+        val sheet = context.inflate(R.layout.modal_rv)
+        mapOf(
+            "sleep timer option" to context.inflate(R.layout.sleeptimer_item) as TextView,
+            "filter row" to context.inflate(R.layout.filter_item).findViewById(R.id.title),
+            "tab row" to context.inflate(R.layout.active_tab_item).findViewById(R.id.tab_text),
+            "sheet title" to sheet.findViewById(R.id.title),
+            "sleep timer countdown" to sheet.findViewById<TextView>(R.id.sleep_timer_elapsed)
+        ).forEach { (name, text) ->
+            val contrast = ColorUtils.calculateContrast(text.currentTextColor, background)
+            assertTrue("$name: $contrast", contrast >= 4.5)
+        }
+    }
 }
