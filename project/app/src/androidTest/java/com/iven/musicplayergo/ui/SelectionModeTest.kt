@@ -99,4 +99,29 @@ class SelectionModeTest {
             selection.expectEnded("opening details ends the selection")
         }
     }
+
+    @Test
+    fun aScanKeepsItsFeedbackDuringASelection() {
+        RegressionFixture.open().use { fixture ->
+            val selection = Selection(fixture)
+            selection.select(GoConstants.ALBUM_TAB)
+            // While a scan reports progress the shortcut row stays, and the bar covers only the pills.
+            fixture.onActivity { it.findViewById<View>(R.id.library_scan_progress).visibility = View.VISIBLE }
+            try {
+                selection.start(expectShortcutsHidden = false)
+                fixture.onMain { assertTrue(fixture.activityView<View>(R.id.library_scan_progress)!!.isShown) }
+                // The pills grow to the bar's height, so the bar ends above the progress.
+                fixture.await("progress below the selection bar") {
+                    fixture.onMain {
+                        val progress = fixture.activityView<View>(R.id.library_scan_progress)!!
+                        progress.screenTop() >= selection.bar()!!.screenTop() + selection.bar()!!.height
+                    }
+                }
+            } finally {
+                fixture.onActivity { it.findViewById<View>(R.id.library_scan_progress).visibility = View.GONE }
+            }
+            fixture.onMain { assertTrue(selection.closeButton()!!.performClick()) }
+            selection.expectEnded("selection closed during a scan")
+        }
+    }
 }

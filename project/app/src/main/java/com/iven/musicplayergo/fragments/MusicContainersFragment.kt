@@ -3,10 +3,12 @@ package com.iven.musicplayergo.fragments
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.*
 import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
@@ -277,6 +279,16 @@ class MusicContainersFragment : Fragment(),
         }
     }
 
+    // Height of the selection bar, which takes the theme's action bar size.
+    private fun actionBarHeight(): Int {
+        val value = TypedValue()
+        return if (requireActivity().theme.resolveAttribute(androidx.appcompat.R.attr.actionBarSize, value, true)) {
+            TypedValue.complexToDimensionPixelSize(value.data, resources.displayMetrics)
+        } else {
+            0
+        }
+    }
+
     fun stopActionMode() {
         actionMode?.finish()
         actionMode = null
@@ -291,7 +303,13 @@ class MusicContainersFragment : Fragment(),
             override fun onCreateActionMode(mode: ActionMode?, menu: Menu?): Boolean {
                 requireActivity().menuInflater.inflate(R.menu.menu_action_mode, menu)
                 // The bar is pinned to the top of the window; with the shortcut row gone it covers the toolbar.
-                requireActivity().findViewById<View>(R.id.library_actions).handleViewVisibility(show = false)
+                // During a scan the row stays and its pills grow to the bar's height, so the bar covers only
+                // the pills and the progress and result below them stay on screen.
+                if (requireActivity().findViewById<View>(R.id.library_scan_progress)?.isVisible != true) {
+                    requireActivity().findViewById<View>(R.id.library_actions).handleViewVisibility(show = false)
+                } else {
+                    requireActivity().findViewById<View>(R.id.library_action_buttons)?.minimumHeight = actionBarHeight()
+                }
                 return true
             }
 
@@ -326,6 +344,7 @@ class MusicContainersFragment : Fragment(),
                 itemsToHide.clear()
                 notifyDataSetChanged()
                 activity?.findViewById<View>(R.id.library_actions)?.handleViewVisibility(show = true)
+                activity?.findViewById<View>(R.id.library_action_buttons)?.minimumHeight = 0
             }
         }
 
