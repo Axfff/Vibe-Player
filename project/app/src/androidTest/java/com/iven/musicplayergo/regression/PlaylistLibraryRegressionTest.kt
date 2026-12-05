@@ -21,6 +21,7 @@ import com.iven.musicplayergo.GoConstants
 import com.iven.musicplayergo.R
 import com.iven.musicplayergo.dialogs.NowPlaying
 import com.iven.musicplayergo.dialogs.RecyclerSheet
+import com.iven.musicplayergo.extensions.toSongCount
 import com.iven.musicplayergo.fragments.DetailsFragment
 import com.iven.musicplayergo.playlists.PlaylistNameDialogFragment
 import com.iven.musicplayergo.playlists.PlaylistResult
@@ -79,7 +80,7 @@ class PlaylistLibraryRegressionTest {
                     val root = oldDetail.requireView()
                     assertEquals(0, root.findViewById<RecyclerView>(R.id.songs_rv).adapter!!.itemCount)
                     val toolbar = root.findViewById<Toolbar>(R.id.details_toolbar)
-                    assertEquals(f.context.getString(R.string.folder_info, 0), toolbar.subtitle.toString())
+                    assertEquals(f.context.resources.toSongCount(0), toolbar.subtitle.toString())
                     assertEquals("Stale source must not retain menu actions", 0, toolbar.menu.size())
                 }
                 f.record("RG04-$source-refresh-${iteration + 1}-${if (allAudio) "empty" else "missing"}")

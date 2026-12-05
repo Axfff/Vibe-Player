@@ -17,6 +17,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.iven.musicplayergo.GoConstants
 import com.iven.musicplayergo.R
+import com.iven.musicplayergo.extensions.toShuffleLabel
 import com.iven.musicplayergo.fragments.AllMusicFragment
 import com.iven.musicplayergo.playlists.PlaylistsDialogFragment
 import com.iven.musicplayergo.preferences.PreferencesFragment
@@ -51,7 +52,7 @@ class PlaylistPresentationRegressionTest {
             refreshThroughPlaylistUi(f)
             f.onMain {
                 assertEquals("Refresh keeps the active search", 0, songs(f).adapter!!.itemCount)
-                assertEquals("0", shuffle(f).text.toString())
+                assertEquals(shuffle(f).resources.toShuffleLabel(0), shuffle(f).text.toString())
                 assertFalse(shuffle(f).isEnabled)
             }
             f.record("PR3-search-refresh-no-matches")
@@ -59,7 +60,8 @@ class PlaylistPresentationRegressionTest {
             f.onMain { search(f).setQuery("", false); search(f).clearFocus() }
             awaitSongRows(f, 3)
             f.onMain {
-                assertEquals("Shuffle count follows the restored Songs results", "3", shuffle(f).text.toString())
+                assertEquals("Shuffle count follows the restored Songs results",
+                    shuffle(f).resources.toShuffleLabel(3), shuffle(f).text.toString())
                 assertTrue("Clearing search must re-enable Shuffle", shuffle(f).isEnabled)
                 assertTrue(shuffle(f).performClick())
             }

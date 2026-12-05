@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One form per count, like the artist_info and folder_info strings this replaces: the
+     language's own plural rules would otherwise pick the English singular for some counts. -->
+<resources>
+    <plurals name="library_album_count">
+        <item quantity="other">%d альбомаў</item>
+    </plurals>
+    <plurals name="library_song_count">
+        <item quantity="other">%d кампазіцый</item>
+    </plurals>
+    <string name="library_shuffle_label">%1$s</string>
+</resources>

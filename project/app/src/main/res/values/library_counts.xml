@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="library_album_count">
+        <item quantity="one">%d album</item>
+        <item quantity="other">%d albums</item>
+    </plurals>
+    <plurals name="library_song_count">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <string name="library_counts_joined" translatable="false">%1$s&#160;·&#160;%2$s</string>
+    <!-- Songs shuffle button; %1$s is the song count of the list on screen, e.g. "12 songs" -->
+    <string name="library_shuffle_label">Shuffle&#160;·&#160;%1$s</string>
+    <!-- Spoken name of the shuffle button in languages whose label is only the count: shuffle_am, then the count -->
+    <string name="library_shuffle_spoken" translatable="false">%1$s, %2$s</string>
+</resources>

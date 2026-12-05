@@ -28,9 +28,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
+        android:layout_marginTop="4dp"
         android:layout_marginEnd="16dp"
-        android:layout_marginBottom="8dp"
-        android:gravity="center"
+        android:layout_marginBottom="12dp"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <com.google.android.material.imageview.ShapeableImageView
@@ -49,7 +50,10 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:padding="8dp">
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="8dp">
 
             <TextView
                 android:id="@+id/selected_album_view_title"
@@ -59,10 +63,9 @@
                 android:marqueeRepeatLimit="marquee_forever"
                 android:scrollHorizontally="true"
                 android:singleLine="true"
-                android:textAlignment="center"
-                android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textStyle="bold" />
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.Vibe.Headline"
+                android:textColor="?android:attr/textColorPrimary" />
 
             <TextView
                 android:id="@+id/selected_album_view_artist"
@@ -73,10 +76,9 @@
                 android:paddingTop="4dp"
                 android:scrollHorizontally="true"
                 android:singleLine="true"
-                android:textAlignment="center"
-                android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textStyle="bold" />
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.Vibe.ListSubtitle"
+                android:textColor="?android:attr/textColorSecondary" />
 
             <TextView
                 android:id="@+id/selected_album_view_size"
@@ -87,9 +89,9 @@
                 android:paddingTop="4dp"
                 android:scrollHorizontally="true"
                 android:singleLine="true"
-                android:textAlignment="center"
-                android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
-                android:textColor="?android:attr/textColorTertiary" />
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.Vibe.Meta"
+                android:textColor="?android:attr/textColorSecondary" />
         </LinearLayout>
     </LinearLayout>
 
@@ -98,8 +100,11 @@
         android:id="@+id/albums_rv"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipToPadding="false"
         android:orientation="horizontal"
         android:overScrollMode="never"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
     <!-- SELECTED ALBUM -->
@@ -108,7 +113,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?android:attr/selectableItemBackground"
-        android:orientation="horizontal">
+        android:gravity="center_vertical"
+        android:minHeight="64dp"
+        android:orientation="horizontal"
+        android:paddingEnd="4dp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -122,13 +130,13 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="marquee"
                 android:marqueeRepeatLimit="marquee_forever"
-                android:paddingStart="12dp"
+                android:paddingStart="16dp"
                 android:paddingTop="8dp"
                 android:paddingEnd="12dp"
                 android:scrollHorizontally="true"
                 android:singleLine="true"
-                android:textAlignment="textEnd"
-                android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.Vibe.ListTitle"
                 android:textColor="?android:attr/textColorPrimary"
                 android:textStyle="bold" />
 
@@ -136,35 +144,25 @@
                 android:id="@+id/album_year_duration"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:paddingStart="12dp"
+                android:layout_gravity="start"
+                android:paddingStart="16dp"
                 android:paddingEnd="12dp"
                 android:paddingBottom="8dp"
                 android:singleLine="true"
-                android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
+                android:textAppearance="@style/TextAppearance.Vibe.Meta"
                 android:textColor="?android:attr/textColorSecondary" />
         </LinearLayout>
 
         <ImageButton
             android:id="@+id/sort_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginEnd="8dp"
-            android:background="?android:attr/actionBarItemBackground"
+            style="@style/Widget.Vibe.IconButton"
             android:contentDescription="@string/sorting_pref"
-            android:padding="8dp"
             app:srcCompat="@drawable/ic_sort_numeric_descending" />
 
         <ImageButton
             android:id="@+id/queue_add_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginEnd="8dp"
-            android:background="?android:attr/actionBarItemBackground"
+            style="@style/Widget.Vibe.IconButton"
             android:contentDescription="@string/queue"
-            android:padding="8dp"
             app:srcCompat="@drawable/ic_queue_add" />
     </LinearLayout>
 

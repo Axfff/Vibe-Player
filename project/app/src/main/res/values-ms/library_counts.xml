@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Malay nouns do not change for number, so one form per count. Without this file the English
+     fallback would read "1 albums", because Malay's plural rules have only the "other" form. -->
+<resources>
+    <plurals name="library_album_count">
+        <item quantity="other">%d album</item>
+    </plurals>
+    <plurals name="library_song_count">
+        <item quantity="other">%d lagu</item>
+    </plurals>
+    <string name="library_shuffle_label">%1$s</string>
+</resources>

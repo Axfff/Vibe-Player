@@ -541,7 +541,7 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/extensions/MusicExts.kt",
       "module": "android",
       "change": "modified",
-      "source_sha256": "94db55ea7bdf51eb4f89a289ee185c60827fb255001494df195b48de17ee8dab",
+      "source_sha256": "6bb027e076296db221f7821209cb178d343c5d6bc30e9ffe57488f3777386a18",
       "line_policy": "cumulative-diff-executable",
       "candidate_line_ranges": [
         [
@@ -557,14 +557,29 @@
           122
         ],
         [
-          230,
-          230
+          133,
+          133
+        ],
+        [
+          155,
+          155
+        ],
+        [
+          188,
+          217
+        ],
+        [
+          260,
+          260
         ]
       ],
       "source_commits": [
         "1eb5588d70b27c09cf0d0dadc349086f94dbc266",
         "35dd6e6572258b21c5b7b81bc1fd2c8c3a20572f",
-        "4c83dab94ab4d6190281da5fcd4ac117610a61db"
+        "4c83dab94ab4d6190281da5fcd4ac117610a61db",
+        "1713c5072156d7c06df54d98df2de86c6ed32045",
+        "5544f25aacd84c6501ed2cd20cdf7b70a069379d",
+        "b68950b1f010f544ede844e354d6c344a85cd955"
       ],
       "exception_reason": null
     },
@@ -572,33 +587,38 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/fragments/AllMusicFragment.kt",
       "module": "android",
       "change": "modified",
-      "source_sha256": "ae1b1945873321457294fb1116d4e9a1291a667b1c937b8a7d342f52ef1450fd",
+      "source_sha256": "ef9e48e29b06cb76189e2501a52703c3a00c5bb78653e357a2e5b20d30c6a8a4",
       "line_policy": "cumulative-diff-executable",
       "candidate_line_ranges": [
         [
-          85,
-          85
+          24,
+          25
         ],
         [
-          89,
-          99
+          87,
+          87
         ],
         [
-          110,
-          113
+          91,
+          101
         ],
         [
-          126,
-          126
+          112,
+          116
         ],
         [
-          142,
-          142
+          128,
+          130
+        ],
+        [
+          146,
+          146
         ]
       ],
       "source_commits": [
         "fd00c099243b6f846e1128f1521f7676a3a0ee7b",
-        "8ff9e2f268f48caff0eca1ba1a93ad4731bd6c9f"
+        "8ff9e2f268f48caff0eca1ba1a93ad4731bd6c9f",
+        "5544f25aacd84c6501ed2cd20cdf7b70a069379d"
       ],
       "exception_reason": null
     },
@@ -606,7 +626,7 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/fragments/DetailsFragment.kt",
       "module": "android",
       "change": "modified",
-      "source_sha256": "3b416c430ed2e159c880faffca6dd730e7403b81757eec67b607c3014f9a35d7",
+      "source_sha256": "5924b28c741a905ee84b06ebc86706088981e565b2fa9bf2f9f090eb03226537",
       "line_policy": "cumulative-diff-executable",
       "candidate_line_ranges": [
         [
@@ -662,155 +682,173 @@
           298
         ],
         [
-          339,
-          340
+          334,
+          334
+        ],
+        [
+          336,
+          337
+        ],
+        [
+          342,
+          342
+        ],
+        [
+          346,
+          350
         ],
         [
           352,
-          356
+          352
         ],
         [
-          358,
-          358
+          382,
+          385
         ],
         [
-          388,
-          391
+          387,
+          387
         ],
         [
-          393,
-          393
+          389,
+          402
         ],
         [
-          395,
-          408
+          404,
+          404
         ],
         [
-          410,
-          410
+          407,
+          407
         ],
         [
-          413,
-          413
+          446,
+          446
         ],
         [
-          452,
-          452
+          455,
+          456
         ],
         [
-          461,
-          462
+          484,
+          494
         ],
         [
-          490,
-          500
+          505,
+          505
         ],
         [
           511,
-          511
+          512
         ],
         [
-          517,
+          515,
+          515
+        ],
+        [
+          518,
           518
-        ],
-        [
-          521,
-          521
         ],
         [
           524,
           524
         ],
         [
-          530,
-          530
+          529,
+          529
         ],
         [
           535,
-          535
+          542
         ],
         [
-          541,
-          548
+          548,
+          553
         ],
         [
-          554,
-          559
+          590,
+          621
         ],
         [
-          596,
-          627
+          652,
+          652
         ],
         [
-          658,
-          658
+          666,
+          667
         ],
         [
-          682,
-          682
+          673,
+          673
         ],
         [
-          726,
-          726
+          707,
+          711
         ],
         [
-          745,
-          745
+          717,
+          717
         ],
         [
-          749,
-          749
+          736,
+          736
         ],
         [
-          774,
-          775
+          740,
+          740
+        ],
+        [
+          765,
+          766
+        ],
+        [
+          770,
+          777
         ],
         [
           779,
-          786
+          780
         ],
         [
-          788,
-          789
+          787,
+          788
         ],
         [
-          796,
-          797
+          812,
+          812
         ],
         [
-          821,
-          821
+          816,
+          816
         ],
         [
-          825,
-          825
+          861,
+          863
         ],
         [
-          870,
-          872
+          869,
+          869
         ],
         [
-          878,
-          878
+          874,
+          877
         ],
         [
-          883,
+          884,
           886
         ],
         [
-          893,
-          895
-        ],
-        [
-          898,
-          899
+          889,
+          890
         ]
       ],
       "source_commits": [
         "fd00c099243b6f846e1128f1521f7676a3a0ee7b",
         "35dd6e6572258b21c5b7b81bc1fd2c8c3a20572f",
         "e51ed58e4a54cc6378641e421172a46fd703b666",
-        "5ade2672adc3896b9f9fbb30b45ff05bd6151796"
+        "5ade2672adc3896b9f9fbb30b45ff05bd6151796",
+        "1713c5072156d7c06df54d98df2de86c6ed32045",
+        "b68950b1f010f544ede844e354d6c344a85cd955"
       ],
       "exception_reason": null
     },
@@ -843,39 +881,61 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/fragments/MusicContainersFragment.kt",
       "module": "android",
       "change": "modified",
-      "source_sha256": "a6585a12ea1a8aacafaaa9dfc8daef100f06c0a8827cad1b6db01a8c1b05ed0d",
+      "source_sha256": "df74b679830afb56fd873db97a68231dba5bea4e9f8bc5887d1f55495b44a46a",
       "line_policy": "cumulative-diff-executable",
       "candidate_line_ranges": [
         [
-          23,
-          24
+          22,
+          23
         ],
         [
-          100,
-          100
+          25,
+          26
         ],
         [
           102,
-          114
+          102
         ],
         [
-          133,
-          133
+          104,
+          116
         ],
         [
-          212,
-          212
+          135,
+          135
+        ],
+        [
+          214,
+          214
         ],
         [
           367,
-          368
+          367
+        ],
+        [
+          369,
+          370
+        ],
+        [
+          373,
+          375
+        ],
+        [
+          404,
+          404
+        ],
+        [
+          409,
+          409
         ]
       ],
       "source_commits": [
         "fd00c099243b6f846e1128f1521f7676a3a0ee7b",
         "fbc1d0b1948ff484f23f60a5a9a1975c064c6c65",
         "e51ed58e4a54cc6378641e421172a46fd703b666",
-        "f1d64acf2a8810bbd18c2729f689263b526eacbc"
+        "f1d64acf2a8810bbd18c2729f689263b526eacbc",
+        "ab55710042ec16565afe9da3e43923a81a3d9a8a",
+        "1713c5072156d7c06df54d98df2de86c6ed32045"
       ],
       "exception_reason": null
     },

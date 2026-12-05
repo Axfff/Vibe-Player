@@ -9,9 +9,9 @@
     android:layout_marginBottom="8dp"
     android:paddingTop="6dp"
     android:paddingBottom="12dp"
-    app:cardCornerRadius="8dp"
-    app:cardElevation="4dp"
-    app:strokeColor="?attr/colorControlHighlight">
+    app:cardCornerRadius="12dp"
+    app:cardElevation="1dp"
+    app:strokeColor="?attr/colorPrimary">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -39,32 +39,31 @@
             android:layout_weight="0.50"
             android:ellipsize="end"
             android:gravity="center"
-            android:maxLines="3"
-            android:paddingStart="2dp"
-            android:paddingEnd="2dp"
+            android:maxLines="2"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
             android:textAlignment="center"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
-            android:textColor="?android:attr/textColorPrimary" />
+            android:textAppearance="@style/TextAppearance.Vibe.Meta"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="13sp" />
 
         <LinearLayout
             android:id="@+id/info_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
-            android:paddingBottom="2dp">
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="6dp">
 
             <TextView
                 android:id="@+id/total_duration"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:singleLine="true"
                 android:textAlignment="textStart"
-                android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.Vibe.Meta"
+                android:textColor="?android:attr/textColorSecondary" />
 
             <TextView
                 android:id="@+id/year"
@@ -73,9 +72,8 @@
                 android:layout_weight="1"
                 android:singleLine="true"
                 android:textAlignment="textEnd"
-                android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
-                android:textColor="?android:attr/textColorSecondary"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.Vibe.Meta"
+                android:textColor="?android:attr/textColorSecondary" />
         </LinearLayout>
     </LinearLayout>
 
