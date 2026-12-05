@@ -166,6 +166,11 @@
         <item name="android:background">?android:attr/actionBarItemBackground</item>
     </style>
 
+    <!-- Now Playing cover corner -->
+    <style name="ImageView.Cover.Large" parent="">
+        <item name="cornerSize">16dp</item>
+    </style>
+
     <!-- App-wide button voice and shape: sentence case, softly rounded -->
     <style name="TextAppearance.Vibe.Button" parent="TextAppearance.MaterialComponents.Button">
         <item name="android:textAllCaps">false</item>

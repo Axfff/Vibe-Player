@@ -45,9 +45,8 @@
                 android:scrollHorizontally="true"
                 android:singleLine="true"
                 android:textAlignment="textStart"
-                android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
-                android:textColor="?android:attr/textColorPrimary"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.Vibe.Headline"
+                android:textColor="?android:attr/textColorPrimary" />
 
             <TextView
                 android:id="@+id/np_artist_album"
@@ -60,7 +59,7 @@
                 android:scrollHorizontally="true"
                 android:singleLine="true"
                 android:textAlignment="textStart"
-                android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
+                android:textAppearance="@style/TextAppearance.Vibe.ListSubtitle"
                 android:textColor="?android:attr/textColorSecondary" />
 
             <TextView
@@ -68,13 +67,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:alpha="0.5"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:text="@string/unknown_year"
                 android:textAlignment="textStart"
-                android:textAppearance="@android:style/TextAppearance.Material.Caption"
-                android:textColor="?android:attr/textColorTertiary" />
+                android:textAppearance="@style/TextAppearance.Vibe.Meta"
+                android:textColor="?android:attr/textColorSecondary" />
         </LinearLayout>
 
         <!-- the SeekBar -->
@@ -103,7 +101,7 @@
                 android:layout_gravity="center_vertical"
                 android:layout_weight="1"
                 android:gravity="start"
-                android:textAppearance="@android:style/TextAppearance.Material.Caption"
+                android:textAppearance="@style/TextAppearance.Vibe.Meta"
                 android:textColor="?android:attr/textColorSecondary" />
 
             <TextView
@@ -113,7 +111,7 @@
                 android:layout_gravity="center_vertical"
                 android:layout_weight="1"
                 android:gravity="end"
-                android:textAppearance="@android:style/TextAppearance.Material.Caption"
+                android:textAppearance="@style/TextAppearance.Vibe.Meta"
                 android:textColor="?android:attr/textColorSecondary" />
 
         </LinearLayout>

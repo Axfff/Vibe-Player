@@ -13,6 +13,8 @@ import java.util.concurrent.atomic.AtomicReference
 
 internal fun Context.dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
+internal fun View.screenTop() = IntArray(2).also(this::getLocationOnScreen)[1]
+
 internal fun <T : View> RegressionFixture.activityView(id: Int): T? {
     var view: T? = null
     onActivity { view = it.findViewById(id) }

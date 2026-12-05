@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spoken labels for icon-only controls -->
+    <string name="content_fast_rewind">Rewind</string>
+    <string name="content_fast_forward">Fast forward</string>
+    <string name="content_seek_position">Playback position</string>
+</resources>
