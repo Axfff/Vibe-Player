@@ -1,11 +1,20 @@
 package com.iven.musicplayergo.ui
 
+import android.os.SystemClock
+import android.view.View
+import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.iven.musicplayergo.GoConstants
 import com.iven.musicplayergo.GoPreferences
 import com.iven.musicplayergo.R
+import com.iven.musicplayergo.dialogs.RecyclerSheet
+import com.iven.musicplayergo.fragments.DetailsFragment
+import com.iven.musicplayergo.regression.RegressionFixture
 import com.iven.musicplayergo.utils.Theming
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -57,4 +66,83 @@ class AccentTextTest {
             preferences.accent = chosen
         }
     }
+
+    @Test
+    fun currentQueueRowAndSleepTimerChoiceUseTheReadableAccent() {
+        RegressionFixture.open().use { fixture ->
+            useYellowAccent(fixture)
+            fixture.play("A")
+            fixture.expectPlaying("A")
+            fixture.onMain {
+                fixture.holder.pauseMediaPlayer()
+                val current = checkNotNull(fixture.holder.currentSong)
+                fixture.holder.queueSongs.clear()
+                fixture.holder.queueSongs.addAll(listOf(current, fixture.tracks.getValue("B")))
+                fixture.holder.isQueue = current
+                fixture.holder.isQueueStarted = true
+            }
+            try {
+                // The activity's controls share a 500 ms click debounce.
+                SystemClock.sleep(550)
+                fixture.onActivity { assertTrue(it.findViewById<View>(R.id.queue_button).performClick()) }
+                expectFirstSheetRowColour(fixture, RecyclerSheet.QUEUE_TYPE) { row -> row.findViewById(R.id.title) }
+            } finally {
+                fixture.onMain {
+                    fixture.holder.isQueueStarted = false
+                    fixture.holder.isQueue = null
+                    fixture.holder.queueSongs.clear()
+                }
+            }
+            fixture.onActivity { it.onOpenSleepTimerDialog() }
+            expectFirstSheetRowColour(fixture, RecyclerSheet.SLEEPTIMER_TYPE) { row -> row as TextView }
+
+            // The playing song on its album page.
+            fixture.onActivity { it.onArtistOrFolderSelected(fixture.tracks.getValue("A").album!!, GoConstants.ALBUM_VIEW) }
+            fixture.await("album page row") { fixture.onMain { albumRow(fixture) != null } }
+            fixture.onMain {
+                val title = albumRow(fixture)!!.findViewById<TextView>(R.id.title)
+                assertEquals(Theming.resolveAccentTextColor(title.context), title.currentTextColor)
+            }
+        }
+    }
+
+    private fun expectFirstSheetRowColour(fixture: RegressionFixture, type: String, text: (View) -> TextView) {
+        fun sheet(): RecyclerSheet? {
+            var found: RecyclerSheet? = null
+            fixture.onActivity { found = it.supportFragmentManager.findFragmentByTag(RecyclerSheet.TAG_MODAL_RV) as? RecyclerSheet }
+            return found
+        }
+        fun rows() = sheet()?.view?.findViewById<RecyclerView>(R.id.modal_rv)
+        fixture.await("$type sheet row") {
+            fixture.onMain { sheet()?.sheetType == type && rows()?.findViewHolderForAdapterPosition(0) != null }
+        }
+        fixture.onMain {
+            val label = text(rows()!!.findViewHolderForAdapterPosition(0)!!.itemView)
+            assertEquals(Theming.resolveAccentTextColor(label.context), label.currentTextColor)
+            sheet()!!.dismiss()
+        }
+        fixture.await("$type sheet closed") { fixture.onMain { sheet() == null } }
+    }
+
+    /** Yellow's readable variant differs from the raw accent, so the checks can tell the two apart. */
+    private fun useYellowAccent(fixture: RegressionFixture) {
+        fixture.preferences.accent = 12 // Yellow, in the order of R.array.colors
+        val before = fixture.onMain { fixture.viewModel.playlistLibraryState.value }
+        fixture.scenario.recreate()
+        fixture.await("library after recreation", 20_000) {
+            fixture.onMain { fixture.viewModel.playlistLibraryState.value.let { it !== before && it?.isLoading == false } }
+        }
+        fixture.onActivity {
+            assertNotEquals("Needs the light theme", Theming.resolveThemeColor(it.resources), Theming.resolveAccentTextColor(it))
+        }
+    }
+
+    private fun albumPage(fixture: RegressionFixture): DetailsFragment? {
+        var page: DetailsFragment? = null
+        fixture.onActivity { page = it.supportFragmentManager.findFragmentByTag(GoConstants.DETAILS_FRAGMENT_TAG) as? DetailsFragment }
+        return page
+    }
+
+    private fun albumRow(fixture: RegressionFixture): View? =
+        albumPage(fixture)?.view?.findViewById<RecyclerView>(R.id.songs_rv)?.findViewHolderForAdapterPosition(0)?.itemView
 }

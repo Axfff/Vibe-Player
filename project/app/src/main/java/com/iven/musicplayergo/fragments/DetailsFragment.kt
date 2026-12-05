@@ -806,7 +806,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
     private inner class SongsAdapter: RecyclerView.Adapter<SongsAdapter.SongsHolder>() {
 
         val defaultTextColor = Theming.resolveColorAttr(requireContext(), android.R.attr.textColorPrimary)
-        val accentTextColor = Theming.resolveThemeColor(resources)
+        val accentTextColor = Theming.resolveAccentTextColor(requireContext())
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SongsHolder {
             val binding = GenericItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
