@@ -1,11 +1,20 @@
 package com.iven.musicplayergo.ui
 
 import android.os.SystemClock
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.view.KeyEvent
+import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
+import android.view.inspector.WindowInspector
+import android.widget.ListView
 import android.widget.TextView
+import androidx.appcompat.widget.Toolbar
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.viewpager2.widget.ViewPager2
 import com.iven.musicplayergo.GoConstants
 import com.iven.musicplayergo.GoPreferences
 import com.iven.musicplayergo.R
@@ -145,4 +154,55 @@ class AccentTextTest {
 
     private fun albumRow(fixture: RegressionFixture): View? =
         albumPage(fixture)?.view?.findViewById<RecyclerView>(R.id.songs_rv)?.findViewHolderForAdapterPosition(0)?.itemView
+
+    @Test
+    fun songPopupHeaderUsesTheReadableAccent() {
+        RegressionFixture.open().use { fixture ->
+            useYellowAccent(fixture)
+            fixture.onActivity {
+                it.findViewById<ViewPager2>(R.id.view_pager2)
+                    .setCurrentItem(fixture.preferences.activeTabs.indexOf(GoConstants.SONGS_TAB), false)
+            }
+            fun songs(): RecyclerView? {
+                var rows: RecyclerView? = null
+                fixture.onActivity { rows = it.findViewById(R.id.all_music_rv) }
+                return rows
+            }
+            fixture.await("song rows") { fixture.onMain { songs()?.findViewHolderForAdapterPosition(0) != null } }
+            fixture.onMain { assertTrue(songs()!!.findViewHolderForAdapterPosition(0)!!.itemView.performLongClick()) }
+            fun popup(): ListView? = WindowInspector.getGlobalWindowViews().flatMap(::descendants)
+                .filterIsInstance<ListView>().firstOrNull { list ->
+                    list.isAttachedToWindow && (0 until list.count).map { list.adapter.getItem(it) }
+                        .filterIsInstance<MenuItem>().any { it.itemId == R.id.song_title }
+                }
+            fun header(): MenuItem? = popup()?.let { list ->
+                (0 until list.count).map { list.adapter.getItem(it) }.filterIsInstance<MenuItem>().first { it.itemId == R.id.song_title }
+            }
+            fixture.await("song popup") { fixture.onMain { header() != null } }
+            fixture.onMain {
+                assertEquals(Theming.resolveAccentTextColor(fixture.context.resources), titleColour(header()!!))
+                // Back sent to the popup's own window, so it closes whatever window has focus.
+                val window = popup()!!.rootView
+                window.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK))
+                window.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK))
+            }
+            fixture.await("song popup closed") { fixture.onMain { popup() == null } }
+
+            // The sort order an album page applies.
+            fixture.onActivity { it.onArtistOrFolderSelected(fixture.tracks.getValue("A").album!!, GoConstants.ALBUM_VIEW) }
+            fixture.await("album page row") { fixture.onMain { albumRow(fixture) != null } }
+            fixture.onMain {
+                val page = albumPage(fixture)!!
+                val sort = page.requireView().findViewById<Toolbar>(R.id.details_toolbar).menu.findItem(R.id.track_sorting)
+                assertEquals(Theming.resolveAccentTextColor(page.requireContext()), titleColour(sort))
+            }
+        }
+    }
+
+    private fun descendants(view: View): List<View> = listOf(view) +
+        if (view is ViewGroup) (0 until view.childCount).flatMap { descendants(view.getChildAt(it)) } else emptyList()
+
+    // setTitleColor adds a span over the previous one, so the last span is the colour drawn.
+    private fun titleColour(item: MenuItem): Int? = (item.title as? Spanned)
+        ?.let { it.getSpans(0, it.length, ForegroundColorSpan::class.java).lastOrNull()?.foregroundColor }
 }

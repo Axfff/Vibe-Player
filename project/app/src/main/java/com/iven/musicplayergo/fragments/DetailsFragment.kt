@@ -522,7 +522,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
                         findItem(R.id.sorting).isEnabled =
                             (mSongsList?.size ?: 0) >= 2
                         mSortMenuItem = Lists.getSelectedSortingForMusic(mSongsSorting, this).apply {
-                            setTitleColor(Theming.resolveThemeColor(resources))
+                            setTitleColor(Theming.resolveAccentTextColor(requireContext()))
                         }
                     }
                     else -> {
@@ -533,7 +533,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
                         findItem(R.id.sorting).isEnabled =
                             (mSongsList?.size ?: 0) >= 2
                         mSortMenuItem = Lists.getSelectedSortingForMusic(mSongsSorting, this).apply {
-                            setTitleColor(Theming.resolveThemeColor(resources))
+                            setTitleColor(Theming.resolveAccentTextColor(requireContext()))
                         }
                     }
                 }
@@ -636,7 +636,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
                 )
             )
             mSortMenuItem = Lists.getSelectedSortingForMusic(mSongsSorting, this).apply {
-                setTitleColor(Theming.resolveThemeColor(resources))
+                setTitleColor(Theming.resolveAccentTextColor(requireContext()))
             }
         }
 
