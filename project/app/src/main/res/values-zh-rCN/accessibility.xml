@@ -2,5 +2,6 @@
 <resources>
     <string name="content_fast_rewind">快退</string>
     <string name="content_fast_forward">快进</string>
+    <string name="content_close_app">关闭应用</string>
     <string name="content_seek_position">播放进度</string>
 </resources>
