@@ -28,6 +28,9 @@
     <!-- Custom dialogs -->
     <style name="ThemeOverlay.App.MaterialAlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
         <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.App.Title.Text</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Vibe.Button.Dialog</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Vibe.Button.Dialog</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Vibe.Button.Dialog</item>
         <item name="android:backgroundTint">@color/main_bg</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.MaterialAlertDialog.Rounded</item>
     </style>
@@ -44,6 +47,9 @@
     <!-- Settings - alert dialogs -->
     <style name="Options.DialogsStyle" parent="ThemeOverlay.AppCompat.Dialog">
         <item name="colorBackgroundFloating">@color/main_bg</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Vibe.Button.Dialog</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Vibe.Button.Dialog</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Vibe.Button.Dialog</item>
         <item name="dialogCornerRadius">@dimen/md_corner_radius</item>
         <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.App.Title.Text</item>
     </style>
@@ -148,6 +154,8 @@
     </style>
 
     <style name="Widget.Vibe.ActionChip.Text" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:textColor">@color/accent_text_button</item>
+        <item name="iconTint">@color/accent_text_button</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:maxLines">1</item>
@@ -155,6 +163,11 @@
         <item name="android:letterSpacing">0.01</item>
         <item name="android:textSize">14sp</item>
         <item name="cornerRadius">18dp</item>
+    </style>
+
+    <!-- Dialog and sheet actions: the readable accent instead of the raw one -->
+    <style name="Widget.Vibe.Button.Dialog" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/accent_text_button</item>
     </style>
 
     <!-- Every icon-only control keeps a 48dp touch target -->

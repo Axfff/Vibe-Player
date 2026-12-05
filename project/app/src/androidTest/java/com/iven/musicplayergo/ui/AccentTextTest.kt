@@ -3,11 +3,13 @@ package com.iven.musicplayergo.ui
 import android.os.SystemClock
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
+import android.view.ContextThemeWrapper
 import android.view.KeyEvent
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.view.inspector.WindowInspector
+import android.widget.Button
 import android.widget.ListView
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
@@ -16,6 +18,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.button.MaterialButton
 import com.iven.musicplayergo.GoConstants
 import com.iven.musicplayergo.GoPreferences
 import com.iven.musicplayergo.R
@@ -215,6 +218,26 @@ class AccentTextTest {
                 assertEquals(context.resources.getResourceEntryName(theme), Theming.resolveAccentTextColor(context),
                     tint.getColorForState(intArrayOf(android.R.attr.state_selected), 0))
             }
+        }
+    }
+
+    @Test
+    fun helpPillAndDialogButtonsUseTheReadableAccent() = themed(R.style.BaseTheme_Yellow) { context ->
+        val accentText = Theming.resolveAccentTextColor(context)
+        val help = context.inflate(R.layout.library_actions).findViewById<Button>(R.id.library_import_help)
+        assertEquals("Help pill", accentText, help.currentTextColor)
+        assertEquals("Help pill icon", accentText, (help as MaterialButton).iconTint!!.getColorForState(help.drawableState, 0))
+        val sheet = context.inflate(R.layout.modal_rv)
+        listOf(R.id.btnNegative, R.id.btnPositive).forEach {
+            assertEquals("Sheet button", accentText, sheet.findViewById<Button>(it).currentTextColor)
+        }
+        // A disabled action must not look like an enabled one.
+        val disabled = sheet.findViewById<Button>(R.id.btnPositive).apply { isEnabled = false }
+        assertNotEquals("Disabled sheet button", accentText, disabled.currentTextColor)
+        // Alert dialogs build their buttons from the dialog theme's button styles.
+        listOf(R.style.ThemeOverlay_App_MaterialAlertDialog, R.style.Options_DialogsStyle).forEach { overlay ->
+            val button = MaterialButton(ContextThemeWrapper(context, overlay), null, androidx.appcompat.R.attr.buttonBarPositiveButtonStyle)
+            assertEquals(context.resources.getResourceEntryName(overlay), accentText, button.currentTextColor)
         }
     }
 }

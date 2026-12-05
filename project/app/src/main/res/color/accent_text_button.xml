@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Text and icon of text buttons: the readable accent, faded like other controls when disabled -->
+    <item android:color="?attr/accentTextColor" android:state_enabled="true" />
+    <item android:alpha="0.38" android:color="?attr/colorOnSurface" />
+</selector>
