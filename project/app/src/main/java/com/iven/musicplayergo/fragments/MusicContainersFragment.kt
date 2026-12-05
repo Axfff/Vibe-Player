@@ -440,7 +440,7 @@ class MusicContainersFragment : Fragment(),
                     if (itemsToHide.size - 1 >= size - 1) itemsToHide.remove(itemTitle)
                 }
             }
-            actionMode?.title = itemsToHide.size.toString()
+            actionMode?.title = resources.getQuantityString(R.plurals.library_selected_count, itemsToHide.size, itemsToHide.size)
             notifyItemChanged(position)
             if (itemsToHide.isEmpty()) {
                 stopActionMode()

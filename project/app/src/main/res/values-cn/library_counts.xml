@@ -8,5 +8,8 @@
     <plurals name="library_song_count">
         <item quantity="other">%d 首歌曲</item>
     </plurals>
+    <plurals name="library_selected_count">
+        <item quantity="other">已选择 %d 项</item>
+    </plurals>
     <string name="library_shuffle_label">随机播放&#160;·&#160;%1$s</string>
 </resources>

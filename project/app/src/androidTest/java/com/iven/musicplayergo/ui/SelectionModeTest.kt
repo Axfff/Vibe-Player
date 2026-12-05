@@ -1,6 +1,8 @@
 package com.iven.musicplayergo.ui
 
 import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.viewpager2.widget.ViewPager2
@@ -123,5 +125,24 @@ class SelectionModeTest {
             fixture.onMain { assertTrue(selection.closeButton()!!.performClick()) }
             selection.expectEnded("selection closed during a scan")
         }
+    }
+
+    @Test
+    fun selectionBarCountsTheSelection() {
+        RegressionFixture.open().use { fixture ->
+            val selection = Selection(fixture)
+            selection.select(GoConstants.ALBUM_TAB)
+            selection.start()
+            fixture.onMain {
+                val expected = fixture.context.resources.getQuantityString(R.plurals.library_selected_count, 1, 1)
+                assertTrue("Bar title: ${texts(selection.bar()!!)}", expected in texts(selection.bar()!!))
+            }
+        }
+    }
+
+    private fun texts(root: View): List<String> = when (root) {
+        is TextView -> listOf(root.text.toString())
+        is ViewGroup -> (0 until root.childCount).flatMap { texts(root.getChildAt(it)) }
+        else -> emptyList()
     }
 }
