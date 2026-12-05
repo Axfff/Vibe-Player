@@ -10,6 +10,8 @@
         <item name="android:windowBackground">?attr/main_bg</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">@bool/is_light_system_bars</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">@bool/is_light_system_bars</item>
+        <item name="textAppearanceButton">@style/TextAppearance.Vibe.Button</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Vibe.SmallComponent</item>
         <item name="main_bg">@color/main_bg</item>
         <item name="toolbar_bg">@color/toolbar_bg</item>
         <item name="popupMenuStyle">@style/PopupMenu</item>
@@ -33,6 +35,8 @@
         <item name="android:windowBackground">?attr/main_bg</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+        <item name="textAppearanceButton">@style/TextAppearance.Vibe.Button</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Vibe.SmallComponent</item>
         <item name="main_bg">@android:color/black</item>
         <item name="toolbar_bg">@android:color/black</item>
         <item name="popupMenuStyle">@style/PopupMenu</item>
