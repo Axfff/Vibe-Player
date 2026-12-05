@@ -12,10 +12,11 @@ import com.iven.musicplayergo.fragments.DetailsFragment
 import com.iven.musicplayergo.regression.RegressionFixture
 import com.iven.musicplayergo.utils.Lists
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Songs are labelled by title by default. */
+/** Songs are labelled by title by default; folder pages keep file names. */
 @RunWith(AndroidJUnit4::class)
 class SongLabelDefaultTest {
 
@@ -58,6 +59,42 @@ class SongLabelDefaultTest {
             assertEquals("Fixture has no track tag", 0, song.track)
             openPage(fixture, song.album!!, GoConstants.ALBUM_VIEW)
             fixture.onMain { assertEquals(song.title, firstRowTitle(fixture)) }
+        }
+    }
+
+    @Test
+    fun folderPagesShowAndSearchTheirFileNames() {
+        RegressionFixture.open(taggedAudio = true).use { fixture ->
+            val song = fixture.tracks.getValue("A")
+            val fileStem = song.displayName!!.substringBeforeLast('.')
+            val folder = fixture.onMain {
+                fixture.viewModel.deviceMusicByFolder!!.entries.first { entry -> entry.value.any { it.id == song.id } }.key
+            }
+            assertFalse("Fixture title and file name must differ", song.title!!.contains(fileStem.take(14)))
+            openPage(fixture, folder, GoConstants.FOLDER_VIEW)
+            fixture.onMain {
+                assertEquals("Folder rows show file names", fileStem, firstRowTitle(fixture))
+                val detail = detail(fixture)!!
+                detail.onQueryTextChange(fileStem.take(14))
+                assertEquals("A visible file-name fragment keeps the row", 1, detailRows(fixture)!!.adapter!!.itemCount)
+                detail.onQueryTextChange("display title")
+                assertEquals("A hidden tag title does not match", 0, detailRows(fixture)!!.adapter!!.itemCount)
+            }
+        }
+    }
+
+    @Test
+    fun albumPagesSearchTheTitlesTheyShow() {
+        RegressionFixture.open().use { fixture ->
+            val song = fixture.tracks.getValue("A")
+            openPage(fixture, song.album!!, GoConstants.ALBUM_VIEW)
+            fixture.onMain {
+                val detail = detail(fixture)!!
+                detail.onQueryTextChange(song.title!!.takeLast(3))
+                assertEquals("A title fragment keeps the row", 1, detailRows(fixture)!!.adapter!!.itemCount)
+                detail.onQueryTextChange("no-song-has-this-title")
+                assertEquals(0, detailRows(fixture)!!.adapter!!.itemCount)
+            }
         }
     }
 }

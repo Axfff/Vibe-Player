@@ -110,7 +110,7 @@ object Lists {
     @JvmStatic
     fun getSortedMusicListForFolder(id: Int, list: List<Music>?): List<Music>? {
         return when (id) {
-            GoConstants.ASCENDING_SORTING -> list?.sortedBy { it.displayName }
+            GoConstants.ASCENDING_SORTING, GoConstants.TRACK_SORTING -> list?.sortedBy { it.displayName }
             GoConstants.DESCENDING_SORTING -> list?.sortedBy { it.displayName }?.asReversed()
             GoConstants.DATE_ADDED_SORTING -> list?.sortedBy { it.dateAdded }?.asReversed()
             GoConstants.DATE_ADDED_SORTING_INV -> list?.sortedBy { it.dateAdded }

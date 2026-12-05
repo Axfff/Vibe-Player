@@ -46,6 +46,7 @@ import com.iven.musicplayergo.ui.UIControlInterface
 import com.iven.musicplayergo.utils.Lists
 import com.iven.musicplayergo.utils.Popups
 import com.iven.musicplayergo.utils.Theming
+import com.iven.musicplayergo.utils.filterMusicByQuery
 import me.zhanghai.android.fastscroll.FastScrollerBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -472,7 +473,11 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
 
     override fun onQueryTextChange(newText: String?): Boolean {
         setSongsDataSource(
-            Lists.processQueryForMusic(newText, getSongSource()) ?: mSongsList,
+            if (sLaunchedByFolderView) {
+                filterMusicByQuery(newText, getSongSource(), showDisplayName = true)
+            } else {
+                Lists.processQueryForMusic(newText, getSongSource()) ?: mSongsList
+            },
             updateSongs = false,
             updateAdapter = true
         )
