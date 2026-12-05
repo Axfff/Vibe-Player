@@ -362,13 +362,15 @@ class MusicContainersFragment : Fragment(),
 
                 with(binding) {
 
+                    albumCover.background.alpha = Theming.getAlbumCoverAlpha(requireContext())
                     if (sLaunchedByAlbumView) {
-                        albumCover.background.alpha = Theming.getAlbumCoverAlpha(requireContext())
                         mMusicViewModel.deviceMusicByAlbum?.get(item)?.firstOrNull()?.let { song ->
                             albumCover.loadCover(CoverTarget.Album(song.albumId ?: 0, song.artist, song.album))
                         }
                     } else {
-                        albumCover.handleViewVisibility(show = false)
+                        albumCover.setImageResource(
+                            if (sLaunchedByArtistView) R.drawable.ic_artist_tile else R.drawable.ic_folder_tile
+                        )
                     }
 
                     title.text = item
