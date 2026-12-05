@@ -70,4 +70,33 @@ class SelectionModeTest {
 
         fun expectEnded(label: String) = fixture.await(label) { fixture.onMain { shortcutsShown() && bar()?.isShown != true } }
     }
+
+    @Test
+    fun leavingTheTabOrOpeningDetailsEndsASelection() {
+        RegressionFixture.open().use { fixture ->
+            val selection = Selection(fixture)
+            selection.select(GoConstants.ALBUM_TAB)
+            selection.start()
+            selection.select(GoConstants.ARTISTS_TAB)
+            selection.expectEnded("leaving the Albums tab ends its selection")
+
+            // After a recreation the activity no longer holds its tab fragments in fields. The recreated
+            // activity rescans the library, which ends selections by itself, so wait for that first.
+            val before = fixture.onMain { fixture.viewModel.playlistLibraryState.value }
+            fixture.scenario.recreate()
+            fixture.await("rescan after recreation", 20_000) {
+                fixture.onMain { fixture.viewModel.playlistLibraryState.value.let { it !== before && it?.isLoading == false } }
+            }
+            selection.select(GoConstants.ALBUM_TAB)
+            selection.start()
+            selection.select(GoConstants.ARTISTS_TAB)
+            selection.expectEnded("leaving the tab ends a selection after recreation too")
+
+            // Details would otherwise open under the selection bar.
+            selection.select(GoConstants.ALBUM_TAB)
+            selection.start()
+            fixture.onActivity { it.onArtistOrFolderSelected(fixture.tracks.getValue("A").album!!, GoConstants.ALBUM_VIEW) }
+            selection.expectEnded("opening details ends the selection")
+        }
+    }
 }
