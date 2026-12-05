@@ -3,5 +3,10 @@
     <string name="content_fast_rewind">快退</string>
     <string name="content_fast_forward">快进</string>
     <string name="content_close_app">关闭应用</string>
+    <string name="content_eq_band_1">频段 1（最低频）</string>
+    <string name="content_eq_band_2">频段 2</string>
+    <string name="content_eq_band_3">频段 3</string>
+    <string name="content_eq_band_4">频段 4</string>
+    <string name="content_eq_band_5">频段 5</string>
     <string name="content_seek_position">播放进度</string>
 </resources>

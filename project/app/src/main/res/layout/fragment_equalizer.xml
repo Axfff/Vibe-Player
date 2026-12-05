@@ -5,8 +5,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/main_bg"
-    android:clickable="true"
-    android:focusable="true"
     android:orientation="vertical"
     tools:ignore="Overdraw">
 
@@ -59,6 +57,7 @@
 
         <com.google.android.material.slider.Slider
             android:id="@+id/slider0"
+            android:contentDescription="@string/content_eq_band_1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -87,6 +86,7 @@
 
         <com.google.android.material.slider.Slider
             android:id="@+id/slider1"
+            android:contentDescription="@string/content_eq_band_2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -115,6 +115,7 @@
 
         <com.google.android.material.slider.Slider
             android:id="@+id/slider2"
+            android:contentDescription="@string/content_eq_band_3"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -143,6 +144,7 @@
 
         <com.google.android.material.slider.Slider
             android:id="@+id/slider3"
+            android:contentDescription="@string/content_eq_band_4"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -171,6 +173,7 @@
 
         <com.google.android.material.slider.Slider
             android:id="@+id/slider4"
+            android:contentDescription="@string/content_eq_band_5"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -198,6 +201,7 @@
 
         <com.google.android.material.slider.Slider
             android:id="@+id/sliderBass"
+            android:contentDescription="@string/equalizer_bb"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="0dp"
@@ -223,6 +227,7 @@
 
         <com.google.android.material.slider.Slider
             android:id="@+id/sliderVirt"
+            android:contentDescription="@string/equalizer_v"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="0dp"
