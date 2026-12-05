@@ -171,7 +171,7 @@ class NowPlaying: BottomSheetDialogFragment() {
                         if (mph.isRepeat1X || mph.isLooping) {
                             Theming.resolveThemeColor(resources)
                         } else {
-                            Theming.resolveWidgetsColorNormal(requireContext())
+                            Theming.resolveColorAttr(requireContext(), androidx.appcompat.R.attr.colorControlNormal)
                         }
                     )
                     setOnClickListener { setRepeat() }
@@ -301,7 +301,7 @@ class NowPlaying: BottomSheetDialogFragment() {
     fun updateRepeatStatus(onPlaybackCompletion: Boolean) {
         if (::mMediaControlInterface.isInitialized) {
             with(mMediaPlayerHolder) {
-                val widgetsColorDisabled = Theming.resolveWidgetsColorNormal(requireContext())
+                val widgetsColorDisabled = Theming.resolveColorAttr(requireContext(), androidx.appcompat.R.attr.colorControlNormal)
                 _npCoverBinding?.npRepeat?.let { rpBtn ->
                     rpBtn.setImageResource(Theming.getRepeatIcon(isNotification = false))
                     when {
@@ -362,7 +362,7 @@ class NowPlaying: BottomSheetDialogFragment() {
                 npLove.updateIconTint(Theming.resolveThemeColor(resources))
                 return
             }
-            npLove.updateIconTint(Theming.resolveWidgetsColorNormal(requireContext()))
+            npLove.updateIconTint(Theming.resolveColorAttr(requireContext(), androidx.appcompat.R.attr.colorControlNormal))
         }
     }
 

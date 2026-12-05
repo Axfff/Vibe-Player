@@ -4,8 +4,13 @@ import android.content.res.Configuration
 import android.os.SystemClock
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.CompoundButton
 import android.widget.ImageButton
+import android.widget.ImageView
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
+import androidx.core.widget.CompoundButtonCompat
+import androidx.core.widget.ImageViewCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.iven.musicplayergo.R
@@ -115,6 +120,26 @@ class NowPlayingLayoutTest {
                 title.onInitializeAccessibilityNodeInfo(info)
                 assertEquals(fixture.context.getString(R.string.open_details_fragment),
                     info.actionList.first { it.id == AccessibilityNodeInfo.ACTION_CLICK }.label?.toString())
+            }
+        }
+    }
+
+    @Test
+    fun togglesThatAreOffStayVisible() {
+        RegressionFixture.open().use { fixture ->
+            val sheet = openNowPlaying(fixture)
+            fixture.onMain {
+                val root = sheet.requireView()
+                val background = Theming.resolveColorAttr(root.context, R.attr.main_bg)
+                // Favourite and repeat start off; controls need 3:1 against the sheet.
+                listOf(R.id.np_love, R.id.np_repeat).forEach { id ->
+                    val tint = ImageViewCompat.getImageTintList(root.findViewById<ImageView>(id))!!.defaultColor
+                    assertTrue("Off toggle contrast", ColorUtils.calculateContrast(ColorUtils.compositeColors(tint, background), background) >= 3.0)
+                }
+                // Continue on end is a check box: its tint list's unchecked colour is the one drawn.
+                val pauseOnEnd = root.findViewById<CompoundButton>(R.id.np_pause_on_end)
+                val off = CompoundButtonCompat.getButtonTintList(pauseOnEnd)!!.getColorForState(intArrayOf(android.R.attr.state_enabled), 0)
+                assertTrue("Off continue-on-end contrast", ColorUtils.calculateContrast(ColorUtils.compositeColors(off, background), background) >= 3.0)
             }
         }
     }
