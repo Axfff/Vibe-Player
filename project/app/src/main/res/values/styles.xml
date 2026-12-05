@@ -73,6 +73,7 @@
 
     <!-- Style for search bar -->
     <style name="ToolbarStyle" parent="ThemeOverlay.MaterialComponents.ActionBar">
+        <item name="actionOverflowButtonStyle">@style/Widget.Vibe.OverflowButton</item>
         <item name="searchViewStyle">@style/SearchViewStyle</item>
         <item name="popupMenuBackground">@drawable/popupmenu_background</item>
     </style>
@@ -168,6 +169,11 @@
     <!-- Dialog and sheet actions: the readable accent instead of the raw one -->
     <style name="Widget.Vibe.Button.Dialog" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
         <item name="android:textColor">@color/accent_text_button</item>
+    </style>
+
+    <!-- Toolbar overflow ("More options") gets a full 48dp target -->
+    <style name="Widget.Vibe.OverflowButton" parent="Widget.AppCompat.ActionButton.Overflow">
+        <item name="android:minWidth">48dp</item>
     </style>
 
     <!-- Every icon-only control keeps a 48dp touch target -->

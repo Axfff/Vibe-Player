@@ -1,11 +1,13 @@
 package com.iven.musicplayergo.ui
 
 import android.content.Context
+import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.RadioButton
 import android.widget.TextView
+import androidx.appcompat.widget.AppCompatImageView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.children
@@ -194,5 +196,13 @@ class SecondaryScreensAccessibilityTest {
             val contrast = ColorUtils.calculateContrast(text.currentTextColor, background)
             assertTrue("$name: $contrast", contrast >= 4.5)
         }
+    }
+
+    @Test
+    fun toolbarOverflowButtonIsA48dpTarget() = themed { context ->
+        // The toolbar builds its "More options" button from this style.
+        val overflow = AppCompatImageView(ContextThemeWrapper(context, R.style.ToolbarStyle), null,
+            androidx.appcompat.R.attr.actionOverflowButtonStyle)
+        assertTrue("Overflow width ${overflow.minimumWidth}", overflow.minimumWidth >= context.dp(48))
     }
 }
