@@ -146,9 +146,6 @@ class AllMusicFragment : Fragment(), SearchView.OnQueryTextListener {
                 stb.menu.clear()
                 stb.inflateMenu(R.menu.menu_music_search)
                 stb.overflowIcon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_sort)
-                stb.setNavigationOnClickListener {
-                    mUIControlInterface.onCloseActivity()
-                }
 
                 with(stb.menu) {
 
