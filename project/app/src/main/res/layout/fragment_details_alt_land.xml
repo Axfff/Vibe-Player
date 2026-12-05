@@ -177,7 +177,7 @@
             android:id="@+id/queue_add_button"
             style="@style/Widget.Vibe.IconButton"
             android:layout_gravity="center_vertical"
-            android:contentDescription="@string/queue"
+            android:contentDescription="@string/queue_add"
             app:srcCompat="@drawable/ic_queue_add" />
     </LinearLayout>
 </LinearLayout>

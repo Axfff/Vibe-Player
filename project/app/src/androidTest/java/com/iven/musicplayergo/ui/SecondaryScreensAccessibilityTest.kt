@@ -97,4 +97,16 @@ class SecondaryScreensAccessibilityTest {
             }
         }
     }
+
+    @Test
+    fun addToQueueButtonSaysWhatItDoes() {
+        listOf(false, true).forEach { landscape ->
+            themed(landscape = landscape) { context ->
+                listOf(R.layout.fragment_details, R.layout.fragment_details_alt_land).forEach { layout ->
+                    assertEquals("landscape=$landscape", context.getString(R.string.queue_add),
+                        context.inflate(layout).findViewById<View>(R.id.queue_add_button).contentDescription?.toString())
+                }
+            }
+        }
+    }
 }
