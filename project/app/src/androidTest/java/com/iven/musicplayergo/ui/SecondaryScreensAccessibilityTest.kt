@@ -1,7 +1,10 @@
 package com.iven.musicplayergo.ui
 
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.view.children
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.switchmaterial.SwitchMaterial
@@ -117,5 +120,18 @@ class SecondaryScreensAccessibilityTest {
         assertTrue("Accent swatch is a 48dp target", swatch.width >= context.dp(48) && swatch.height >= context.dp(48))
         val option = context.inflate(R.layout.sleeptimer_item)
         assertTrue("Sleep timer option is a 48dp target", option.minimumWidth >= context.dp(48) && option.minimumHeight >= context.dp(48))
+    }
+
+    @Test
+    fun settingsRowsAreOneFocusStopEach() = themed { context ->
+        val tab = context.inflate(R.layout.active_tab_item)
+        listOf(R.id.tab_image, R.id.tab_drag_handle).forEach {
+            assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, tab.findViewById<View>(it).importantForAccessibility)
+        }
+        assertFalse(context.inflate(R.layout.filter_item).findViewById<View>(R.id.filter).isFocusable)
+        // The action previews are decoration; the row is read by the name of the action pair.
+        val actions = (context.inflate(R.layout.notification_actions_item) as ViewGroup).children.filterIsInstance<ImageView>().toList()
+        assertEquals(5, actions.size)
+        actions.forEach { assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, it.importantForAccessibility) }
     }
 }
