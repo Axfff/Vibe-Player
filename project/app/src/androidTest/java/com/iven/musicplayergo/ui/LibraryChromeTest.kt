@@ -1,13 +1,22 @@
 package com.iven.musicplayergo.ui
 
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
+import android.widget.ImageView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.children
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.tabs.TabLayout
 import com.iven.musicplayergo.R
+import com.iven.musicplayergo.covers.CoverImageInput
+import com.iven.musicplayergo.covers.CoverRepositories
+import com.iven.musicplayergo.covers.CoverResult
+import com.iven.musicplayergo.covers.CoverSource
+import com.iven.musicplayergo.covers.CoverTarget
 import com.iven.musicplayergo.regression.RegressionFixture
 import com.iven.musicplayergo.utils.Theming
 import org.junit.Assert.assertEquals
@@ -82,6 +91,48 @@ class LibraryChromeTest {
                 assertTrue("Selected tab on $name", ColorUtils.calculateContrast(selected, highlight) >= 4.5)
                 assertTrue("Unselected tab on $name", ColorUtils.calculateContrast(unselected, background) >= 4.5)
                 assertNotEquals("Selected and unselected tabs differ on $name", selected, unselected)
+            }
+        }
+    }
+
+    @Test
+    fun miniPlayerControlsAreLabelledAndTouchable() {
+        RegressionFixture.open().use { fixture ->
+            fixture.onActivity { activity ->
+                val minTouch = activity.dp(48)
+                val controls = (activity.findViewById<View>(R.id.play_pause_button).parent as ViewGroup)
+                    .children.filterIsInstance<ImageButton>().toList()
+                assertTrue("Mini player controls present", controls.size >= 3)
+                controls.forEach { button ->
+                    assertTrue("Labelled control", !button.contentDescription.isNullOrBlank())
+                    assertTrue("Touch width ${button.width}px", button.width >= minTouch)
+                    assertTrue("Touch height ${button.height}px", button.height >= minTouch)
+                    assertTrue("Control does something", button.hasOnClickListeners())
+                }
+                assertTrue("Long titles scroll", activity.findViewById<View>(R.id.playing_song).isSelected)
+            }
+        }
+    }
+
+    @Test
+    fun miniPlayerShowsAndFollowsTheAlbumCover() {
+        RegressionFixture.open().use { fixture ->
+            val song = fixture.tracks.getValue("A")
+            val target = CoverTarget.Album(song.albumId ?: 0, song.artist, song.album)
+            val covers = CoverRepositories.get(fixture.context)
+            val bitmap = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.CYAN) }
+            assertTrue(covers.setCover(target, CoverImageInput.CroppedBitmap(bitmap), CoverSource.USER_SELECTED) is CoverResult.Success)
+            fun scale() = fixture.activityView<ImageView>(R.id.playing_cover)?.scaleType
+            try {
+                fixture.play("A", "B")
+                fixture.expectPlaying("A")
+                // Covers load with CENTER_CROP; the placeholder keeps CENTER_INSIDE.
+                fixture.await("mini player shows the album cover") { scale() == ImageView.ScaleType.CENTER_CROP }
+                assertTrue(covers.removeCover(target) is CoverResult.Success)
+                fixture.onActivity { it.onHandleCoverOptionsUpdate() }
+                fixture.await("mini player drops the removed cover") { scale() == ImageView.ScaleType.CENTER_INSIDE }
+            } finally {
+                covers.removeCover(target)
             }
         }
     }

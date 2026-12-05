@@ -27,6 +27,8 @@ import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import com.iven.musicplayergo.*
+import com.iven.musicplayergo.covers.CoverTarget
+import com.iven.musicplayergo.covers.loadCover
 import com.iven.musicplayergo.databinding.MainActivityBinding
 import com.iven.musicplayergo.databinding.PlayerControlsPanelBinding
 import com.iven.musicplayergo.dialogs.Dialogs
@@ -564,6 +566,10 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
 
     private fun initMediaButtons() {
 
+        mPlayerControlsPanelBinding.playingCover.background.alpha = Theming.getAlbumCoverAlpha(this)
+        // Long titles scroll in the narrow mini player instead of being cut off.
+        mPlayerControlsPanelBinding.playingSong.isSelected = true
+        mPlayerControlsPanelBinding.playingArtist.isSelected = true
         mPlayerControlsPanelBinding.playPauseButton.setOnClickListener { mMediaPlayerHolder.resumeOrPause() }
 
         with(mPlayerControlsPanelBinding.queueButton) {
@@ -778,6 +784,9 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
             songTitle = currentSong.displayName.toFilenameWithoutExtension()
         }
         mPlayerControlsPanelBinding.playingSong.text = songTitle
+        mPlayerControlsPanelBinding.playingCover.loadCover(
+            CoverTarget.Album(currentSong.albumId ?: 0, currentSong.artist, currentSong.album)
+        )
     }
 
     private fun getSongSource(): String? {
@@ -839,6 +848,7 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
     }
 
     override fun onHandleCoverOptionsUpdate() {
+        (mMediaPlayerHolder.currentSongFM ?: mMediaPlayerHolder.currentSong)?.let(::updatePlayingSongTitle)
         mMediaPlayerHolder.updateMediaSessionMetaData()
         mAlbumsFragment?.onUpdateCoverOption()
     }
