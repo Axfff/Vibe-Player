@@ -307,6 +307,9 @@ class MusicContainersFragment : Fragment(),
                 // the pills and the progress and result below them stay on screen.
                 if (requireActivity().findViewById<View>(R.id.library_scan_progress)?.isVisible != true) {
                     requireActivity().findViewById<View>(R.id.library_actions).handleViewVisibility(show = false)
+                    // The tab's toolbar is now under the opaque bar: keep screen readers off it too.
+                    _musicContainerListBinding?.searchToolbar?.importantForAccessibility =
+                        View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
                 } else {
                     requireActivity().findViewById<View>(R.id.library_action_buttons)?.minimumHeight = actionBarHeight()
                 }
@@ -345,6 +348,7 @@ class MusicContainersFragment : Fragment(),
                 notifyDataSetChanged()
                 activity?.findViewById<View>(R.id.library_actions)?.handleViewVisibility(show = true)
                 activity?.findViewById<View>(R.id.library_action_buttons)?.minimumHeight = 0
+                _musicContainerListBinding?.searchToolbar?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
             }
         }
 

@@ -145,4 +145,28 @@ class SelectionModeTest {
         is ViewGroup -> (0 until root.childCount).flatMap { texts(root.getChildAt(it)) }
         else -> emptyList()
     }
+
+    @Test
+    fun toolbarUnderTheBarIsHiddenFromScreenReaders() {
+        RegressionFixture.open().use { fixture ->
+            val selection = Selection(fixture)
+            selection.select(GoConstants.ALBUM_TAB)
+            selection.start()
+            fixture.onMain { assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS, selection.toolbar()!!.importantForAccessibility) }
+            fixture.onMain { assertTrue(selection.closeButton()!!.performClick()) }
+            selection.expectEnded("selection closed")
+            fixture.onMain { assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO, selection.toolbar()!!.importantForAccessibility) }
+
+            // During a scan the bar covers the shortcut pills instead, and the toolbar stays reachable.
+            fixture.onActivity { it.findViewById<View>(R.id.library_scan_progress).visibility = View.VISIBLE }
+            try {
+                selection.start(expectShortcutsHidden = false)
+                fixture.onMain { assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO, selection.toolbar()!!.importantForAccessibility) }
+            } finally {
+                fixture.onActivity { it.findViewById<View>(R.id.library_scan_progress).visibility = View.GONE }
+            }
+            fixture.onMain { assertTrue(selection.closeButton()!!.performClick()) }
+            selection.expectEnded("selection closed during a scan")
+        }
+    }
 }
