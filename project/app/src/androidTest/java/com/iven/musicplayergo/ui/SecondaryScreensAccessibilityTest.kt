@@ -1,15 +1,25 @@
 package com.iven.musicplayergo.ui
 
+import android.content.Context
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.RadioButton
+import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.children
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.iven.musicplayergo.GoConstants
+import com.iven.musicplayergo.GoPreferences
 import com.iven.musicplayergo.R
+import com.iven.musicplayergo.preferences.AccentsAdapter
+import com.iven.musicplayergo.preferences.ActiveTabsAdapter
+import com.iven.musicplayergo.preferences.NotificationActionsAdapter
 import com.iven.musicplayergo.regression.RegressionFixture
 import com.iven.musicplayergo.utils.Theming
 import org.junit.Assert.assertEquals
@@ -133,5 +143,40 @@ class SecondaryScreensAccessibilityTest {
         val actions = (context.inflate(R.layout.notification_actions_item) as ViewGroup).children.filterIsInstance<ImageView>().toList()
         assertEquals(5, actions.size)
         actions.forEach { assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, it.importantForAccessibility) }
+    }
+
+    @Test
+    fun settingsPickersMarkTheChosenOption() = themed { context ->
+        val accents = laidOut(context, AccentsAdapter(context.resources.getIntArray(R.array.colors)))
+        val chosen = GoPreferences.getPrefsInstance().accent
+        (0 until accents.adapter!!.itemCount).forEach { position ->
+            accents.findViewHolderForAdapterPosition(position)?.let {
+                assertEquals("Accent $position", position == chosen, it.itemView.isSelected)
+            }
+        }
+
+        val tabs = laidOut(context, ActiveTabsAdapter())
+        val active = tabs.findViewHolderForAdapterPosition(0)!!.itemView
+        assertTrue("An active tab row is marked selected", active.isSelected)
+        assertTrue(active.performClick())
+        assertFalse("Turning a tab off clears the mark", active.isSelected)
+        val label = active.findViewById<TextView>(R.id.tab_text)
+        val background = Theming.resolveColorAttr(context, R.attr.main_bg)
+        assertTrue("An off tab stays readable", ColorUtils.calculateContrast(label.currentTextColor, background) >= 4.5)
+
+        val actions = laidOut(context, NotificationActionsAdapter(GoPreferences.getPrefsInstance().notificationActions))
+        val rows = (0 until actions.adapter!!.itemCount).mapNotNull { actions.findViewHolderForAdapterPosition(it)?.itemView }
+        assertEquals("One notification action pair is chosen", 1, rows.count { it.findViewById<RadioButton>(R.id.radio).isChecked })
+        rows.forEach { assertEquals(it.findViewById<RadioButton>(R.id.radio).isChecked, it.isSelected) }
+    }
+
+    private fun laidOut(context: Context, adapter: RecyclerView.Adapter<*>) = RecyclerView(context).apply {
+        layoutManager = LinearLayoutManager(context)
+        this.adapter = adapter
+        measure(
+            View.MeasureSpec.makeMeasureSpec(context.dp(400), View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(context.dp(2000), View.MeasureSpec.EXACTLY)
+        )
+        layout(0, 0, measuredWidth, measuredHeight)
     }
 }
