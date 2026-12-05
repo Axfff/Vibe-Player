@@ -91,7 +91,8 @@ class PlaylistPresentationRegressionTest {
             val metadataTitles = actualTracks.values.map { it.title!! }.toSet()
             assertEquals(setOf("Regression display title A", "Regression display title B", "Regression display title C"), metadataTitles)
             assertTrue("Fixture metadata and filenames must be visibly distinct", filenameTitles.intersect(metadataTitles).isEmpty())
-            assertSongTitles(f, filenameTitles, retainedRows)
+            // Titles are the default label when nothing has been chosen.
+            assertSongTitles(f, metadataTitles, retainedRows)
 
             // The saved order deliberately differs from both library display sort orders.
             var playlist = RegressionFixture.success(f.repository.create("Presentation order"))
@@ -133,9 +134,9 @@ class PlaylistPresentationRegressionTest {
                 stable && elapsed >= 2_000 && advanced >= 1_700
             }
             val originalPlayer = f.player
-            assertMiniPlayer(f, actualTracks.getValue("C").displayName!!.substringBeforeLast('.'))
+            assertMiniPlayer(f, actualTracks.getValue("C").title!!)
 
-            listOf("0" to metadataTitles, GoConstants.FN to filenameTitles).forEach { (value, expectedRows) ->
+            listOf(GoConstants.FN to filenameTitles, GoConstants.TITLE to metadataTitles).forEach { (value, expectedRows) ->
                 val before = checkpoint(f)
                 selectTab(f, GoConstants.SETTINGS_TAB)
                 selectVisualizationInSettings(f, value)
