@@ -290,6 +290,8 @@ class MusicContainersFragment : Fragment(),
 
             override fun onCreateActionMode(mode: ActionMode?, menu: Menu?): Boolean {
                 requireActivity().menuInflater.inflate(R.menu.menu_action_mode, menu)
+                // The bar is pinned to the top of the window; with the shortcut row gone it covers the toolbar.
+                requireActivity().findViewById<View>(R.id.library_actions).handleViewVisibility(show = false)
                 return true
             }
 
@@ -323,6 +325,7 @@ class MusicContainersFragment : Fragment(),
                 actionMode = null
                 itemsToHide.clear()
                 notifyDataSetChanged()
+                activity?.findViewById<View>(R.id.library_actions)?.handleViewVisibility(show = true)
             }
         }
 

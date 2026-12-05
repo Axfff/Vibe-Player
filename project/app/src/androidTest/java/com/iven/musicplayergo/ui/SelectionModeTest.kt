@@ -1,0 +1,73 @@
+package com.iven.musicplayergo.ui
+
+import android.view.View
+import androidx.recyclerview.widget.RecyclerView
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.viewpager2.widget.ViewPager2
+import com.iven.musicplayergo.GoConstants
+import com.iven.musicplayergo.R
+import com.iven.musicplayergo.fragments.MusicContainersFragment
+import com.iven.musicplayergo.regression.RegressionFixture
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Long-press selection on the Artists, Albums and Folders tabs. */
+@RunWith(AndroidJUnit4::class)
+class SelectionModeTest {
+
+    @Test
+    fun selectionBarTakesTheToolbarsPlace() {
+        RegressionFixture.open().use { fixture ->
+            val selection = Selection(fixture)
+            selection.select(GoConstants.ALBUM_TAB)
+            selection.start()
+            // The bar's own close button finishes the mode without going through stopActionMode().
+            fixture.onMain { assertTrue(selection.closeButton()!!.performClick()) }
+            selection.expectEnded("shortcuts return after closing the bar")
+        }
+    }
+
+    /** Drives selection on the Albums tab; the three fixture tracks are three albums. */
+    private class Selection(private val fixture: RegressionFixture) {
+        private fun albums(): View? {
+            var page: View? = null
+            fixture.onActivity { activity ->
+                page = activity.supportFragmentManager.fragments.filterIsInstance<MusicContainersFragment>()
+                    .firstOrNull { it.arguments?.getString("SELECTED_FRAGMENT") == GoConstants.ALBUM_VIEW }?.view
+            }
+            return page
+        }
+
+        private fun rows() = albums()?.findViewById<RecyclerView>(R.id.artists_folders_rv)
+
+        fun toolbar(): View? = albums()?.findViewById(R.id.search_toolbar)
+
+        fun bar(): View? = fixture.activityView(androidx.appcompat.R.id.action_mode_bar)
+
+        fun closeButton(): View? = fixture.activityView(androidx.appcompat.R.id.action_mode_close_button)
+
+        fun shortcutsShown() = fixture.activityView<View>(R.id.library_actions)!!.isShown
+
+        fun select(tab: String) = fixture.onActivity {
+            it.findViewById<ViewPager2>(R.id.view_pager2).setCurrentItem(fixture.preferences.activeTabs.indexOf(tab), false)
+        }
+
+        fun start(expectShortcutsHidden: Boolean = true) {
+            // The adapter never lets every row be selected, so one row needs a neighbour.
+            fixture.await("two album rows") {
+                fixture.onMain { (rows()?.adapter?.itemCount ?: 0) >= 2 && rows()?.findViewHolderForAdapterPosition(0) != null }
+            }
+            fixture.onMain { assertTrue(rows()!!.findViewHolderForAdapterPosition(0)!!.itemView.performLongClick()) }
+            fixture.await("selection bar shown") {
+                fixture.onMain {
+                    bar()?.isShown == true && shortcutsShown() != expectShortcutsHidden &&
+                        (!expectShortcutsHidden || (bar()!!.screenTop() == toolbar()!!.screenTop() && bar()!!.height == toolbar()!!.height))
+                }
+            }
+        }
+
+        fun expectEnded(label: String) = fixture.await(label) { fixture.onMain { shortcutsShown() && bar()?.isShown != true } }
+    }
+}
