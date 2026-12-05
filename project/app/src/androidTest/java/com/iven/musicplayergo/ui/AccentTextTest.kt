@@ -1,5 +1,6 @@
 package com.iven.musicplayergo.ui
 
+import android.graphics.Color
 import android.os.SystemClock
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
@@ -15,10 +16,12 @@ import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.Toolbar
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.drawable.toBitmap
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import com.iven.musicplayergo.GoConstants
 import com.iven.musicplayergo.GoPreferences
 import com.iven.musicplayergo.R
@@ -239,5 +242,20 @@ class AccentTextTest {
             val button = MaterialButton(ContextThemeWrapper(context, overlay), null, androidx.appcompat.R.attr.buttonBarPositiveButtonStyle)
             assertEquals(context.resources.getResourceEntryName(overlay), accentText, button.currentTextColor)
         }
+    }
+
+    @Test
+    fun albumOutlinesAndPlaceholderArtUseTheReadableAccent() = themed(R.style.BaseTheme_Yellow) { context ->
+        val accentText = Theming.resolveAccentTextColor(context)
+        val card = context.inflate(R.layout.album_item) as MaterialCardView
+        assertEquals("Album outline", accentText, card.strokeColorStateList!!.defaultColor)
+        listOf(R.drawable.ic_artist_tile, R.drawable.ic_folder_tile, R.drawable.ic_music_note_cover, R.drawable.ic_music_note_cover_alt)
+            .forEach { icon ->
+                val bitmap = AppCompatResources.getDrawable(context, icon)!!.toBitmap(96, 96)
+                // Fully opaque pixels are inside the shape, away from anti-aliased edges.
+                val fill = (0 until bitmap.width * bitmap.height).map { bitmap.getPixel(it % bitmap.width, it / bitmap.width) }
+                    .filter { Color.alpha(it) == 255 }.toSet()
+                assertEquals(context.resources.getResourceEntryName(icon), setOf(accentText), fill)
+            }
     }
 }
