@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.view.inspector.WindowInspector
 import android.widget.ListView
 import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.widget.Toolbar
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
@@ -205,4 +206,15 @@ class AccentTextTest {
     // setTitleColor adds a span over the previous one, so the last span is the colour drawn.
     private fun titleColour(item: MenuItem): Int? = (item.title as? Spanned)
         ?.let { it.getSpans(0, it.length, ForegroundColorSpan::class.java).lastOrNull()?.foregroundColor }
+
+    @Test
+    fun selectedTabUsesTheReadableAccent() {
+        listOf(R.style.BaseTheme_Default, R.style.BaseTheme_Yellow, R.style.BaseTheme_Lime).forEach { theme ->
+            themed(theme) { context ->
+                val tint = AppCompatResources.getColorStateList(context, R.color.tab_item_tint)
+                assertEquals(context.resources.getResourceEntryName(theme), Theming.resolveAccentTextColor(context),
+                    tint.getColorForState(intArrayOf(android.R.attr.state_selected), 0))
+            }
+        }
+    }
 }

@@ -439,8 +439,8 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
 
         with(mPlayerControlsPanelBinding.tabLayout) {
 
-            // Icon and label colors come from the layout's selected/unselected state list;
-            // the accent only tints the soft highlight behind the selected tab.
+            // Icon and label colors come from the layout's selected/unselected state list, where the
+            // selected tab takes the readable accent; the raw accent tints the soft highlight behind it.
             setSelectedTabIndicatorColor(
                 ColorUtils.setAlphaComponent(Theming.resolveThemeColor(resources), TAB_HIGHLIGHT_ALPHA)
             )
