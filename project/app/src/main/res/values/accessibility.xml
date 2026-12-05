@@ -3,5 +3,6 @@
     <!-- Spoken labels for icon-only controls -->
     <string name="content_fast_rewind">Rewind</string>
     <string name="content_fast_forward">Fast forward</string>
+    <string name="content_close_app">Close app</string>
     <string name="content_seek_position">Playback position</string>
 </resources>

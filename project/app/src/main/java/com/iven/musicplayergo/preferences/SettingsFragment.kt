@@ -62,9 +62,6 @@ class SettingsFragment : Fragment() {
 
         _fragmentSettingsBinding?.searchToolbar?.run {
             inflateMenu(R.menu.menu_settings)
-            setNavigationOnClickListener {
-                mUIControlInterface.onCloseActivity()
-            }
             setOnMenuItemClickListener {
                 when (it.itemId) {
                     R.id.github_page -> openGitHubPage()
