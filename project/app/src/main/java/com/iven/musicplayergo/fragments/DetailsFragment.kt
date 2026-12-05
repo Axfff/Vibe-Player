@@ -704,11 +704,11 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
     private fun updateSelectedAlbumTitle() {
         _detailsFragmentBinding?.run {
             selectedAlbum.text = mSelectedAlbum?.title
-            albumYearDuration.text = getString(
-                R.string.year_and_duration,
-                mSelectedAlbum?.totalDuration?.toFormattedDuration(isAlbum = true, isSeekBar = false),
-                mSelectedAlbum?.year
-            )
+            val duration = mSelectedAlbum?.totalDuration?.toFormattedDuration(isAlbum = true, isSeekBar = false)
+            val year = mSelectedAlbum?.year
+            // An unknown year is left out instead of printing a placeholder next to the duration.
+            albumYearDuration.text = if (year == getString(R.string.unknown_year)) duration else
+                getString(R.string.year_and_duration, duration, year)
         }
     }
 

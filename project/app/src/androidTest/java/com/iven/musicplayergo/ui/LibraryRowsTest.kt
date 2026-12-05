@@ -4,16 +4,20 @@ import android.content.Context
 import android.content.res.Configuration
 import android.view.View
 import android.widget.TextView
+import androidx.appcompat.widget.Toolbar
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.iven.musicplayergo.GoConstants
 import com.iven.musicplayergo.R
 import com.iven.musicplayergo.extensions.toAlbumAndSongCount
 import com.iven.musicplayergo.extensions.toShuffleDescription
 import com.iven.musicplayergo.extensions.toShuffleLabel
 import com.iven.musicplayergo.extensions.toSongCount
+import com.iven.musicplayergo.fragments.DetailsFragment
 import com.iven.musicplayergo.regression.RegressionFixture
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -105,4 +109,33 @@ class LibraryRowsTest {
             }
         }
     }
+
+    @Test
+    fun artistPageHeaderShowsCountsAndOmitsAnUnknownYear() {
+        RegressionFixture.open().use { fixture ->
+            val artist = fixture.tracks.getValue("A").artist!!
+            fixture.onActivity { it.onArtistOrFolderSelected(artist, GoConstants.ARTIST_VIEW) }
+            fixture.await("artist page rows") { fixture.onMain { detailRows(fixture)?.findViewHolderForAdapterPosition(0) != null } }
+            fixture.onMain {
+                val root = detail(fixture)!!.requireView()
+                val model = fixture.viewModel
+                assertEquals(
+                    root.resources.toAlbumAndSongCount(model.deviceAlbumsByArtist?.get(artist)?.size, model.deviceSongsByArtist?.get(artist)?.size),
+                    root.findViewById<Toolbar>(R.id.details_toolbar).subtitle.toString()
+                )
+                // The fixtures have no year: the album line shows only the duration.
+                val yearDuration = root.findViewById<TextView>(R.id.album_year_duration).text.toString()
+                assertFalse("No placeholder year: $yearDuration", yearDuration.contains(root.resources.getString(R.string.unknown_year)))
+                assertFalse("No separator without a year: $yearDuration", yearDuration.contains('·'))
+            }
+        }
+    }
+
+    private fun detail(fixture: RegressionFixture): DetailsFragment? {
+        var fragment: DetailsFragment? = null
+        fixture.onActivity { fragment = it.supportFragmentManager.findFragmentByTag(GoConstants.DETAILS_FRAGMENT_TAG) as? DetailsFragment }
+        return fragment
+    }
+
+    private fun detailRows(fixture: RegressionFixture): RecyclerView? = detail(fixture)?.view?.findViewById(R.id.songs_rv)
 }
