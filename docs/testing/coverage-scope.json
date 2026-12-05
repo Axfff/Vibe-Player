@@ -655,7 +655,7 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/fragments/AllMusicFragment.kt",
       "module": "android",
       "change": "modified",
-      "source_sha256": "ef9e48e29b06cb76189e2501a52703c3a00c5bb78653e357a2e5b20d30c6a8a4",
+      "source_sha256": "1fab599fffb35b3d32ed15bc02e6124ec9d9e4f79af5db08533db3492a272713",
       "line_policy": "cumulative-diff-executable",
       "candidate_line_ranges": [
         [
@@ -686,7 +686,8 @@
       "source_commits": [
         "fd00c099243b6f846e1128f1521f7676a3a0ee7b",
         "8ff9e2f268f48caff0eca1ba1a93ad4731bd6c9f",
-        "5544f25aacd84c6501ed2cd20cdf7b70a069379d"
+        "5544f25aacd84c6501ed2cd20cdf7b70a069379d",
+        "d8dc604fc504d9f7093c926a1aa357113fcdbb4c"
       ],
       "exception_reason": null
     },
@@ -938,7 +939,7 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/fragments/ErrorFragment.kt",
       "module": "android",
       "change": "modified",
-      "source_sha256": "bf8aaf60f3400cdf9f5102e922ec20826e1fcd53963dd10f2d7c7c3edf98760e",
+      "source_sha256": "2cdd813b99b1792b090fac71f178ee8398fc3781047b394c300afdcc1a8bc9b5",
       "line_policy": "cumulative-diff-executable",
       "candidate_line_ranges": [
         [
@@ -950,12 +951,13 @@
           15
         ],
         [
-          82,
-          89
+          81,
+          88
         ]
       ],
       "source_commits": [
-        "fd00c099243b6f846e1128f1521f7676a3a0ee7b"
+        "fd00c099243b6f846e1128f1521f7676a3a0ee7b",
+        "a946970a8671564d07bf9d37c261c23784375797"
       ],
       "exception_reason": null
     },
@@ -963,7 +965,7 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/fragments/MusicContainersFragment.kt",
       "module": "android",
       "change": "modified",
-      "source_sha256": "df74b679830afb56fd873db97a68231dba5bea4e9f8bc5887d1f55495b44a46a",
+      "source_sha256": "e75ab758a4506cda22b6fa208a2d9069153f10bcef0f1e444f3a71c186a088bd",
       "line_policy": "cumulative-diff-executable",
       "candidate_line_ranges": [
         [
@@ -987,28 +989,28 @@
           135
         ],
         [
-          214,
-          214
+          210,
+          210
         ],
         [
-          367,
-          367
+          363,
+          363
+        ],
+        [
+          365,
+          366
         ],
         [
           369,
-          370
+          371
         ],
         [
-          373,
-          375
+          400,
+          400
         ],
         [
-          404,
-          404
-        ],
-        [
-          409,
-          409
+          405,
+          405
         ]
       ],
       "source_commits": [
@@ -1017,7 +1019,8 @@
         "e51ed58e4a54cc6378641e421172a46fd703b666",
         "f1d64acf2a8810bbd18c2729f689263b526eacbc",
         "ab55710042ec16565afe9da3e43923a81a3d9a8a",
-        "1713c5072156d7c06df54d98df2de86c6ed32045"
+        "1713c5072156d7c06df54d98df2de86c6ed32045",
+        "d8dc604fc504d9f7093c926a1aa357113fcdbb4c"
       ],
       "exception_reason": null
     },
@@ -1795,6 +1798,18 @@
       ],
       "source_commits": [
         "1379dffede6b36bb49a4b085193fd4a6c0e0c37b"
+      ],
+      "exception_reason": null
+    },
+    {
+      "path": "project/app/src/main/java/com/iven/musicplayergo/preferences/SettingsFragment.kt",
+      "module": "android",
+      "change": "modified",
+      "source_sha256": "e841fec31f490955c1402aba388126c767e669f74b357e91b0dc338705f04702",
+      "line_policy": "cumulative-diff-executable",
+      "candidate_line_ranges": [],
+      "source_commits": [
+        "d8dc604fc504d9f7093c926a1aa357113fcdbb4c"
       ],
       "exception_reason": null
     },
