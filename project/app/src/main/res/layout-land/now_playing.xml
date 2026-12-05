@@ -78,10 +78,12 @@
         <!-- the SeekBar -->
         <SeekBar
             android:id="@+id/np_seek_bar"
+            android:contentDescription="@string/content_seek_position"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:clickable="true"
             android:focusable="true"
+            android:minHeight="48dp"
             android:progressBackgroundTint="?attr/colorPrimary"
             android:progressBackgroundTintMode="src_in"
             android:splitTrack="false" />

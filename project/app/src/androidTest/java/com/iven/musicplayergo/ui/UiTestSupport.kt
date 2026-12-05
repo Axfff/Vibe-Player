@@ -3,7 +3,9 @@ package com.iven.musicplayergo.ui
 import android.content.Context
 import android.content.res.Configuration
 import android.view.ContextThemeWrapper
+import android.view.LayoutInflater
 import android.view.View
+import android.widget.FrameLayout
 import androidx.test.platform.app.InstrumentationRegistry
 import com.iven.musicplayergo.R
 import com.iven.musicplayergo.regression.RegressionFixture
@@ -20,6 +22,8 @@ internal fun <T : View> RegressionFixture.activityView(id: Int): T? {
     onActivity { view = it.findViewById(id) }
     return view
 }
+
+internal fun Context.inflate(layout: Int): View = LayoutInflater.from(this).inflate(layout, FrameLayout(this), false)
 
 /** Runs [block] on the main thread with a themed context whose orientation and night mode are pinned. */
 internal fun themed(

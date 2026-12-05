@@ -18,7 +18,7 @@
             android:layout_height="@android:dimen/thumbnail_width"
             android:layout_gravity="center_horizontal"
             android:background="?attr/colorPrimary"
-            android:contentDescription="@string/covers_pref_title"
+            android:importantForAccessibility="no"
             android:scaleType="centerInside"
             app:shapeAppearanceOverlay="@style/ImageView.Cover"
             app:srcCompat="@drawable/ic_music_note_cover" />
@@ -32,6 +32,8 @@
 
             <ImageButton
                 android:id="@+id/np_playback_speed"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
@@ -43,6 +45,8 @@
 
             <ImageButton
                 android:id="@+id/np_save_time"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
@@ -54,6 +58,8 @@
 
             <ImageButton
                 android:id="@+id/np_equalizer"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
@@ -65,6 +71,8 @@
 
             <ImageButton
                 android:id="@+id/np_love"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
@@ -76,6 +84,8 @@
 
             <ImageButton
                 android:id="@+id/np_repeat"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"

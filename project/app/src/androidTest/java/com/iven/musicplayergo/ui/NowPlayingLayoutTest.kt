@@ -3,12 +3,14 @@ package com.iven.musicplayergo.ui
 import android.content.res.Configuration
 import android.os.SystemClock
 import android.view.View
+import android.widget.ImageButton
 import androidx.core.content.res.ResourcesCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.iven.musicplayergo.R
 import com.iven.musicplayergo.dialogs.NowPlaying
 import com.iven.musicplayergo.regression.RegressionFixture
+import com.iven.musicplayergo.ui.themed
 import com.iven.musicplayergo.utils.Theming
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -81,5 +83,23 @@ class NowPlayingLayoutTest {
         var sheet: NowPlaying? = null
         fixture.onActivity { sheet = it.supportFragmentManager.findFragmentByTag(NowPlaying.TAG_MODAL) as? NowPlaying }
         return sheet
+    }
+
+    @Test
+    fun landscapeControlsAreNamedAndTouchable() = themed(landscape = true) { context ->
+        val sheet = context.inflate(R.layout.now_playing)
+        fun view(id: Int) = sheet.findViewById<View>(id)
+        listOf(R.id.np_playback_speed, R.id.np_save_time, R.id.np_equalizer, R.id.np_love, R.id.np_repeat).forEach {
+            assertTrue("48dp action", view(it).minimumWidth >= context.dp(48) && view(it).minimumHeight >= context.dp(48))
+        }
+        assertTrue("Rewind is as tall as the other transport buttons", view(R.id.np_fast_rewind).paddingTop >= context.dp(12))
+        assertNotEquals(view(R.id.np_fast_rewind).contentDescription, view(R.id.np_fast_forward).contentDescription)
+        assertTrue("Progress has a name", !view(R.id.np_seek_bar).contentDescription.isNullOrBlank())
+        assertTrue("Volume has a name", !view(R.id.np_volume_seek).contentDescription.isNullOrBlank())
+        listOf(R.id.np_seek_bar, R.id.np_volume_seek).forEach {
+            assertTrue("48dp slider", view(it).minimumHeight >= context.dp(48))
+        }
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, view(R.id.np_volume).importantForAccessibility)
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, view(R.id.np_cover).importantForAccessibility)
     }
 }
