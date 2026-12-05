@@ -8,5 +8,8 @@
     <plurals name="library_song_count">
         <item quantity="other">%d Dalok</item>
     </plurals>
+    <plurals name="library_selected_count">
+        <item quantity="other">%d</item>
+    </plurals>
     <string name="library_shuffle_label">%1$s</string>
 </resources>
