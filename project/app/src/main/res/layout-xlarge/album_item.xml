@@ -25,7 +25,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:background="?attr/colorPrimary"
-            android:contentDescription="@string/covers_pref_title"
+            android:importantForAccessibility="no"
             android:scaleType="centerInside"
             app:srcCompat="@drawable/ic_music_note_cover_alt" />
 

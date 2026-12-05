@@ -46,7 +46,7 @@
                 android:layout_height="@android:dimen/notification_large_icon_width"
                 android:layout_gravity="center"
                 android:background="?attr/colorPrimary"
-                android:contentDescription="@string/covers_pref_title"
+                android:importantForAccessibility="no"
                 android:scaleType="centerInside"
                 app:shapeAppearanceOverlay="@style/ImageView.Cover"
                 app:srcCompat="@drawable/ic_music_note_cover" />

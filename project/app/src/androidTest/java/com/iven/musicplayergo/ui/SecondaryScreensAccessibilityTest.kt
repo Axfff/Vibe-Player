@@ -85,4 +85,16 @@ class SecondaryScreensAccessibilityTest {
             fixture.onMain { assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO, pager().importantForAccessibility) }
         }
     }
+
+    @Test
+    fun coverArtIsNotAnnounced() {
+        listOf(false, true).forEach { landscape ->
+            themed(landscape = landscape) { context ->
+                val covers = listOf(R.layout.fragment_details, R.layout.fragment_details_alt_land)
+                    .map { context.inflate(it).findViewById<View>(R.id.album_view_art) } +
+                    context.inflate(R.layout.album_item).findViewById<View>(R.id.image)
+                covers.forEach { assertEquals("landscape=$landscape", View.IMPORTANT_FOR_ACCESSIBILITY_NO, it.importantForAccessibility) }
+            }
+        }
+    }
 }
