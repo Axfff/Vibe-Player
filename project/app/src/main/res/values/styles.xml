@@ -100,6 +100,41 @@
         <item name="cornerSize">8dp</item>
     </style>
 
+    <!-- Shared text role for supporting text -->
+    <style name="TextAppearance.Vibe.ListSubtitle" parent="TextAppearance.MaterialComponents.Body2">
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+
+    <!-- Compact pill used for the library shortcuts: 36dp visual height inside a 48dp touch target -->
+    <style name="Widget.Vibe.ActionChip" parent="Widget.MaterialComponents.Button.OutlinedButton.Icon">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:insetTop">6dp</item>
+        <item name="android:insetBottom">6dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconPadding">6dp</item>
+        <item name="iconTint">?attr/colorPrimary</item>
+        <item name="cornerRadius">18dp</item>
+    </style>
+
+    <style name="Widget.Vibe.ActionChip.Text" parent="Widget.MaterialComponents.Button.TextButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:textSize">14sp</item>
+        <item name="cornerRadius">18dp</item>
+    </style>
+
     <!-- App-wide button voice and shape: sentence case, softly rounded -->
     <style name="TextAppearance.Vibe.Button" parent="TextAppearance.MaterialComponents.Button">
         <item name="android:textAllCaps">false</item>
