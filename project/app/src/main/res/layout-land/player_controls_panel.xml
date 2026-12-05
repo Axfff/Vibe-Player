@@ -21,10 +21,19 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:backgroundTint="?attr/main_bg"
-            app:tabGravity="center"
+            app:tabGravity="fill"
+            app:tabIconTint="@color/tab_item_tint"
             app:tabIndicator="@drawable/tab_indicator"
-            app:tabMode="scrollable"
-            app:tabRippleColor="?attr/colorPrimary" />
+            app:tabIndicatorAnimationMode="elastic"
+            app:tabIndicatorFullWidth="true"
+            app:tabIndicatorGravity="stretch"
+            app:tabMinWidth="48dp"
+            app:tabMode="auto"
+            app:tabPaddingEnd="0dp"
+            app:tabPaddingStart="0dp"
+            app:tabRippleColor="@android:color/transparent"
+            app:tabTextAppearance="@style/TextAppearance.Vibe.Tab"
+            app:tabTextColor="@color/tab_item_tint" />
 
         <LinearLayout
             android:layout_width="0dp"

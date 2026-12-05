@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
-import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -48,6 +47,11 @@ import com.iven.musicplayergo.playlists.PlaylistsDialogFragment
 import com.iven.musicplayergo.preferences.SettingsFragment
 import com.iven.musicplayergo.utils.*
 
+
+// Alpha (0-255) of the accent highlight drawn behind the selected tab.
+internal const val TAB_HIGHLIGHT_ALPHA = 46
+
+private const val MAX_TAB_LABEL_FONT_SCALE = 1.5f
 
 class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
 
@@ -426,27 +430,29 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
             }
         }
 
-        val accent = Theming.resolveThemeColor(resources)
-        val alphaAccentColor = ColorUtils.setAlphaComponent(accent, 200)
+        // Above 150% font size the labels no longer fit a phone-width tab; the icons keep their spoken names.
+        val showLabels = resources.getBoolean(R.bool.show_tab_labels) && resources.configuration.fontScale <= MAX_TAB_LABEL_FONT_SCALE
 
         with(mPlayerControlsPanelBinding.tabLayout) {
 
-            tabIconTint = ColorStateList.valueOf(alphaAccentColor)
+            // Icon and label colors come from the layout's selected/unselected state list;
+            // the accent only tints the soft highlight behind the selected tab.
+            setSelectedTabIndicatorColor(
+                ColorUtils.setAlphaComponent(Theming.resolveThemeColor(resources), TAB_HIGHLIGHT_ALPHA)
+            )
 
             TabLayoutMediator(this, mMainActivityBinding.viewPager2) { tab, position ->
                 val selectedTab = mGoPreferences.activeTabs.toList()[position]
                 tab.setIcon(Theming.getTabIcon(selectedTab))
+                if (showLabels) tab.setText(Theming.getTabAccessibilityText(selectedTab))
                 tab.setContentDescription(Theming.getTabAccessibilityText(selectedTab))
             }.attach()
 
             addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-                override fun onTabSelected(tab: TabLayout.Tab) {
-                    tab.icon?.setTint(accent)
-                }
+                override fun onTabSelected(tab: TabLayout.Tab) = Unit
 
                 override fun onTabUnselected(tab: TabLayout.Tab) {
                     closeDetails()
-                    tab.icon?.setTint(alphaAccentColor)
                 }
 
                 override fun onTabReselected(tab: TabLayout.Tab) {
@@ -463,10 +469,7 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
             false
         )
 
-        mPlayerControlsPanelBinding.tabLayout.getTabAt(mMainActivityBinding.viewPager2.currentItem)?.run {
-            select()
-            icon?.setTint(Theming.resolveThemeColor(resources))
-        }
+        mPlayerControlsPanelBinding.tabLayout.getTabAt(mMainActivityBinding.viewPager2.currentItem)?.select()
     }
 
     private fun initFragmentAt(position: Int): Fragment {

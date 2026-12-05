@@ -111,11 +111,19 @@
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tab_layout"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/tab_bar_height"
             android:backgroundTint="?attr/main_bg"
-            app:tabGravity="center"
+            app:tabGravity="fill"
+            app:tabIconTint="@color/tab_item_tint"
             app:tabIndicator="@drawable/tab_indicator"
-            app:tabMode="scrollable"
-            app:tabRippleColor="?attr/colorPrimary" />
+            app:tabIndicatorAnimationMode="elastic"
+            app:tabIndicatorFullWidth="true"
+            app:tabIndicatorGravity="stretch"
+            app:tabMode="fixed"
+            app:tabPaddingEnd="0dp"
+            app:tabPaddingStart="0dp"
+            app:tabRippleColor="@android:color/transparent"
+            app:tabTextAppearance="@style/TextAppearance.Vibe.Tab"
+            app:tabTextColor="@color/tab_item_tint" />
     </LinearLayout>
 </merge>
