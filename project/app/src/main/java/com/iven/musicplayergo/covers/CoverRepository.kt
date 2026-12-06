@@ -189,10 +189,12 @@ class AndroidCustomCoverRepository internal constructor(
     }
 
     private fun CoverTarget.typeDirectory() = when (this) {
+        is CoverTarget.Track -> "track"
         is CoverTarget.Album -> "album"
         is CoverTarget.Playlist -> "playlist"
     }
     private fun CoverTarget.safeId() = when (this) {
+        is CoverTarget.Track -> id
         is CoverTarget.Album -> albumId.toString()
         is CoverTarget.Playlist -> playlistId.lowercase()
     }

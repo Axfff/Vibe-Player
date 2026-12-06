@@ -72,8 +72,8 @@ class PhotoSourcesDialogFragment : DialogFragment() {
             textSize = 16f
         })
         fun button(label: String, action: () -> Unit) { layout.addView(Button(requireContext()).apply { text = label; setOnClickListener { action() } }) }
-        button("推荐封面") { recommend() }
-        button("直接选一张") { manualCover() }
+        button(if (target is CoverTarget.Track) "AI 推荐照片" else "推荐封面") { recommend() }
+        button(if (target is CoverTarget.Track) "选择歌曲照片" else "直接选一张") { if (target is CoverTarget.Track) addPhotos() else manualCover() }
         layout.addView(TextView(requireContext()).apply {
             text = "用于推荐的照片"; textSize = 16f; setPadding(0, dp(16), 0, dp(4))
         })
@@ -90,7 +90,7 @@ class PhotoSourcesDialogFragment : DialogFragment() {
             text = "取消加载"; visibility = View.GONE
             setOnClickListener { job?.cancel(); visibility = View.GONE; status?.text = "已停止加载，原有照片不变。" }
         }.also { layout.addView(it) }
-        return AlertDialog.Builder(requireContext()).setTitle("选择封面")
+        return AlertDialog.Builder(requireContext()).setTitle(if (target is CoverTarget.Track) "歌曲照片" else "选择封面")
             .setView(ScrollView(requireContext()).apply { addView(layout) }).setNegativeButton("关闭", null).create()
     }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
@@ -130,6 +130,7 @@ class PhotoSourcesDialogFragment : DialogFragment() {
     }
     private fun manualCover() {
         val crop = when (val t = target) {
+            is CoverTarget.Track -> CoverCropDialogFragment.forTrack(t.uri)
             is CoverTarget.Playlist -> CoverCropDialogFragment.forPlaylist(t.playlistId)
             is CoverTarget.Album -> CoverCropDialogFragment.forAlbum(t.albumId, t.artistSnapshot, t.albumTitleSnapshot)
         }
