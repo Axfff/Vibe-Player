@@ -29,10 +29,65 @@ class CoverRecordRepositoryTest {
     }
 
     @Test fun freshStorageHasNoCoverAndDoesNotWrite() {
+        storage.json = null
         val target = CoverTarget.Album(7, null, null)
         assertNull(success(repository.getCover(target)))
         assertFalse(repository.hasCover(target))
         assertEquals(0, storage.writes)
+    }
+
+    @Test fun missingMetadataCannotAuthorizeRecovery() {
+        storage.json = null
+        error(CoverError.STORAGE_READ_FAILED, repository.allCovers())
+        assertNull(storage.json)
+        assertEquals(0, storage.writes)
+    }
+
+    @Test fun incompleteCollectionsCannotBeReadOrOverwritten() {
+        val target = CoverTarget.Album(7, null, null)
+        for (json in listOf("{}", "{\"schemaVersion\":1}", "{\"covers\":[]}",
+            "{\"schemaVersion\":1,\"covers\":null}")) {
+            storage.json = json
+            error(CoverError.STORAGE_READ_FAILED, repository.allCovers())
+            error(CoverError.STORAGE_READ_FAILED, repository.prepareForWrite(allowInitialization = true))
+            error(CoverError.STORAGE_READ_FAILED, repository.getCover(target))
+            error(CoverError.STORAGE_READ_FAILED, repository.putCover(target, "7.webp", CoverSource.USER_SELECTED))
+            error(CoverError.STORAGE_READ_FAILED, repository.removeCover(target))
+            assertEquals(json, storage.json)
+            assertEquals(0, storage.writes)
+        }
+    }
+
+    @Test fun missingMetadataCannotBeMutatedWithoutExplicitInitialization() {
+        storage.json = null
+        val target = CoverTarget.Album(7, null, null)
+        error(CoverError.STORAGE_READ_FAILED, repository.prepareForWrite(allowInitialization = false))
+        error(CoverError.STORAGE_READ_FAILED, repository.putCover(target, "7.webp", CoverSource.USER_SELECTED))
+        error(CoverError.STORAGE_READ_FAILED, repository.removeCover(target))
+        assertNull(storage.json)
+        assertEquals(0, storage.writes)
+        assertEquals(emptyList<CustomCover>(), success(repository.prepareForWrite(allowInitialization = true)))
+        assertEquals(1, storage.writes)
+        assertEquals(emptyList<CustomCover>(), success(CoverRecordRepository(storage).allCovers()))
+        success(repository.prepareForWrite(allowInitialization = false))
+        assertEquals(1, storage.writes)
+        success(repository.putCover(target, "7.webp", CoverSource.USER_SELECTED))
+    }
+
+    @Test fun rejectedInitializationDoesNotAuthorizeRecoveryAndCanBeRetried() {
+        storage.json = null
+        storage.failWrites = true
+        error(CoverError.STORAGE_WRITE_FAILED, repository.prepareForWrite(allowInitialization = true))
+        assertNull(storage.json)
+        error(CoverError.STORAGE_READ_FAILED, repository.allCovers())
+        storage.failWrites = false
+        storage.throwWrite = true
+        error(CoverError.STORAGE_WRITE_FAILED, repository.prepareForWrite(allowInitialization = true))
+        assertNull(storage.json)
+        storage.throwWrite = false
+        success(repository.prepareForWrite(allowInitialization = true))
+        assertEquals(emptyList<CustomCover>(), success(repository.allCovers()))
+        assertEquals(1, storage.writes)
     }
 
     @Test fun recordsAlbumSnapshotsAndSurvivesRestart() {
@@ -151,7 +206,7 @@ class CoverRecordRepositoryTest {
     private fun error(expected: CoverError, result: CoverResult<*>) = assertEquals(CoverResult.Failure(expected), result)
 
     private class MemoryStorage : CoverRecordStorage {
-        var json: String? = null
+        var json: String? = "{\"schemaVersion\":1,\"covers\":[]}"
         var writes = 0
         var failWrites = false
         var throwRead = false

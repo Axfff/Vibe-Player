@@ -19,10 +19,25 @@ class CoverRecordRepository(
     internal fun allCovers(): CoverResult<List<CustomCover>> =
         withCollection { CoverResult.Success(it.covers.toList()) }
 
+    /** Caller must establish that no existing files need protection before initializing. */
+    @Synchronized
+    internal fun prepareForWrite(allowInitialization: Boolean): CoverResult<List<CustomCover>> =
+        when (val snapshot = readCollection()) {
+            is CoverResult.Failure -> snapshot
+            is CoverResult.Success -> {
+                val collection = snapshot.value
+                when {
+                    collection != null -> CoverResult.Success(collection.covers.toList())
+                    allowInitialization -> persist(CustomCoverCollection(1, emptyList()), emptyList())
+                    else -> failure(CoverError.STORAGE_READ_FAILED)
+                }
+            }
+        }
+
     @Synchronized
     fun getCover(target: CoverTarget): CoverResult<CustomCover?> {
         if (!target.isValid()) return failure(CoverError.INVALID_TARGET)
-        return withCollection { collection ->
+        return withCollection(allowMissing = true) { collection ->
             CoverResult.Success(collection.covers.find { it.key() == target.storageKey })
         }
     }
@@ -66,16 +81,29 @@ class CoverRecordRepository(
         }
     }
 
-    private fun <T> withCollection(action: (CustomCoverCollection) -> CoverResult<T>): CoverResult<T> {
-        val collection = try {
-            val json = storage.read()
-            val decoded = if (json == null) CustomCoverCollection() else adapter.fromJson(json)
+    private fun readCollection(): CoverResult<CustomCoverCollection?> {
+        return try {
+            val json = storage.read() ?: return CoverResult.Success(null)
+            val decoded = adapter.fromJson(json)
             if (decoded == null || !isValid(decoded)) return failure(CoverError.STORAGE_READ_FAILED)
-            decoded
+            CoverResult.Success(decoded)
         } catch (_: Exception) {
-            return failure(CoverError.STORAGE_READ_FAILED)
+            failure(CoverError.STORAGE_READ_FAILED)
         }
-        return action(collection)
+    }
+
+    private fun <T> withCollection(
+        allowMissing: Boolean = false,
+        action: (CustomCoverCollection) -> CoverResult<T>
+    ): CoverResult<T> {
+        return when (val snapshot = readCollection()) {
+            is CoverResult.Failure -> snapshot
+            is CoverResult.Success -> {
+                val collection = snapshot.value ?: if (allowMissing) CustomCoverCollection(1, emptyList())
+                    else return failure(CoverError.STORAGE_READ_FAILED)
+                action(collection)
+            }
+        }
     }
 
     private fun <T> persist(collection: CustomCoverCollection, value: T): CoverResult<T> = try {
