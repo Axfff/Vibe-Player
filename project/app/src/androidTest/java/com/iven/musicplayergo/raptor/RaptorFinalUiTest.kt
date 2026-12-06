@@ -122,9 +122,9 @@ class RaptorFinalUiTest {
                     f.context.contentResolver.openOutputStream(uri)!!.use { out -> ins.context.assets.open("raptor-photo-$i.jpg").use { it.copyTo(out) } }
                 }
                 f.onActivity { PhotoSourcesDialogFragment.newInstance(target,song.album ?: "Album").showNow(it.supportFragmentManager,"raptor-source") }
-                f.await("add photos") { f.onMain { texts().any { it.text.toString()=="添加照片" } } }; f.onMain { click("添加照片") }
-                f.await("folder menu") { f.onMain { texts().any { it.text.toString()=="选择照片文件夹" } } }; f.onMain { click("选择照片文件夹") }
-                f.await("choose folder") { f.onMain { texts().any { it.text.toString()=="选择目录" } } }; f.onMain { click("选择目录") }
+                f.await("add photos") { f.onMain { texts().any { it.text.toString()==ins.targetContext.getString(R.string.photo_add) } } }; f.onMain { click(ins.targetContext.getString(R.string.photo_add)) }
+                f.await("folder menu") { f.onMain { texts().any { it.text.toString()==ins.targetContext.getString(R.string.photo_choose_folder) } } }; f.onMain { click(ins.targetContext.getString(R.string.photo_choose_folder)) }
+                f.await("choose folder") { f.onMain { texts().any { it.text.toString()==ins.targetContext.getString(R.string.photo_select_folder) } } }; f.onMain { click(ins.targetContext.getString(R.string.photo_select_folder)) }
                 systemClick(f,"Pictures"); systemClick(f,folder, scrollToFolder = true)
                 f.await("owned folder opened") { PhotoSystemUi.nodes().any { it.text?.toString() == "Files in $folder" } }
                 systemClick(f,"USE THIS FOLDER")
@@ -132,8 +132,8 @@ class RaptorFinalUiTest {
                     PhotoSystemUi.nodes().any { it.viewIdResourceName?.endsWith("alertTitle") == true && it.text?.contains(folder) == true }
                 }
                 systemClick(f,"ALLOW")
-                f.await("confirmation") { f.onMain { texts().any { it.text.toString()=="添加" } } }
-                f.onMain { click("添加") }
+                f.await("confirmation") { f.onMain { texts().any { it.text.toString()==ins.targetContext.getString(R.string.photo_add_confirm) } } }
+                f.onMain { click(ins.targetContext.getString(R.string.photo_add_confirm)) }
                 f.await("source saved") { repo.snapshot(target).second.isNotEmpty() }
                 f.onActivity { (it.supportFragmentManager.findFragmentByTag("raptor-source") as PhotoSourcesDialogFragment).dismiss() }
                 game=openGame(); val g=game!!

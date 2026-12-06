@@ -147,7 +147,7 @@ class RaptorPhotoActionsDeviceTest {
             } }
             click("保存")
             await("renamed without changing album") { main { g.findViewById<TextView>(R.id.raptor_game_track).text.toString() == "我的夜航电台" && run.phase == RaptorPhase.RUNNING } }
-            main { strip.performClick() }; click("选择歌曲照片"); click("选择歌曲照片"); click("选择照片文件夹"); click("选择目录")
+            main { strip.performClick() }; click("选择歌曲照片"); click(context.getString(R.string.photo_choose_song_photos)); click(context.getString(R.string.photo_choose_folder)); click(context.getString(R.string.photo_select_folder))
             main { assertTrue("Opening the real system picker keeps the song playing", player(g).isPlaying) }
             // DocumentsUI remembers its location. If already in Pictures, go straight to our folder.
             if (PhotoSystemUi.nodes().none { it.text?.toString() == folder }) systemClick("Pictures")
@@ -159,7 +159,7 @@ class RaptorPhotoActionsDeviceTest {
                     nodes.any { it.text?.toString() in listOf("允许", "ALLOW", "Allow") }
             } }
             systemClick(if(chinese) "允许" else "ALLOW")
-            click("添加")
+            click(context.getString(R.string.photo_add_confirm))
             await("five photos saved") { repo.snapshot(target).second.size == 1 }
             main { (g.supportFragmentManager.findFragmentByTag("raptor-sources") as PhotoSourcesDialogFragment).dismiss() }
             await("first photo loaded") { main { strip.counter.text.toString() == "1/5" && run.phase == RaptorPhase.RUNNING } }
@@ -186,7 +186,7 @@ class RaptorPhotoActionsDeviceTest {
             main { button(R.id.raptor_game_mode).performClick() }; click(context.getString(R.string.raptor_mode_playback))
             val wasReady = runBlocking { PhotoModelStore(context).inspect().values.all { it == PhotoModelStatus.READY } }
             main { strip.performClick() }; click("AI 推荐照片")
-            if (wasReady) click("分析当前歌曲")
+            if (wasReady) click(context.getString(R.string.photo_analyze_current_song))
             var cancelledOnce = false
             var capturedPreparation = false
             var capturePreparation = false
@@ -208,17 +208,17 @@ class RaptorPhotoActionsDeviceTest {
                     longestNativeTransition = maxOf(longestNativeTransition, SystemClock.elapsedRealtime() - rewindSince)
                     rewindSince = 0L
                 }
-                texts().filterIsInstance<Button>().firstOrNull { it.text.toString() == "继续下载" }?.let {
+                texts().filterIsInstance<Button>().firstOrNull { it.text.toString() == context.getString(R.string.photo_continue_download) }?.let {
                     it.performClick(); meteredConfirmed = true
                 }
-                if (freshModels && !cancelledOnce && texts().any { it.text.toString().startsWith("正在准备音乐") }) texts().filterIsInstance<Button>().firstOrNull {
-                    it.text.toString() == "取消操作" && it.visibility == View.VISIBLE
+                if (freshModels && !cancelledOnce && texts().any { it.text.toString().startsWith(context.getString(R.string.photo_prepare_progress, PhotoModel.MUSIC.title.resolve(context), 0).substringBefore('0')) }) texts().filterIsInstance<Button>().firstOrNull {
+                    it.text.toString() == context.getString(R.string.photo_cancel_operation) && it.visibility == View.VISIBLE
                 }?.let { it.performClick(); cancelledOnce = true }
                 if (cancelledOnce) texts().filterIsInstance<Button>().firstOrNull {
-                    it.text.toString() == "自动准备推荐功能" && it.isEnabled
+                    it.text.toString() == context.getString(R.string.photo_prepare_automatically) && it.isEnabled
                 }?.performClick()
-                capturePreparation = texts().any { it.text.toString().startsWith("正在准备照片") }
-                texts().any { it.text.toString().contains("找到") && it.text.toString().contains("张照片") }
+                capturePreparation = texts().any { it.text.toString().startsWith(context.getString(R.string.photo_prepare_progress, PhotoModel.PHOTO.title.resolve(context), 0).substringBefore('0')) }
+                WindowInspector.getGlobalWindowViews().flatMap(::views).filterIsInstance<ImageView>().any { it.contentDescription == context.getString(R.string.photo_recommended_image) }
                 }
                 if (capturePreparation && !capturedPreparation) { shot("automatic-model-preparation"); capturedPreparation = true }
                 finished
@@ -231,10 +231,10 @@ class RaptorPhotoActionsDeviceTest {
             android.util.Log.i("RaptorPhotoQA", "Longest observed native loop transition: ${longestNativeTransition}ms")
             shot("phone-ai-recommendations")
             main {
-                val image = WindowInspector.getGlobalWindowViews().flatMap(::views).filterIsInstance<ImageView>().first { it.contentDescription?.toString() == "推荐照片" }
+                val image = WindowInspector.getGlobalWindowViews().flatMap(::views).filterIsInstance<ImageView>().first { it.contentDescription?.toString() == context.getString(R.string.photo_recommended_image) }
                 image.performClick()
             }
-            click("设为第一张")
+            click(context.getString(R.string.photo_first_action))
             await("recommendation becomes the first photo") { repo.snapshot(target).first.featured != null }
             await("back to running") { main { run.phase == RaptorPhase.RUNNING } }
             shot("phone-photos-running")

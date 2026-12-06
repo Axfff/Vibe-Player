@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_preparing">Preparing recommendations…</string>
+    <string name="photo_prepare_automatically">Prepare automatically</string>
+    <string name="photo_network_changed">The network changed to a metered connection, so downloading stopped. Connect to Wi-Fi or choose Prepare automatically to confirm and continue.</string>
+    <string name="photo_prepared_item">%1$s is ready.</string>
+    <string name="photo_prepare_progress">Preparing %1$s: %2$d%%</string>
+    <string name="photo_prepare_failed_help">Setup did not finish. Check your connection, file access and available storage, then retry. Completed files are retained.</string>
+    <string name="photo_auto_intro">One-time setup is about %1$.0f MB. Missing files are downloaded automatically, or copied from the offline edition. Recommendations then work offline. Music and photos stay on your phone.</string>
+    <string name="photo_auto_file_info">Required file: %1$s\nSize: %2$d bytes\nLicense: %3$s\n\nPrepare automatically downloads and verifies the file. You can also import a file matching this checksum.\n\nDownload:\n%4$s\n\nOriginal source and instructions:\n%5$s\n\nFiles are stored privately in the app. Clearing app data or uninstalling requires setup again. Full licenses and attribution are included in the app.\n\nSHA-256: %6$s</string>
+    <string name="photo_prepare_count">%1$d of %2$d ready. Retrying keeps completed files.</string>
+    <string name="photo_metered_title">Download on this network?</string>
+    <string name="photo_metered_message">Missing files need about %1$.0f MB. This connection is metered. You can connect to Wi-Fi and retry instead.</string>
+    <string name="photo_later">Later</string>
+    <string name="photo_continue_download">Continue download</string>
+    <string name="photo_recommend_song">AI photo recommendations</string>
+    <string name="photo_choose_song_photos">Choose song photos</string>
+    <string name="photo_song_photos_title">Song photos</string>
+    <string name="photo_recommend_song_intro">Find photos for this song, or choose an atmosphere yourself.</string>
+    <string name="photo_analyze_current_song">Analyze current song</string>
+    <string name="photo_current_song">Current song</string>
+    <string name="photo_auto_needed">One setup step remains. Analyze a song to prepare the required files automatically.</string>
+    <string name="photo_song_candidates_detail">Found %1$d candidates. Tap a photo to make it the first song photo.</string>
+    <string name="photo_first_title">Show this photo first?</string>
+    <string name="photo_first_message">Original colors are kept. The remaining photos follow the game checkpoints.</string>
+    <string name="photo_first_action">Make first photo</string>
+</resources>

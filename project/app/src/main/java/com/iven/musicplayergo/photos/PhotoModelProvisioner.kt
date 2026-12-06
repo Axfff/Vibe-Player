@@ -10,8 +10,10 @@ internal class PhotoModelProvisioner(private val context: Context) {
     fun needsNetwork(models: Map<PhotoModel, PhotoModelStatus>) = models.any { (model, status) -> status != PhotoModelStatus.READY && model.filename !in bundled }
     fun isMetered() = (context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager).isActiveNetworkMetered
 
-    suspend fun prepare(store: PhotoModelStore, download: ModelDownload, progress: suspend (PhotoModel, Int) -> Unit) {
-        val missing = store.inspect().filterValues { it != PhotoModelStatus.READY }.keys
+    suspend fun prepare(store: PhotoModelStore, download: ModelDownload,
+        requiredModels: Collection<PhotoModel> = PhotoModel.values().toList(),
+        progress: suspend (PhotoModel, Int) -> Unit) {
+        val missing = store.inspect().filter { (model, status) -> model in requiredModels && status != PhotoModelStatus.READY }.keys
         for (model in missing) {
             withContext(Dispatchers.IO) {
                 store.import(model, {

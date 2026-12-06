@@ -232,4 +232,5 @@
     <string name="cover_remove">Remove cover</string>
     <string name="cover_removed">Cover removed.</string>
     <string name="photo_sources">Cover and photo sources</string>
+    <string name="locale_default_english">English (default)</string>
 </resources>
