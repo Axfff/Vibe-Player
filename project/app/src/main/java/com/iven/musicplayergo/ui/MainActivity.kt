@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
-import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -28,6 +27,8 @@ import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import com.iven.musicplayergo.*
+import com.iven.musicplayergo.covers.CoverTarget
+import com.iven.musicplayergo.covers.loadCover
 import com.iven.musicplayergo.databinding.MainActivityBinding
 import com.iven.musicplayergo.databinding.PlayerControlsPanelBinding
 import com.iven.musicplayergo.dialogs.Dialogs
@@ -49,6 +50,11 @@ import com.iven.musicplayergo.playlists.PlaylistsDialogFragment
 import com.iven.musicplayergo.preferences.SettingsFragment
 import com.iven.musicplayergo.utils.*
 
+
+// Alpha (0-255) of the accent highlight drawn behind the selected tab.
+internal const val TAB_HIGHLIGHT_ALPHA = 46
+
+private const val MAX_TAB_LABEL_FONT_SCALE = 1.5f
 
 class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
 
@@ -83,6 +89,7 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
     private var isLibraryUiInitialized = false
     private var isLibraryObserved = false
     private var pendingPlaylist: List<Music>? = null
+    private var songNameRevision = -1L
 
     // Queue dialog
     private var mQueueDialog: RecyclerSheet? = null
@@ -219,6 +226,17 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
 
     override fun onResume() {
         super.onResume()
+        val revision = SongNames.revision(this)
+        if (songNameRevision != revision) {
+            songNameRevision = revision
+            if (isLibraryObserved) mMusicViewModel.refreshPlaylistLibrary()
+            // Raptor can rename a playing song while this Activity is stopped.
+            // Refresh its label without resetting progress or preparing playback again.
+            if (isLibraryUiInitialized) {
+                (mMediaPlayerHolder.currentSongFM ?: mMediaPlayerHolder.currentSong)
+                    ?.let(::updatePlayingSongTitle)
+            }
+        }
         if (mMediaPlayerHolder.isMediaPlayer && !mMediaPlayerHolder.isSongFromPrefs) {
             mMediaPlayerHolder.onRestartSeekBarCallback()
         }
@@ -409,8 +427,7 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
             registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
                     super.onPageSelected(position)
-                    mArtistsFragment?.stopActionMode()
-                    mFoldersFragment?.stopActionMode()
+                    stopSelections()
                 }
             })
             reduceDragSensitivity()
@@ -418,6 +435,9 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
 
         initTabLayout()
     }
+
+    // Ends any artist, album or folder selection. Looked up live: the fragment fields are null after recreation.
+    private fun stopSelections() = supportFragmentManager.fragments.forEach { (it as? MusicContainersFragment)?.stopActionMode() }
 
     private fun initTabLayout() {
 
@@ -427,27 +447,29 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
             }
         }
 
-        val accent = Theming.resolveThemeColor(resources)
-        val alphaAccentColor = ColorUtils.setAlphaComponent(accent, 200)
+        // Above 150% font size the labels no longer fit a phone-width tab; the icons keep their spoken names.
+        val showLabels = resources.getBoolean(R.bool.show_tab_labels) && resources.configuration.fontScale <= MAX_TAB_LABEL_FONT_SCALE
 
         with(mPlayerControlsPanelBinding.tabLayout) {
 
-            tabIconTint = ColorStateList.valueOf(alphaAccentColor)
+            // Icon and label colors come from the layout's selected/unselected state list, where the
+            // selected tab takes the readable accent; the raw accent tints the soft highlight behind it.
+            setSelectedTabIndicatorColor(
+                ColorUtils.setAlphaComponent(Theming.resolveThemeColor(resources), TAB_HIGHLIGHT_ALPHA)
+            )
 
             TabLayoutMediator(this, mMainActivityBinding.viewPager2) { tab, position ->
                 val selectedTab = mGoPreferences.activeTabs.toList()[position]
                 tab.setIcon(Theming.getTabIcon(selectedTab))
+                if (showLabels) tab.setText(Theming.getTabAccessibilityText(selectedTab))
                 tab.setContentDescription(Theming.getTabAccessibilityText(selectedTab))
             }.attach()
 
             addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-                override fun onTabSelected(tab: TabLayout.Tab) {
-                    tab.icon?.setTint(accent)
-                }
+                override fun onTabSelected(tab: TabLayout.Tab) = Unit
 
                 override fun onTabUnselected(tab: TabLayout.Tab) {
                     closeDetails()
-                    tab.icon?.setTint(alphaAccentColor)
                 }
 
                 override fun onTabReselected(tab: TabLayout.Tab) {
@@ -464,10 +486,7 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
             false
         )
 
-        mPlayerControlsPanelBinding.tabLayout.getTabAt(mMainActivityBinding.viewPager2.currentItem)?.run {
-            select()
-            icon?.setTint(Theming.resolveThemeColor(resources))
-        }
+        mPlayerControlsPanelBinding.tabLayout.getTabAt(mMainActivityBinding.viewPager2.currentItem)?.select()
     }
 
     private fun initFragmentAt(position: Int): Fragment {
@@ -519,6 +538,8 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
         selectedSongId: Long?
     ) {
         if (!sDetailsFragmentExpanded) {
+            // A selection bar would otherwise cover the details toolbar.
+            stopSelections()
             mDetailsFragment =
                 DetailsFragment.newInstance(
                     selectedArtistOrFolder,
@@ -562,6 +583,10 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
 
     private fun initMediaButtons() {
 
+        mPlayerControlsPanelBinding.playingCover.background.alpha = Theming.getAlbumCoverAlpha(this)
+        // Long titles scroll in the narrow mini player instead of being cut off.
+        mPlayerControlsPanelBinding.playingSong.isSelected = true
+        mPlayerControlsPanelBinding.playingArtist.isSelected = true
         mPlayerControlsPanelBinding.playPauseButton.setOnClickListener { mMediaPlayerHolder.resumeOrPause() }
 
         with(mPlayerControlsPanelBinding.queueButton) {
@@ -776,6 +801,9 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
             songTitle = currentSong.displayName.toFilenameWithoutExtension()
         }
         mPlayerControlsPanelBinding.playingSong.text = songTitle
+        mPlayerControlsPanelBinding.playingCover.loadCover(
+            CoverTarget.Album(currentSong.albumId ?: 0, currentSong.artist, currentSong.album)
+        )
     }
 
     private fun getSongSource(): String? {
@@ -837,6 +865,7 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
     }
 
     override fun onHandleCoverOptionsUpdate() {
+        (mMediaPlayerHolder.currentSongFM ?: mMediaPlayerHolder.currentSong)?.let(::updatePlayingSongTitle)
         mMediaPlayerHolder.updateMediaSessionMetaData()
         mAlbumsFragment?.onUpdateCoverOption()
         mNpDialog?.refreshCover()

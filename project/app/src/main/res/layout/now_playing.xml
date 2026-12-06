@@ -1,113 +1,132 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:clickable="false"
-    android:focusable="false"
-    android:orientation="vertical"
+    android:overScrollMode="never"
+    android:scrollbars="none"
     tools:context=".ui.MainActivity">
 
-    <!-- the album's cover + actions -->
-    <include layout="@layout/now_playing_cover" />
-
-    <!-- the SeekBar + seek value -->
-    <SeekBar
-        android:id="@+id/np_seek_bar"
+    <!-- Cover, title, progress, transport, secondary actions, volume: one reading order.
+         The includes are merges, so each block positions itself with layout_below. -->
+    <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:clickable="true"
-        android:focusable="true"
-        android:progressBackgroundTint="?attr/colorPrimary"
-        android:progressBackgroundTintMode="src_in"
-        android:splitTrack="false" />
+        android:paddingBottom="12dp">
 
-    <!-- the SeekBar value -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:orientation="horizontal">
+        <View
+            android:id="@+id/np_handle"
+            android:layout_width="32dp"
+            android:layout_height="4dp"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="10dp"
+            android:alpha="0.35"
+            android:background="@drawable/sheet_handle"
+            android:importantForAccessibility="no" />
 
-        <TextView
-            android:id="@+id/np_seek"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            android:layout_weight="1"
-            android:gravity="start"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
-            android:textColor="?android:attr/textColorSecondary" />
+        <!-- the album's cover + secondary actions -->
+        <include layout="@layout/now_playing_cover" />
 
-        <TextView
-            android:id="@+id/np_duration"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical"
-            android:layout_weight="1"
-            android:gravity="end"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
-            android:textColor="?android:attr/textColorSecondary" />
-    </LinearLayout>
-
-    <!-- the album's title -->
-    <LinearLayout
-        android:id="@+id/np_playing_song_container"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:background="?android:attr/selectableItemBackground"
-        android:orientation="vertical"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp">
-
-        <TextView
-            android:id="@+id/np_song"
+        <!-- the song's title: opens the artist/album -->
+        <LinearLayout
+            android:id="@+id/np_playing_song_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="marquee"
-            android:marqueeRepeatLimit="marquee_forever"
+            android:layout_below="@id/np_cover_container"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/ripple_rounded_corners"
+            android:minHeight="48dp"
+            android:orientation="vertical"
             android:paddingStart="16dp"
+            android:paddingTop="8dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="4dp"
-            android:scrollHorizontally="true"
-            android:singleLine="true"
-            android:textAlignment="textStart"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Body1"
-            android:textColor="?android:attr/textColorPrimary"
-            android:textStyle="bold" />
+            android:paddingBottom="8dp">
 
-        <TextView
-            android:id="@+id/np_artist_album"
+            <TextView
+                android:id="@+id/np_song"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="marquee"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:scrollHorizontally="true"
+                android:singleLine="true"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.Vibe.Headline"
+                android:textColor="?android:attr/textColorPrimary" />
+
+            <TextView
+                android:id="@+id/np_artist_album"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="marquee"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:scrollHorizontally="true"
+                android:singleLine="true"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.Vibe.ListSubtitle"
+                android:textColor="?android:attr/textColorSecondary" />
+
+            <TextView
+                android:id="@+id/np_rates"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/unknown_year"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.Vibe.Meta"
+                android:textColor="?android:attr/textColorSecondary" />
+        </LinearLayout>
+
+        <!-- the SeekBar + seek value -->
+        <SeekBar
+            android:id="@+id/np_seek_bar"
+            android:contentDescription="@string/content_seek_position"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="marquee"
-            android:marqueeRepeatLimit="marquee_forever"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:scrollHorizontally="true"
-            android:singleLine="true"
-            android:textAlignment="textStart"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
-            android:textColor="?android:attr/textColorSecondary" />
-
-        <TextView
-            android:id="@+id/np_rates"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_below="@id/np_playing_song_container"
+            android:layout_marginStart="8dp"
             android:layout_marginTop="4dp"
-            android:alpha="0.5"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:text="@string/unknown_year"
-            android:textAlignment="textStart"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Caption"
-            android:textColor="?android:attr/textColorTertiary" />
-    </LinearLayout>
+            android:layout_marginEnd="8dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:minHeight="48dp"
+            android:progressBackgroundTint="?attr/colorPrimary"
+            android:progressBackgroundTintMode="src_in"
+            android:splitTrack="false" />
 
-    <include layout="@layout/now_playing_controls" />
+        <LinearLayout
+            android:id="@+id/np_times"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/np_seek_bar"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="-8dp"
+            android:layout_marginEnd="24dp"
+            android:orientation="horizontal">
 
-    <include layout="@layout/now_playing_vol_control" />
+            <TextView
+                android:id="@+id/np_seek"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="start"
+                android:textAppearance="@style/TextAppearance.Vibe.Meta"
+                android:textColor="?android:attr/textColorSecondary" />
 
-</LinearLayout>
+            <TextView
+                android:id="@+id/np_duration"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:textAppearance="@style/TextAppearance.Vibe.Meta"
+                android:textColor="?android:attr/textColorSecondary" />
+        </LinearLayout>
+
+        <include layout="@layout/now_playing_controls" />
+
+        <include layout="@layout/now_playing_vol_control" />
+    </RelativeLayout>
+</androidx.core.widget.NestedScrollView>

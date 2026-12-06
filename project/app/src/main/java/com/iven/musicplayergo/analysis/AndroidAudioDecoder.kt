@@ -21,17 +21,73 @@ import kotlin.math.sin
 
 internal data class AudioExcerpt(val samples: FloatArray, val reachedDurationLimit: Boolean)
 
-/** Decode a bounded excerpt of a local track. This must not be run on the main thread. */
+internal data class NativeAudioExcerpt(
+    val channels: Array<FloatArray>,
+    val sampleRate: Int,
+    val reachedDurationLimit: Boolean
+)
+
+/** Channels are borrowed until the callback returns, never retained for the whole song. */
+internal data class NativeAudioWindow(
+    val channels: Array<FloatArray>,
+    val sampleRate: Int,
+    val startSeconds: Double,
+    val final: Boolean
+)
+
+/** Decode local audio as bounded excerpts or overlapping full-song windows, off the UI thread. */
 internal class AndroidAudioDecoder(private val context: Context) {
+    /** 24 s windows, 8 s overlap. PCM storage stays bounded even for long recordings. */
+    suspend fun forEachNativeWindow(uri: Uri, consume: suspend (NativeAudioWindow) -> Unit) =
+        withContext(Dispatchers.IO) {
+            decodePcm(uri, 24, retainChannels = true, consume = consume)
+            Unit
+        }
+
     suspend fun decode(uri: Uri, maxSeconds: Int = 30): AudioExcerpt = withContext(Dispatchers.IO) {
-        require(uri.scheme == "content" || uri.scheme == "file") { "Only local content and file URIs are supported" }
+        val pcm = decodePcm(uri, maxSeconds, retainChannels = false)
+        val coroutine = currentCoroutineContext()
+        val mono = resampleTo16k(pcm.channels.single(), pcm.frameCount, pcm.sampleRate) {
+            coroutine.ensureActive()
+        }
+        AudioExcerpt(mono, pcm.reachedDurationLimit)
+    }
+
+    /** Keep the source rate and up to two separate channels for audio onset and style features. */
+    suspend fun decodeNative(uri: Uri, maxSeconds: Int = 30): NativeAudioExcerpt = withContext(Dispatchers.IO) {
+        val pcm = decodePcm(uri, maxSeconds, retainChannels = true)
+        val channels = if (pcm.reachedDurationLimit) pcm.channels else {
+            Array(pcm.channels.size) { channel -> pcm.channels[channel].copyOf(pcm.frameCount) }
+        }
+        NativeAudioExcerpt(channels, pcm.sampleRate, pcm.reachedDurationLimit)
+    }
+
+    private class DecodedPcm(
+        val channels: Array<FloatArray>,
+        val sampleRate: Int,
+        val frameCount: Int
+    ) {
+        val reachedDurationLimit: Boolean get() = frameCount == channels.first().size
+    }
+
+    private suspend fun decodePcm(
+        uri: Uri, maxSeconds: Int, retainChannels: Boolean,
+        consume: (suspend (NativeAudioWindow) -> Unit)? = null
+    ): DecodedPcm {
+        require(uri.scheme in setOf("content", "file", "android.resource")) { "Only local audio URIs are supported" }
         require(maxSeconds in 1..60) { "Excerpt duration must be between 1 and 60 seconds" }
         val coroutine = currentCoroutineContext()
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
         var started = false
         try {
-            extractor.setDataSource(context, uri, null)
+            if (uri.scheme == "android.resource") {
+                val asset = context.contentResolver.openAssetFileDescriptor(uri, "r")
+                    ?: throw IOException("Unable to open bundled audio")
+                asset.use { extractor.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+            } else {
+                extractor.setDataSource(context, uri, null)
+            }
             val track = (0 until extractor.trackCount).firstOrNull {
                 extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
             } ?: throw IOException("No audio track")
@@ -46,8 +102,9 @@ internal class AndroidAudioDecoder(private val context: Context) {
             var sourceRate = 0
             var channels = 0
             var encoding = AudioFormat.ENCODING_PCM_16BIT
-            var samples = FloatArray(0)
+            var samples = emptyArray<FloatArray>()
             var count = 0
+            var totalFrames = 0L
             var inputDone = false
             var outputDone = false
             var lastProgress = SystemClock.elapsedRealtime()
@@ -81,11 +138,12 @@ internal class AndroidAudioDecoder(private val context: Context) {
                             pcm !in listOf(AudioFormat.ENCODING_PCM_16BIT, AudioFormat.ENCODING_PCM_FLOAT)) {
                             throw IOException("Unsupported decoder PCM format")
                         }
-                        if (count > 0 && (rate != sourceRate || countChannels != channels || pcm != encoding)) {
+                        if (totalFrames > 0 && (rate != sourceRate || countChannels != channels || pcm != encoding)) {
                             throw IOException("Audio format changed during decoding")
                         }
-                        if (samples.isEmpty() || (count == 0 && rate != sourceRate)) {
-                            samples = FloatArray(rate * maxSeconds)
+                        val outputChannels = if (retainChannels) min(countChannels, 2) else 1
+                        if (count == 0 && (sourceRate != rate || samples.size != outputChannels)) {
+                            samples = Array(outputChannels) { FloatArray(rate * maxSeconds) }
                         }
                         sourceRate = rate
                         channels = countChannels
@@ -104,17 +162,33 @@ internal class AndroidAudioDecoder(private val context: Context) {
                                 output.order(ByteOrder.LITTLE_ENDIAN)
                                 output.position(info.offset)
                                 output.limit(info.offset + info.size)
-                                val frames = min(info.size / frameBytes, samples.size - count)
+                                val capacity = samples.first().size
+                                val frames = if (consume == null) min(info.size / frameBytes, capacity - count)
+                                    else info.size / frameBytes
                                 repeat(frames) {
                                     var sum = 0f
-                                    repeat(channels) {
+                                    repeat(channels) { channel ->
                                         val value = if (encoding == AudioFormat.ENCODING_PCM_FLOAT) output.float else output.short / 32768f
                                         if (!value.isFinite()) throw IOException("Non-finite decoded sample")
-                                        sum += value
+                                        if (retainChannels) {
+                                            if (channel < samples.size) samples[channel][count] = value
+                                        } else {
+                                            sum += value
+                                        }
                                     }
-                                    samples[count++] = (sum / channels).coerceIn(-1f, 1f)
+                                    if (!retainChannels) samples[0][count] = (sum / channels).coerceIn(-1f, 1f)
+                                    count++
+                                    totalFrames++
+                                    if (count == capacity && consume != null) {
+                                        coroutine.ensureActive()
+                                        consume(NativeAudioWindow(samples, sourceRate,
+                                            (totalFrames - count).toDouble() / sourceRate, false))
+                                        val overlap = sourceRate * 8
+                                        samples.forEach { it.copyInto(it, 0, capacity - overlap, capacity) }
+                                        count = overlap
+                                    }
                                 }
-                                if (count == samples.size) outputDone = true
+                                if (count == capacity && consume == null) outputDone = true
                             }
                             if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputDone = true
                             lastProgress = SystemClock.elapsedRealtime()
@@ -125,7 +199,12 @@ internal class AndroidAudioDecoder(private val context: Context) {
                 }
             }
             if (count == 0 || sourceRate == 0) throw IOException("No decodable audio")
-            AudioExcerpt(resampleTo16k(samples, count, sourceRate) { coroutine.ensureActive() }, count == samples.size)
+            if (consume != null) {
+                coroutine.ensureActive()
+                consume(NativeAudioWindow(Array(samples.size) { samples[it].copyOf(count) },
+                    sourceRate, (totalFrames - count).toDouble() / sourceRate, true))
+            }
+            return DecodedPcm(samples, sourceRate, count)
         } finally {
             if (started) runCatching { codec?.stop() }
             runCatching { codec?.release() }

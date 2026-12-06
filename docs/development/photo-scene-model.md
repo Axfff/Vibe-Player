@@ -17,7 +17,7 @@ music models, photo grants, playlists and saved covers do not change on import.
 - MIT license; preserve [the upstream notice](../../scripts/photo-model/LICENSE-TinyCLIP.txt).
   Music models retain their separate CC BY-NC-SA 4.0 noncommercial terms.
 - [Source manifest](../../scripts/photo-model/source-manifest-v4.json) pins every input;
-  no pickle or remote Python code is loaded. No weights enter Git or the production APK.
+  no pickle or remote Python code is loaded. No weights enter Git or default APKs; an optional offline educational APK can include verified models.
 
 In a separate Python 3.12 environment, from the repository root:
 
@@ -36,10 +36,10 @@ not bypassing the app's check. The generated JSON records provenance and prompt 
 Both scripts accept `--variant 8m` to reproduce the previous v3 artifact with the
 unchanged [v3 source manifest](../../scripts/photo-model/source-manifest.json).
 
-Copy the verified file to the phone, then select **选择封面 → 更多 → 推荐设置 →
-导入照片识别文件**. Only a complete matching size/hash becomes active. The app has
-no model downloader or photo upload. No public ready-made model distribution URL
-has been published; reproducible export and the locally prepared artifact are available.
+First recommendation automatically prepares missing models; see [automatic setup](automatic-photo-model-setup.md).
+The pinned export is available in the [photo-models-v4 resource prerelease](https://github.com/Axfff/Vibe-Player/releases/tag/photo-models-v4).
+Manual recovery remains available via **选择封面 → 更多 → 推荐设置 → 导入照片识别文件**.
+Only a complete matching size/hash becomes active. Music and photographs are never uploaded by this flow.
 
 ## What changed
 

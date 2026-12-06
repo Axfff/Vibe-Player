@@ -21,6 +21,27 @@
     <color name="grey">#eeeeee</color>
     <color name="blue_grey">#b0bec5</color>
 
+    <!-- Night accents already read at 4.5:1 or more on the dark and black backgrounds -->
+    <color name="accent_text_red">@color/red</color>
+    <color name="accent_text_pink">@color/pink</color>
+    <color name="accent_text_purple">@color/purple</color>
+    <color name="accent_text_deep_purple">@color/deep_purple</color>
+    <color name="accent_text_indigo">@color/indigo</color>
+    <color name="accent_text_blue">@color/blue</color>
+    <color name="accent_text_light_blue">@color/light_blue</color>
+    <color name="accent_text_cyan">@color/cyan</color>
+    <color name="accent_text_teal">@color/teal</color>
+    <color name="accent_text_green">@color/green</color>
+    <color name="accent_text_light_green">@color/light_green</color>
+    <color name="accent_text_lime">@color/lime</color>
+    <color name="accent_text_yellow">@color/yellow</color>
+    <color name="accent_text_amber">@color/amber</color>
+    <color name="accent_text_orange">@color/orange</color>
+    <color name="accent_text_deep_orange">@color/deep_orange</color>
+    <color name="accent_text_brown">@color/brown</color>
+    <color name="accent_text_grey">@color/grey</color>
+    <color name="accent_text_blue_grey">@color/blue_grey</color>
+
     <color name="widgets_color">#fafafa</color>
 
     <color name="status_bar_color">@color/toolbar_bg</color>

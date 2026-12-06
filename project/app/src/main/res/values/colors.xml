@@ -20,6 +20,27 @@
     <color name="grey">#616161</color>
     <color name="blue_grey">#455a64</color>
 
+    <!-- Accents darkened where needed to read at 4.5:1 on the light background and the tab highlight -->
+    <color name="accent_text_red">#b82929</color>
+    <color name="accent_text_pink">#b81756</color>
+    <color name="accent_text_purple">#7b1fa2</color>
+    <color name="accent_text_deep_purple">#512da8</color>
+    <color name="accent_text_indigo">#303f9f</color>
+    <color name="accent_text_blue">#1564b2</color>
+    <color name="accent_text_light_blue">#0269a1</color>
+    <color name="accent_text_cyan">#00707c</color>
+    <color name="accent_text_teal">#006e61</color>
+    <color name="accent_text_green">#2d7230</color>
+    <color name="accent_text_light_green">#4a7128</color>
+    <color name="accent_text_lime">#6b6e1a</color>
+    <color name="accent_text_yellow">#886818</color>
+    <color name="accent_text_amber">#965e00</color>
+    <color name="accent_text_orange">#9f5100</color>
+    <color name="accent_text_deep_orange">#b13913</color>
+    <color name="accent_text_brown">#5d4037</color>
+    <color name="accent_text_grey">#616161</color>
+    <color name="accent_text_blue_grey">#455a64</color>
+
     <color name="widgets_color">#212121</color>
 
     <color name="def_system_bars_color">#20111111</color>

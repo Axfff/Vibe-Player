@@ -46,6 +46,7 @@ import com.iven.musicplayergo.ui.UIControlInterface
 import com.iven.musicplayergo.utils.Lists
 import com.iven.musicplayergo.utils.Popups
 import com.iven.musicplayergo.utils.Theming
+import com.iven.musicplayergo.utils.filterMusicByQuery
 import me.zhanghai.android.fastscroll.FastScrollerBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -150,6 +151,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        activity?.findViewById<View>(R.id.view_pager2)?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         _detailsFragmentBinding = null
     }
 
@@ -165,6 +167,9 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // The library pages stay under this page; screen readers should not walk through them.
+        requireActivity().findViewById<View>(R.id.view_pager2)?.importantForAccessibility =
+            View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
 
         childFragmentManager.setFragmentResultListener(
             CoverCropDialogFragment.RESULT_KEY, viewLifecycleOwner
@@ -227,7 +232,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
         _detailsFragmentBinding?.run {
             clearDetailsMenu()
             detailsToolbar.title = mSelectedArtistOrFolder
-            detailsToolbar.subtitle = getString(R.string.folder_info, 0)
+            detailsToolbar.subtitle = resources.toSongCount(0)
             detailsToolbar.setNavigationOnClickListener {
                 requireActivity().onBackPressedDispatcher.onBackPressed()
             }
@@ -331,10 +336,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
 
                 if (sLaunchedByFolderView) {
                     albumViewCoverContainer.handleViewVisibility(show = false)
-                    detailsToolbar.subtitle = getString(
-                        R.string.folder_info,
-                        mSongsList?.size
-                    )
+                    detailsToolbar.subtitle = resources.toSongCount(mSongsList?.size)
                 } else if (sLaunchedByAlbumView) {
                     albumViewCoverContainer.handleViewVisibility(show = true)
                     val firstSong = mSongsList?.firstOrNull()
@@ -342,10 +344,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
                     selectedAlbumViewTitle.isSelected = true
                     selectedAlbumViewArtist.text = firstSong?.artist
                     selectedAlbumViewArtist.isSelected = true
-                    selectedAlbumViewSize.text = getString(
-                        R.string.folder_info,
-                        mSongsList?.size
-                    )
+                    selectedAlbumViewSize.text = resources.toSongCount(mSongsList?.size)
                     selectedAlbumViewSize.isSelected = true
 
                     albumViewArt.background.alpha = Theming.getAlbumCoverAlpha(requireContext())
@@ -478,7 +477,11 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
 
     override fun onQueryTextChange(newText: String?): Boolean {
         setSongsDataSource(
-            Lists.processQueryForMusic(newText, getSongSource()) ?: mSongsList,
+            if (sLaunchedByFolderView) {
+                filterMusicByQuery(newText, getSongSource(), showDisplayName = true)
+            } else {
+                Lists.processQueryForMusic(newText, getSongSource()) ?: mSongsList
+            },
             updateSongs = false,
             updateAdapter = true
         )
@@ -523,7 +526,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
                         findItem(R.id.sorting).isEnabled =
                             (mSongsList?.size ?: 0) >= 2
                         mSortMenuItem = Lists.getSelectedSortingForMusic(mSongsSorting, this).apply {
-                            setTitleColor(Theming.resolveThemeColor(resources))
+                            setTitleColor(Theming.resolveAccentTextColor(requireContext()))
                         }
                     }
                     else -> {
@@ -534,7 +537,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
                         findItem(R.id.sorting).isEnabled =
                             (mSongsList?.size ?: 0) >= 2
                         mSortMenuItem = Lists.getSelectedSortingForMusic(mSongsSorting, this).apply {
-                            setTitleColor(Theming.resolveThemeColor(resources))
+                            setTitleColor(Theming.resolveAccentTextColor(requireContext()))
                         }
                     }
                 }
@@ -545,7 +548,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
 
                 when (it.itemId) {
                     R.id.action_photo_sources -> currentCoverTarget()?.let { target ->
-                        com.iven.musicplayergo.photos.PhotoSourcesDialogFragment.newInstance(target, target.albumTitleSnapshot ?: "音乐专辑")
+                        com.iven.musicplayergo.photos.PhotoSourcesDialogFragment.newInstance(target, target.albumTitleSnapshot ?: getString(R.string.photo_album_fallback))
                             .show(childFragmentManager, "album-photo-sources")
                     }
                     R.id.action_set_cover -> showCoverPicker()
@@ -641,7 +644,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
                 )
             )
             mSortMenuItem = Lists.getSelectedSortingForMusic(mSongsSorting, this).apply {
-                setTitleColor(Theming.resolveThemeColor(resources))
+                setTitleColor(Theming.resolveAccentTextColor(requireContext()))
             }
         }
 
@@ -673,11 +676,8 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
 
         updateSelectedAlbumTitle()
 
-        _detailsFragmentBinding?.detailsToolbar?.subtitle = getString(
-            R.string.artist_info,
-            mSelectedArtistAlbums?.size,
-            mSongsList?.size
-        )
+        _detailsFragmentBinding?.detailsToolbar?.subtitle =
+            resources.toAlbumAndSongCount(mSelectedArtistAlbums?.size, mSongsList?.size)
 
         _detailsFragmentBinding?.albumsRv?.run {
 
@@ -717,11 +717,11 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
     private fun updateSelectedAlbumTitle() {
         _detailsFragmentBinding?.run {
             selectedAlbum.text = mSelectedAlbum?.title
-            albumYearDuration.text = getString(
-                R.string.year_and_duration,
-                mSelectedAlbum?.totalDuration?.toFormattedDuration(isAlbum = true, isSeekBar = false),
-                mSelectedAlbum?.year
-            )
+            val duration = mSelectedAlbum?.totalDuration?.toFormattedDuration(isAlbum = true, isSeekBar = false)
+            val year = mSelectedAlbum?.year
+            // An unknown year is left out instead of printing a placeholder next to the duration.
+            albumYearDuration.text = if (year == getString(R.string.unknown_year)) duration else
+                getString(R.string.year_and_duration, duration, year)
         }
     }
 
@@ -814,7 +814,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
     private inner class SongsAdapter: RecyclerView.Adapter<SongsAdapter.SongsHolder>() {
 
         val defaultTextColor = Theming.resolveColorAttr(requireContext(), android.R.attr.textColorPrimary)
-        val accentTextColor = Theming.resolveThemeColor(resources)
+        val accentTextColor = Theming.resolveAccentTextColor(requireContext())
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SongsHolder {
             val binding = GenericItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -840,6 +840,9 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
                     val displayedTitle =
                         if (sShowDisplayName || sLaunchedByFolderView) {
                             itemSong?.displayName?.toFilenameWithoutExtension()
+                        } else if (itemSong?.track?.toFormattedTrack() == 0) {
+                            // No track tag: show the bare title instead of "0 - Title".
+                            itemSong.title
                         } else {
                             getString(
                                 R.string.track_song,

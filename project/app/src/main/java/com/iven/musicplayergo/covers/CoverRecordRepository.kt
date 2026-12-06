@@ -122,6 +122,7 @@ class CoverRecordRepository(
                 record.updatedAtEpochMs >= record.createdAtEpochMs && when (record.targetType) {
                     CoverTargetType.ALBUM -> record.targetId.toLongOrNull()?.let { it > 0 } == true
                     CoverTargetType.PLAYLIST -> CoverTarget.Playlist(record.targetId).isValid()
+                    CoverTargetType.TRACK -> record.targetId.matches(Regex("[0-9a-f]{64}"))
                 }
         }
     }
@@ -133,6 +134,7 @@ class CoverRecordRepository(
     private fun CustomCover.key() = when (targetType) {
         CoverTargetType.ALBUM -> "album:$targetId"
         CoverTargetType.PLAYLIST -> "playlist:$targetId"
+        CoverTargetType.TRACK -> "track:$targetId"
     }
 
     private fun CoverTarget.toRecord(
@@ -141,6 +143,8 @@ class CoverRecordRepository(
         createdAt: Long,
         updatedAt: Long
     ) = when (this) {
+        is CoverTarget.Track -> CustomCover(targetType = CoverTargetType.TRACK, targetId = id,
+            localFileName = localFileName, source = source, createdAtEpochMs = createdAt, updatedAtEpochMs = updatedAt)
         is CoverTarget.Album -> CustomCover(
             targetType = CoverTargetType.ALBUM,
             targetId = albumId.toString(),

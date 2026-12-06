@@ -401,7 +401,7 @@ class RecyclerSheet: BottomSheetDialogFragment() {
                     text = itemSleepOption
                     contentDescription = itemSleepOption
                     setTextColor(if (mSelectedPosition == absoluteAdapterPosition) {
-                        Theming.resolveThemeColor(resources)
+                        Theming.resolveAccentTextColor(context)
                     } else {
                         mDefaultTextColor
                     })

@@ -10,6 +10,7 @@ import com.iven.musicplayergo.MusicViewModel
 import com.iven.musicplayergo.extensions.findRestoreSongs
 import com.iven.musicplayergo.models.Album
 import com.iven.musicplayergo.models.Music
+import com.iven.musicplayergo.utils.Lists
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -86,6 +87,13 @@ class AlbumRestoreSortingRegressionTest {
         assertOrder(listOf(1L, 3L, 2L), fromFolder.findRestoreSongs(GoConstants.DESCENDING_SORTING, model))
         assertOrder(listOf(2L, 1L, 3L), fromFolder.findRestoreSongs(GoConstants.DATE_ADDED_SORTING, model))
         assertOrder(listOf(3L, 1L, 2L), fromFolder.findRestoreSongs(GoConstants.DATE_ADDED_SORTING_INV, model))
+        // Title mode defaults to track order, which folders do not have: they fall back to file names.
+        assertEquals(GoConstants.TRACK_SORTING, Lists.getDefSortingMode())
+        assertOrder(listOf(2L, 3L, 1L), fromFolder.findRestoreSongs(Lists.getDefSortingMode(), model))
+        // Track numbers that disagree with the file names show which of the two a folder applies.
+        val renamed = listOf(song(4, track = 1, displayName = "c.mp3"), song(5, track = 2, displayName = "a.mp3"),
+            song(6, track = 3, displayName = "b.mp3"))
+        assertOrder(listOf(5L, 6L, 4L), Lists.getSortedMusicListForFolder(Lists.getDefSortingMode(), renamed))
     }
 
     @Test fun artistRestoreStillSortsTheSelectedAlbumsTracks() = onMain {
