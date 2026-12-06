@@ -414,8 +414,7 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
             registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                 override fun onPageSelected(position: Int) {
                     super.onPageSelected(position)
-                    mArtistsFragment?.stopActionMode()
-                    mFoldersFragment?.stopActionMode()
+                    stopSelections()
                 }
             })
             reduceDragSensitivity()
@@ -423,6 +422,9 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
 
         initTabLayout()
     }
+
+    // Ends any artist, album or folder selection. Looked up live: the fragment fields are null after recreation.
+    private fun stopSelections() = supportFragmentManager.fragments.forEach { (it as? MusicContainersFragment)?.stopActionMode() }
 
     private fun initTabLayout() {
 
@@ -523,6 +525,8 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
         selectedSongId: Long?
     ) {
         if (!sDetailsFragmentExpanded) {
+            // A selection bar would otherwise cover the details toolbar.
+            stopSelections()
             mDetailsFragment =
                 DetailsFragment.newInstance(
                     selectedArtistOrFolder,
