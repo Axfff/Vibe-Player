@@ -171,8 +171,13 @@ class RaptorFinalUiTest {
                     }
                     g.findViewById<View>(R.id.raptor_game_primary).performClick()
                 }
-                shot("photos-running")
-                f.await("five photos",20000) { f.onMain { strip.counter.text.toString()=="5/5" && stage.run.phase==RaptorPhase.PAUSED } }
+                // Capture only outside auto-play: synchronous screenshots can delay a
+                // frame past the audio-clock jump window before the score observer runs.
+                f.await("five photos",20000) { f.onMain {
+                    assertNotEquals("Auto-play ended at checkpoint ${stage.run.clearedCheckpoints}, photo ${strip.counter.text}",
+                        RaptorPhase.OVER, stage.run.phase)
+                    strip.counter.text.toString()=="5/5" && stage.run.phase==RaptorPhase.PAUSED
+                } }
                 assertEquals(listOf("1/5","2/5","3/5","4/5","5/5"),observed.toList())
                 f.onMain {
                     assertEquals("Photo changes keep the frame, stage and controls fixed on screen", geometry, fixedGeometry(g))
