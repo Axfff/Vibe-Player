@@ -736,7 +736,7 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/dialogs/NowPlaying.kt",
       "module": "android",
       "change": "modified",
-      "source_sha256": "53b4c0d0968356e00febd0185792ae33273279f3a0b6a88991366e0422f761cf",
+      "source_sha256": "9e0e68dfb2de6f881ecab2ae1e5bab871153d705f36fa7d2d3610caa77eb7c87",
       "line_policy": "cumulative-diff-executable",
       "candidate_line_ranges": [
         [
@@ -745,31 +745,47 @@
         ],
         [
           17,
-          18
+          19
+        ],
+        [
+          42,
+          44
+        ],
+        [
+          46,
+          46
+        ],
+        [
+          77,
+          78
+        ],
+        [
+          82,
+          84
         ],
         [
           91,
-          93
+          104
         ],
         [
-          176,
-          176
+          113,
+          115
         ],
         [
-          306,
-          306
+          197,
+          197
         ],
         [
-          322,
-          326
+          327,
+          327
         ],
         [
-          369,
-          369
+          341,
+          342
         ],
         [
-          378,
-          378
+          385,
+          385
         ]
       ],
       "source_commits": [
@@ -1694,12 +1710,12 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/photos/PhotoAccess.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "a645c27f10cb0559346e4e5abd8caaa4b8b7423163ef3b932d7bec54400b95fe",
+      "source_sha256": "f13ad740435f12cd8024abbe494a545bd8e4236af7cd94cbfe4aca61eb7f93bb",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          121
+          123
         ]
       ],
       "source_commits": [
@@ -1863,7 +1879,8 @@
         "422bfade4418f9c78f6922510374ef9bce31a3b8",
         "a14a85b6631d808d4d3a6e1b411455cce9597cb2",
         "28137beebaf0301e769a59cdce43e5472379895e",
-        "978e910ad35d20859958dbed2d1880ca41bf0aa7"
+        "978e910ad35d20859958dbed2d1880ca41bf0aa7",
+        "e494fac45196170ebb1be4c19170f87068d67692"
       ],
       "exception_reason": null
     },
@@ -1912,12 +1929,12 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/photos/PhotoSourcesDialogFragment.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "75a9a67468b3bc5499819f3e84180c92fe5786d535bb3688657bcff8041e99bc",
+      "source_sha256": "dcf43ee65c26c6d006b3b650a6ba0e6ab667a51f97434314bf7d78248a83f47a",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          306
+          309
         ]
       ],
       "source_commits": [
@@ -1969,6 +1986,36 @@
         "2e5195e5e322c5637c847f2237c8a20a3e0e23a7",
         "7dd2f3aa5dbae0ce42e036b992160fd93030f110"
       ],
+      "exception_reason": null
+    },
+    {
+      "path": "project/app/src/main/java/com/iven/musicplayergo/photos/SongPhotoSlideshow.kt",
+      "module": "android",
+      "change": "added",
+      "source_sha256": "d441952fd3a91ed2e857096b7b520bb6516516302a100a1ada002ca311feb1d0",
+      "line_policy": "all-executable",
+      "candidate_line_ranges": [
+        [
+          1,
+          80
+        ]
+      ],
+      "source_commits": [],
+      "exception_reason": null
+    },
+    {
+      "path": "project/app/src/main/java/com/iven/musicplayergo/photos/SongPhotos.kt",
+      "module": "android",
+      "change": "added",
+      "source_sha256": "d1d47f20f96b8f7a2ba8c86724d4833df3e0f514e29351592397b606464f23e4",
+      "line_policy": "all-executable",
+      "candidate_line_ranges": [
+        [
+          1,
+          144
+        ]
+      ],
+      "source_commits": [],
       "exception_reason": null
     },
     {
@@ -2582,12 +2629,12 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorAlbumPhotos.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "7ebe71d011c02a1dc7cc49518bc3a97fc9bc0ea52f2ab59820eb8d19a1fce07c",
+      "source_sha256": "a1c93c1f6b5a51c276ea5f7745958e358ba91e29d6bd13d30682caafcf52032c",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          132
+          32
         ]
       ],
       "source_commits": [
@@ -2865,23 +2912,23 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/ui/MainActivity.kt",
       "module": "android",
       "change": "modified",
-      "source_sha256": "74b7252322bf55f904812dc4976e1baf09fda1294a68f6032329bef6d7ec4795",
+      "source_sha256": "3c80a0bf1164fb98a85a9eb5053648d15a6b915cca6fd1d5328cbaee7e150332",
       "line_policy": "cumulative-diff-executable",
       "candidate_line_ranges": [
         [
           30,
-          31
+          30
         ],
         [
-          48,
-          48
+          47,
+          47
         ],
         [
-          53,
-          57
+          52,
+          56
         ],
         [
-          88,
+          87,
           91
         ],
         [
@@ -2901,104 +2948,108 @@
           238
         ],
         [
+          261,
+          263
+        ],
+        [
           317,
-          317
+          320
         ],
         [
-          351,
-          355
+          323,
+          323
         ],
         [
-          365,
-          374
+          357,
+          361
         ],
         [
-          382,
-          382
+          371,
+          380
         ],
         [
-          395,
-          407
+          388,
+          388
         ],
         [
-          429,
-          429
+          401,
+          413
         ],
         [
-          438,
-          440
+          435,
+          435
         ],
         [
-          449,
-          450
+          444,
+          446
         ],
         [
-          454,
-          458
+          455,
+          456
         ],
         [
-          463,
-          463
+          460,
+          464
         ],
         [
-          468,
-          468
+          469,
+          469
         ],
         [
-          488,
-          488
+          474,
+          474
         ],
         [
-          540,
-          541
+          494,
+          494
         ],
         [
-          585,
-          588
+          546,
+          547
         ],
         [
-          698,
-          699
+          591,
+          594
         ],
         [
-          722,
-          736
+          704,
+          705
         ],
         [
-          803,
-          805
+          728,
+          742
         ],
         [
-          812,
-          812
+          815,
+          815
         ],
         [
-          817,
-          822
+          820,
+          825
         ],
         [
-          852,
-          852
-        ],
-        [
-          867,
-          867
+          855,
+          855
         ],
         [
           870,
-          870
+          871
         ],
         [
-          877,
-          877
+          874,
+          874
         ],
         [
-          898,
-          931
+          881,
+          881
         ],
         [
-          1084,
-          1093
+          902,
+          935
+        ],
+        [
+          1088,
+          1097
         ]
       ],
       "source_commits": [

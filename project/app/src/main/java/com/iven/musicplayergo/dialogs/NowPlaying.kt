@@ -15,13 +15,13 @@ import com.iven.musicplayergo.GoConstants
 import com.iven.musicplayergo.GoPreferences
 import com.iven.musicplayergo.R
 import com.iven.musicplayergo.covers.CoverTarget
-import com.iven.musicplayergo.covers.loadCover
+import com.iven.musicplayergo.photos.PhotoSourcesDialogFragment
+import com.iven.musicplayergo.photos.SongPhotoSlideshow
 import com.iven.musicplayergo.databinding.NowPlayingBinding
 import com.iven.musicplayergo.databinding.NowPlayingControlsBinding
 import com.iven.musicplayergo.databinding.NowPlayingCoverBinding
 import com.iven.musicplayergo.databinding.NowPlayingVolControlBinding
 import com.iven.musicplayergo.extensions.*
-import com.iven.musicplayergo.models.Music
 import com.iven.musicplayergo.player.MediaPlayerHolder
 import com.iven.musicplayergo.ui.MediaControlInterface
 import com.iven.musicplayergo.ui.UIControlInterface
@@ -39,8 +39,11 @@ class NowPlaying: BottomSheetDialogFragment() {
     private var _npExtControlsBinding: NowPlayingVolControlBinding? = null
 
     var onNowPlayingCancelled: (() -> Unit)? = null
+    internal val isEditingPhotos: Boolean get() = childFragmentManager.fragments.any {
+        it is androidx.fragment.app.DialogFragment && it.isAdded && !it.isRemoving
+    }
 
-    private var mAlbumIdNp : Long? = -1L
+    private var photos: SongPhotoSlideshow? = null
 
     private lateinit var mMediaControlInterface: MediaControlInterface
     private lateinit var mUIControlInterface: UIControlInterface
@@ -71,15 +74,34 @@ class NowPlaying: BottomSheetDialogFragment() {
     }
 
     override fun onDestroyView() {
+        photos?.close()
+        photos = null
         super.onDestroyView()
         onNowPlayingCancelled?.invoke()
         _nowPlayingBinding = null
+        _npCoverBinding = null
+        _npControlsBinding = null
+        _npExtControlsBinding = null
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         dialog?.disableShapeAnimation()
         setupView()
+        _npCoverBinding?.npCover?.let { cover ->
+            photos = SongPhotoSlideshow(cover, viewLifecycleOwner,
+                { mMediaPlayerHolder.currentSongFM ?: mMediaPlayerHolder.currentSong },
+                { mMediaPlayerHolder.playbackSnapshot()?.positionMs ?: 0 })
+            cover.contentDescription = getString(R.string.photo_player_edit)
+            cover.setOnClickListener {
+                val song = mMediaPlayerHolder.currentSongFM ?: mMediaPlayerHolder.currentSong
+                song?.id?.let { id ->
+                    if (!childFragmentManager.isStateSaved) PhotoSourcesDialogFragment.newInstance(
+                        CoverTarget.Track(id.toContentUri().toString()), song.title ?: song.displayName.orEmpty()
+                    ).show(childFragmentManager, "player-song-photos")
+                }
+            }
+        }
     }
 
     private fun setupView() {
@@ -117,7 +139,6 @@ class NowPlaying: BottomSheetDialogFragment() {
 
         with(mMediaPlayerHolder) {
             (currentSongFM ?: currentSong)?.let { song ->
-                loadNpCover(song)
                 _nowPlayingBinding?.npSeek?.text =
                     playerPosition.toLong().toFormattedDuration(isAlbum = false, isSeekBar = true)
                 _nowPlayingBinding?.npSeekBar?.progress = playerPosition
@@ -317,13 +338,8 @@ class NowPlaying: BottomSheetDialogFragment() {
         }
     }
 
-    private fun loadNpCover(selectedSong: Music) {
-        mAlbumIdNp = selectedSong.albumId
-        _npCoverBinding?.npCover?.loadCover(CoverTarget.Album(selectedSong.albumId ?: 0, selectedSong.artist, selectedSong.album))
-    }
-
     fun refreshCover() {
-        with(mMediaPlayerHolder) { (currentSongFM ?: currentSong)?.let(::loadNpCover) }
+        photos?.refresh()
     }
 
     private fun setRepeat() {
@@ -374,10 +390,6 @@ class NowPlaying: BottomSheetDialogFragment() {
         if (::mMediaControlInterface.isInitialized) {
             with(mMediaPlayerHolder) {
                 (currentSongFM ?: currentSong)?.let { song ->
-                    // load album cover
-                    if (mAlbumIdNp != song.albumId) {
-                        loadNpCover(song)
-                    }
                     // load album/song info
                     var songTitle = song.title
                     if (mGoPreferences.songsVisualization == GoConstants.FN) {

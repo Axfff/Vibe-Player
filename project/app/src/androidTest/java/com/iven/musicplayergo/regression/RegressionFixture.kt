@@ -47,7 +47,10 @@ import kotlin.math.sin
  * test. Audio is inserted through MediaStore, decoded by the production MediaPlayer and
  * removed by URI afterwards. No production lifecycle or playback callback is substituted.
  */
-class RegressionFixture private constructor(private val taggedAudio: Boolean) : AutoCloseable {
+class RegressionFixture private constructor(
+    private val taggedAudio: Boolean,
+    private val sharedAlbum: Boolean
+) : AutoCloseable {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     val context: Context = instrumentation.targetContext
     val preferences: GoPreferences get() = GoPreferences.getPrefsInstance()
@@ -292,14 +295,15 @@ class RegressionFixture private constructor(private val taggedAudio: Boolean) : 
     private fun fileName(label: String) = "${session}_$label.${if (taggedAudio) "mp3" else "wav"}"
 
     private fun insertAudio(label: String) {
+        val albumLabel = if (sharedAlbum && label == "B") "A" else label
         val values = ContentValues().apply {
             put(MediaStore.Audio.Media.DISPLAY_NAME, fileName(label))
             put(MediaStore.Audio.Media.MIME_TYPE, if (taggedAudio) "audio/mpeg" else "audio/wav")
             put(MediaStore.Audio.Media.TITLE, "Regression $label")
             put(MediaStore.Audio.Media.ARTIST, "Vibe regression fixtures")
-            put(MediaStore.Audio.Media.ALBUM, "$session album $label")
+            put(MediaStore.Audio.Media.ALBUM, "$session album $albumLabel")
             put(MediaStore.Audio.Media.IS_MUSIC, 1)
-            put(MediaStore.Audio.Media.RELATIVE_PATH, "Music/$session/$label/")
+            put(MediaStore.Audio.Media.RELATIVE_PATH, "Music/$session/$albumLabel/")
             put(MediaStore.Audio.Media.IS_PENDING, 1)
         }
         val uri = checkNotNull(context.contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values))
@@ -318,7 +322,7 @@ class RegressionFixture private constructor(private val taggedAudio: Boolean) : 
         values.clear()
         values.put(MediaStore.Audio.Media.TITLE, "Regression $label")
         values.put(MediaStore.Audio.Media.ARTIST, "Vibe regression fixtures")
-        values.put(MediaStore.Audio.Media.ALBUM, "$session album $label")
+        values.put(MediaStore.Audio.Media.ALBUM, "$session album $albumLabel")
         values.put(MediaStore.Audio.Media.IS_MUSIC, 1)
         context.contentResolver.update(uri, values, null, null)
     }
@@ -339,7 +343,8 @@ class RegressionFixture private constructor(private val taggedAudio: Boolean) : 
     companion object {
         const val TAG = "PlaylistRegression"
 
-        fun open(scanApplication: Application? = null, taggedAudio: Boolean = false): RegressionFixture = RegressionFixture(taggedAudio).also {
+        fun open(scanApplication: Application? = null, taggedAudio: Boolean = false,
+                 sharedAlbum: Boolean = false): RegressionFixture = RegressionFixture(taggedAudio, sharedAlbum).also {
             try {
                 it.initialize(scanApplication)
             } catch (failure: Throwable) {

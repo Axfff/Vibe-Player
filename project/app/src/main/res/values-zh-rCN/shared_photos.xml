@@ -1,0 +1,4 @@
+<resources>
+    <string name="photo_player_edit">歌曲与专辑照片 · 点击编辑</string>
+    <string name="photo_shared_help">这些歌曲照片也会显示在 Raptor Radio 中。播放页每 8 秒轮播歌曲和专辑照片，游戏按节点切换同一组照片。选图时音乐继续播放。</string>
+</resources>

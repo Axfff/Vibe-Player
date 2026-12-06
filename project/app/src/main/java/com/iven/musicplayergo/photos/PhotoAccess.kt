@@ -12,6 +12,8 @@ import java.io.File
 import java.security.MessageDigest
 
 object PhotoRepositories {
+    private val changes = java.util.concurrent.atomic.AtomicLong()
+    val revision: Long get() = changes.get()
     @Volatile private var instance: PhotoScopeRepository? = null
     fun get(context: Context): PhotoScopeRepository = instance ?: synchronized(this) {
         instance ?: PhotoScopeRepository(object : PhotoScopeStorage {
@@ -24,7 +26,7 @@ object PhotoRepositories {
                 try { stream.write(value.toByteArray(Charsets.UTF_8)); file.finishWrite(stream) }
                 catch (e: Exception) { file.failWrite(stream); throw e }
             }
-        }, { OnnxPhotoFeatureExtractor.clearCache() }).also { instance = it }
+        }, { OnnxPhotoFeatureExtractor.clearCache(); changes.incrementAndGet() }).also { instance = it }
     }
 }
 

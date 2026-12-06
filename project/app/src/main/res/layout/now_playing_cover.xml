@@ -20,7 +20,8 @@
             android:layout_width="@dimen/np_cover_base"
             android:layout_height="@dimen/np_cover_base"
             android:background="?attr/colorPrimary"
-            android:importantForAccessibility="no"
+            android:importantForAccessibility="yes"
+            android:contentDescription="@string/photo_player_edit"
             android:scaleType="centerInside"
             app:shapeAppearanceOverlay="@style/ImageView.Cover.Large"
             app:srcCompat="@drawable/ic_music_note_cover" />

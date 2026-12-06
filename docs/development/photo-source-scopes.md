@@ -31,3 +31,26 @@ JPEG/PNG/WebP only: bounded stream read <=20 MiB (also bounds unknown-length pro
 Known verification gaps must be read with the results document: comprehensive provider/offline behavior, rotation during confirmation, and target deletion racing external library changes are not implied by JVM tests. The [November 10 API 21/23 runtime checks](../testing/photo-atmosphere-and-review-2026-11-10.md#android-50-and-60-runtime-follow-up) verify normal model import, six-photo directory consent, actual inference, crop cancellation/save, ordinary document-picker fallback and full device-reboot persistence on isolated official x86_64 emulators. This is basic runtime evidence, not exhaustive legacy-device or provider coverage. Shared source removal is documented separately in the earlier device results.
 
 Student ID (CroissantXinny): 50027204
+
+## Shared player/game collection — 2026-12-07
+
+Decision: Now Playing, the mini-player and Raptor consume the same ordered union
+of song photos and album photos. Song photos come first, each scope's featured
+photo leads its group, and identical photo URIs occur once. The player advances
+every eight seconds of audio position (pause holds, seek follows); Raptor keeps
+its checkpoint progression, last-photo clamp and retry reset.
+
+Reason: selecting photos for a song should produce a consistent collection in
+both experiences without overwriting album or playlist ownership. The player
+cover opens the existing song selector and AI recommendation flow. The captured
+song remains the edit target even if the playlist advances; the system picker
+retains its parent sheet and does not stop playback.
+
+Action: [Issue #115 follow-up AC](https://github.com/Axfff/Vibe-Player/issues/115#issuecomment-7460518415).
+Owner: Shiyuan LIN (@CroissantXinny), user-directed and Codex-assisted.
+Verification: `SharedSongPhotosDeviceTest` covers real folder authorization,
+deduplication, natural rotation, pause/seek, featured ordering, same-album song
+changes, game/player source edits, legacy artwork and revoked/unavailable photos.
+Current execution and exact-SHA CI evidence belong to the follow-up PR; the
+historical Raptor override behavior above is superseded only for collection
+selection, with no persisted-data migration or new photo permission.

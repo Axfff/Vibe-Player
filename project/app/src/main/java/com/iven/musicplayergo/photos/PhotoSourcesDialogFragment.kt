@@ -73,6 +73,9 @@ class PhotoSourcesDialogFragment : DialogFragment() {
             textSize = 16f
         })
         fun button(label: String, action: () -> Unit) { layout.addView(Button(requireContext()).apply { text = label; setOnClickListener { action() } }) }
+        if (target is CoverTarget.Track) layout.addView(TextView(requireContext()).apply {
+            text = getString(R.string.photo_shared_help)
+        })
         button(getString(if (target is CoverTarget.Track) R.string.photo_recommend_song else R.string.photo_recommend_cover)) { recommend() }
         button(getString(if (target is CoverTarget.Track) R.string.photo_choose_song_photos else R.string.photo_choose_direct)) { if (target is CoverTarget.Track) addPhotos() else manualCover() }
         layout.addView(TextView(requireContext()).apply {
