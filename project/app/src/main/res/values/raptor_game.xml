@@ -16,7 +16,7 @@
     <string name="raptor_game_resume">Resume run</string>
     <string name="raptor_game_retry">Run again</string>
     <string name="raptor_mode_playback">Playback mode</string>
-    <string name="raptor_mode_game">Play mode</string>
+    <string name="raptor_mode_game">Play · Normal</string>
     <string name="raptor_mode_playback_button">Playback ▾</string>
     <string name="raptor_mode_game_button">Play mode ▾</string>
     <string name="raptor_game_auto_restart">Music continues\nRun resumes in %1$d s</string>
@@ -46,4 +46,17 @@
         <item name="colorSurface">#211A30</item>
         <item name="colorOnSurface">#F6F1FC</item>
     </style>
+    <string name="raptor_mode_normal">Play · Normal</string>
+    <string name="raptor_mode_challenge">Play · Challenge</string>
+    <string name="raptor_mode_challenge_button">Challenge ▾</string>
+    <string name="raptor_challenge_jump">Hold to jump</string>
+    <string name="raptor_challenge_guard">Guard</string>
+    <string name="raptor_challenge_rule_hp">Rule: HP ▾</string>
+    <string name="raptor_challenge_rule_score">Rule: Score ▾</string>
+    <string name="raptor_challenge_rule_title">Choose scoring rule</string>
+    <string name="raptor_challenge_intro">First 30 seconds · jump over cactus; guard against spikes</string>
+    <string name="raptor_challenge_no_beats">No usable beats detected. Choose another track.</string>
+    <string name="raptor_challenge_complete">Excerpt complete · Score %1$d</string>
+    <string name="raptor_challenge_failed">Run over · Score %1$d</string>
+    <string name="raptor_challenge_hp">Score %1$d · HP %2$d</string>
 </resources>

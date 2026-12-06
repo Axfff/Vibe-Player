@@ -56,6 +56,41 @@ class RaptorPlaybackTest {
     }
 
     @Test
+    fun failureFadePausesAndCancellationPreventsLatePause() = withGeneratedTrack { playback, uri ->
+        playback.prepare(uri, 2.0)
+        assertTrue(playback.play())
+        val effect = RaptorFailureEffect()
+        try {
+            effect.play(playback) { true }
+            delay(650)
+            val paused = playback.positionSeconds
+            delay(160)
+            assertEquals(paused, playback.positionSeconds, .04)
+            assertTrue(playback.play())
+            effect.play(playback) { true }
+            delay(100)
+            effect.cancel()
+            assertTrue(playback.play())
+            val restarted = playback.positionSeconds
+            delay(600)
+            assertTrue(playback.positionSeconds > restarted + .25)
+        } finally { effect.cancel() }
+    }
+
+    @Test
+    fun challengeExcerptStopsAtEndAndCanBeReplayed() = withGeneratedTrack { playback, uri ->
+        playback.prepare(uri, 0.6)
+        playback.singleExcerpt = true
+        assertTrue(playback.play())
+        await { playback.positionSeconds >= 0.6 }
+        delay(200)
+        assertEquals(0.6, playback.positionSeconds, 0.01)
+        playback.rewind()
+        assertTrue(playback.play())
+        await { playback.positionSeconds in 0.1..0.5 }
+    }
+
+    @Test
     fun longAudioLoopsInsideTheAnalyzedPrefix() = withGeneratedTrack { playback, uri ->
         playback.prepare(uri, 0.6)
         assertTrue(playback.play())

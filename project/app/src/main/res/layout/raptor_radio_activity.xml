@@ -210,7 +210,37 @@
                 android:text="@string/raptor_game_jump" />
         </LinearLayout>
 
+        <LinearLayout
+            android:id="@+id/raptor_challenge_controls"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/raptor_challenge_jump"
+                style="@style/Raptor.Control.Jump"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:text="@string/raptor_challenge_jump" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/raptor_challenge_guard"
+                style="@style/Raptor.Control"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:text="@string/raptor_challenge_guard" />
+        </LinearLayout>
+        <Button
+            android:id="@+id/raptor_challenge_rule"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:text="@string/raptor_challenge_rule_hp" />
+
         <TextView
+            android:id="@+id/raptor_game_hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"

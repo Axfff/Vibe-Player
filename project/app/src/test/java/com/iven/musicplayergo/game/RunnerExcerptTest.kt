@@ -16,6 +16,11 @@ class RunnerExcerptTest {
         assertEquals(listOf(0L, 1000L, 28900L), excerpt.obstacles.map { it.beatTimeMs })
     }
 
+    @Test fun denseBeatsAreThinnedWithoutInventingNewTimes() {
+        val excerpt = RunnerExcerpt.fromAnalysis(4.0, listOf(1.0, 1.3, 1.8, 2.1, 2.7), 1)!!
+        assertEquals(listOf(1000L, 1800L, 2700L), excerpt.obstacles.map { it.impactTimeMs })
+    }
+
     @Test fun shortTracksFinishAtTheirAnalyzedDuration() {
         val excerpt = RunnerExcerpt.fromAnalysis(3.0, listOf(1.0, 2.5, 3.0), 1)!!
         assertEquals(3000L, excerpt.durationMs)

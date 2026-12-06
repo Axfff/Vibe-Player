@@ -160,17 +160,18 @@ fun createRunnerObstacles(
         }
 }
 
-data class RunnerActionWindow(val jumpUntilMs: Long = 0, val guardUntilMs: Long = 0) {
+data class RunnerActionWindow(val jumpUntilMs: Long = 0, val guardUntilMs: Long = 0,
+                              val jumpFromMs: Long = 0, val guardFromMs: Long = 0) {
     fun jump(nowMs: Long, heldMs: Long, tuning: GameTuning = GameTuning()): RunnerActionWindow {
         val duration = if (heldMs >= tuning.runnerJumpLongMs) tuning.runnerJumpLongMs else tuning.runnerJumpShortMs
-        return copy(jumpUntilMs = maxOf(jumpUntilMs, nowMs + duration))
+        return copy(jumpFromMs = nowMs, jumpUntilMs = maxOf(jumpUntilMs, nowMs + duration))
     }
 
     fun guard(nowMs: Long, tuning: GameTuning = GameTuning()) =
-        copy(guardUntilMs = maxOf(guardUntilMs, nowMs + tuning.runnerGuardDurationMs))
+        copy(guardFromMs = nowMs, guardUntilMs = maxOf(guardUntilMs, nowMs + tuning.runnerGuardDurationMs))
 
-    fun isJumping(nowMs: Long) = nowMs < jumpUntilMs
-    fun isGuarding(nowMs: Long) = nowMs < guardUntilMs
+    fun isJumping(nowMs: Long) = nowMs >= jumpFromMs && nowMs < jumpUntilMs
+    fun isGuarding(nowMs: Long) = nowMs >= guardFromMs && nowMs < guardUntilMs
 }
 
 data class ObstacleCollisionState(val deflectedAtMs: Long? = null) {

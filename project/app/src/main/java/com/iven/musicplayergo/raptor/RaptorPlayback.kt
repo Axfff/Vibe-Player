@@ -40,6 +40,14 @@ internal class RaptorPlayback(
     private var nativeLoop = false
     private var excerptMs = 0
     private var hasFocus = false
+    private var finishedExcerpt = false
+    private var volumeFactor = 1f
+    var singleExcerpt = false
+        set(value) {
+            field = value
+            finishedExcerpt = false
+            readyPlayer?.isLooping = nativeLoop && !value
+        }
     var followsLibrary = false
         private set
 
@@ -79,6 +87,7 @@ internal class RaptorPlayback(
         get() {
             if (followsLibrary) return ((MediaPlayerHolder.getInstance().playbackSnapshot()?.positionMs ?: 0) % excerptMs) / 1000.0
             val current = readyPlayer ?: return 0.0
+            if (finishedExcerpt) return excerptMs / 1000.0
             if (seekingToStart) return 0.0
             return try {
                 current.currentPosition.coerceIn(0, excerptMs - 1) / 1000.0
@@ -138,7 +147,9 @@ internal class RaptorPlayback(
                 candidate.setOnPreparedListener { onPrepared(it, requestedMs) }
                 candidate.setOnSeekCompleteListener { onRewound(it) }
                 candidate.setOnCompletionListener {
-                    if (player === it && playbackRequested) seekToStart(it)
+                    if (player === it && playbackRequested) {
+                        if (singleExcerpt) finishExcerpt(it) else seekToStart(it)
+                    }
                 }
                 candidate.setOnErrorListener { sourcePlayer, what, extra ->
                     failed(sourcePlayer, IOException("Game audio playback failed ($what, $extra)"))
@@ -157,7 +168,7 @@ internal class RaptorPlayback(
             if (duration <= 0) throw IOException("Game audio has no playable duration")
             excerptMs = minOf(duration, requestedMs)
             nativeLoop = duration <= requestedMs
-            current.isLooping = nativeLoop
+            current.isLooping = nativeLoop && !singleExcerpt
             applyVolume(current)
             prepared = true
             val continuation = pendingPrepare
@@ -200,7 +211,7 @@ internal class RaptorPlayback(
 
     private fun startPlayer(current: MediaPlayer): Boolean = try {
         current.start()
-        if (!nativeLoop) checkLoopEnd(current)
+        if (!nativeLoop || singleExcerpt) checkLoopEnd(current)
         player === current
     } catch (error: IllegalStateException) {
         failed(current, error)
@@ -226,6 +237,7 @@ internal class RaptorPlayback(
     }
 
     fun rewind() {
+        finishedExcerpt = false
         readyPlayer?.let(::seekToStart)
     }
 
@@ -252,7 +264,7 @@ internal class RaptorPlayback(
         try {
             val remainingMs = excerptMs - current.currentPosition
             if (remainingMs <= 0) {
-                seekToStart(current)
+                if (singleExcerpt) finishExcerpt(current) else seekToStart(current)
             } else {
                 handler.postDelayed(loopCheck, remainingMs.coerceAtMost(100).toLong())
             }
@@ -261,8 +273,22 @@ internal class RaptorPlayback(
         }
     }
 
+    private fun finishExcerpt(current: MediaPlayer) {
+        if (player !== current || finishedExcerpt) return
+        finishedExcerpt = true
+        playbackRequested = false
+        handler.removeCallbacks(loopCheck)
+        try { if (current.isPlaying) current.pause() } catch (_: IllegalStateException) { }
+        abandonFocus()
+    }
+
+    fun setFade(factor: Float) {
+        volumeFactor = factor.coerceIn(0f, 1f)
+        readyPlayer?.let(::applyVolume)
+    }
+
     private fun applyVolume(current: MediaPlayer) {
-        val volume = if (muted) 0f else 0.78f
+        val volume = if (muted) 0f else 0.78f * volumeFactor
         current.setVolume(volume, volume)
     }
 
@@ -290,6 +316,8 @@ internal class RaptorPlayback(
         handler.removeCallbacks(loopCheck)
         playbackRequested = false
         seekingToStart = false
+        finishedExcerpt = false
+        volumeFactor = 1f
         prepared = false
         val current = player
         player = null

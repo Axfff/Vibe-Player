@@ -3,5 +3,6 @@
     <group android:checkableBehavior="single">
         <item android:id="@+id/raptor_mode_playback" android:title="@string/raptor_mode_playback" />
         <item android:id="@+id/raptor_mode_game" android:title="@string/raptor_mode_game" />
+        <item android:id="@+id/raptor_mode_challenge" android:title="@string/raptor_mode_challenge" />
     </group>
 </menu>
