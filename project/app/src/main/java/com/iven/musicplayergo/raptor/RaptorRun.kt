@@ -1,5 +1,8 @@
 package com.iven.musicplayergo.raptor
 
+import com.iven.musicplayergo.game.ChallengeRun
+import com.iven.musicplayergo.game.ObstacleType
+
 internal const val RAPTOR_WORLD_WIDTH = 480f
 internal const val RAPTOR_WORLD_HEIGHT = 222f
 internal const val RAPTOR_GROUND = 177f
@@ -33,7 +36,9 @@ internal class RaptorRun {
     var phase = RaptorPhase.READY
     val time: Float get() = elapsedSeconds.toFloat()
     val travel: Float get() = distanceTravelled.toFloat()
-    val score: Int get() = (distanceTravelled / 8).toInt()
+    val score: Int get() = challenge?.result?.score ?: (distanceTravelled / 8).toInt()
+    var challenge: ChallengeRun? = null
+        private set
 
     var clearedCheckpoints = 0
         private set
@@ -58,6 +63,7 @@ internal class RaptorRun {
     fun reset(beatCourse: RaptorBeatCourse? = null, playbackPosition: Double = 0.0) {
         require(playbackPosition.isFinite() && playbackPosition >= 0.0 &&
             (beatCourse == null || playbackPosition <= beatCourse.duration))
+        challenge = null
         course = beatCourse
         playbackOrigin = if (beatCourse == null) 0.0 else playbackPosition
         lastPosition = playbackOrigin
@@ -77,6 +83,30 @@ internal class RaptorRun {
             nextArrival = beatCourse.nextArrival(playbackOrigin + RaptorBeatCourse.OPENING_SECONDS) - playbackOrigin
             placeBeatObstacles(beatCourse)
         }
+    }
+
+    fun startChallenge(game: ChallengeRun) {
+        reset()
+        challenge = game
+        activeObstacles.clear()
+    }
+
+    fun updateChallenge(position: Double) {
+        val game = challenge ?: return
+        if (phase != RaptorPhase.RUNNING || !position.isFinite()) return
+        game.advance((position * 1000).toLong())
+        elapsedSeconds = position
+        distanceTravelled = distanceAt(position)
+        player.y = RAPTOR_GROUND - player.h - if (game.jumping) 35f else 0f
+        clearedCheckpoints = game.result.avoided
+        activeObstacles.clear()
+        game.visibleObstacles().forEach { obstacle ->
+            val remaining = (obstacle.impactTimeMs / 1000.0 - position).coerceAtLeast(0.0)
+            val x = player.x + remaining.toFloat() * 300f
+            val kind = if (obstacle.type == ObstacleType.CACTUS) "cactus" else "spike"
+            activeObstacles.add(RaptorObstacle(x, RAPTOR_GROUND - 28f, 25f, 28f, kind))
+        }
+        if (game.result.failed || game.completed) phase = RaptorPhase.OVER
     }
 
     fun jump(): Boolean {

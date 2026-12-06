@@ -62,6 +62,9 @@ class RaptorStageView @JvmOverloads constructor(
         drawGround(canvas, run.travel)
         run.obstacles.forEach { drawObstacle(canvas, it) }
         drawRaptor(canvas, run.player, run.travel, run.phase)
+        if (run.challenge?.guarding == true) {
+            fill(canvas, run.player.x + run.player.w + 2f, run.player.y - 3f, 4f, run.player.h + 6f, 0xFF88DDFF.toInt())
+        }
         canvas.restoreToCount(saved)
     }
 

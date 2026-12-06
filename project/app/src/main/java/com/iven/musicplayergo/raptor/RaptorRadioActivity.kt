@@ -8,10 +8,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.view.MotionEvent
 import android.view.KeyEvent
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -23,6 +25,9 @@ import com.iven.musicplayergo.R
 import com.iven.musicplayergo.analysis.RaptorTrackAnalyzer
 import com.iven.musicplayergo.databinding.RaptorRadioActivityBinding
 import com.iven.musicplayergo.extensions.toContentUri
+import com.iven.musicplayergo.game.ChallengeRun
+import com.iven.musicplayergo.game.RuleSet
+import com.iven.musicplayergo.game.RunnerExcerpt
 import com.iven.musicplayergo.player.MediaPlayerHolder
 import com.iven.musicplayergo.utils.SongNames
 import kotlinx.coroutines.CancellationException
@@ -40,6 +45,7 @@ class RaptorRadioActivity : AppCompatActivity() {
         val bpm: Int?,
         val timeline: RaptorTimeline,
         val course: RaptorBeatCourse?,
+        val excerpt: RunnerExcerpt?,
         val playback: RaptorPlayback,
         val albumName: String?
     )
@@ -48,6 +54,10 @@ class RaptorRadioActivity : AppCompatActivity() {
     private val analyzer by lazy { RaptorTrackAnalyzer(applicationContext) }
     private val preferences by lazy { getSharedPreferences("raptor_radio", MODE_PRIVATE) }
     private val run = RaptorRun()
+    private val failureEffect = RaptorFailureEffect()
+    private var challengeMode = false
+    private var challengeRule = RuleSet.HP
+    private var suppressJumpClick = false
     private val photoSession by lazy {
         RaptorPhotoSession(binding.raptorGamePhotos, lifecycleScope, ::updateControls) {
             run.phase == RaptorPhase.RUNNING
@@ -116,7 +126,9 @@ class RaptorRadioActivity : AppCompatActivity() {
                 binding.raptorGameStage.postOnAnimation(this)
                 return
             }
-            if (current.course != null) {
+            if (challengeMode) {
+                run.updateChallenge(position)
+            } else if (current.course != null) {
                 run.stepToPlayback(position)
             } else if (lastFrameNanos != 0L) {
                 run.step(((now - lastFrameNanos) / 1_000_000_000.0).toFloat())
@@ -128,7 +140,8 @@ class RaptorRadioActivity : AppCompatActivity() {
                     restartPending = true
                     restartSeconds = AUTO_RESTART_SECONDS
                     restartAtNanos = now + AUTO_RESTART_SECONDS * 1_000_000_000L
-                } else current.playback.pause()
+                } else if (challengeMode && run.challenge?.completed == true) current.playback.pause()
+                else failureEffect.play(current.playback) { muted }
                 saveBest()
                 updateControls()
             }
@@ -146,6 +159,8 @@ class RaptorRadioActivity : AppCompatActivity() {
         editingTrack = savedInstanceState?.getBoolean("editing_track") ?: false
         resumeAfterEdit = savedInstanceState?.getBoolean("resume_after_edit") ?: false
         playbackMode = preferences.getBoolean(KEY_PLAYBACK_MODE, true)
+        challengeMode = !playbackMode && (savedInstanceState?.getBoolean("challenge_mode") ?: false)
+        challengeRule = if (savedInstanceState?.getBoolean("challenge_score") == true) RuleSet.SCORE else RuleSet.HP
         updateModeLabel()
         renderBest()
         updateMute()
@@ -164,13 +179,25 @@ class RaptorRadioActivity : AppCompatActivity() {
                 binding.raptorGameStage.post { finishTrackEditIfClosed() }
             }
         }, false)
-        binding.raptorGameStage.setOnClickListener { jumpOrStart() }
+        binding.raptorGameStage.setOnClickListener { if (!challengeMode || run.phase != RaptorPhase.RUNNING) jumpOrStart() }
         binding.raptorGamePrimary.setOnClickListener { startRun() }
         binding.raptorGameJump.setOnClickListener { run.jump() }
+        binding.raptorChallengeJump.setOnTouchListener { view, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { challengeInput { jumpDown() }; true }
+                MotionEvent.ACTION_UP -> { challengeInput { jumpUp() }; suppressJumpClick = true; view.performClick(); suppressJumpClick = false; true }
+                MotionEvent.ACTION_CANCEL -> { challengeInput { jumpUp() }; true }
+                else -> true
+            }
+        }
+        binding.raptorChallengeJump.setOnClickListener { if (!suppressJumpClick) challengeInput { jumpDown(); jumpUp() } }
+        binding.raptorChallengeGuard.setOnClickListener { challengeInput { guard() } }
+        binding.raptorChallengeRule.setOnClickListener { showRuleDialog() }
         binding.raptorGamePause.setOnClickListener { pauseRun() }
         binding.raptorGameMute.setOnClickListener {
             muted = !muted
             track?.playback?.muted = muted
+            if (muted) failureEffect.silence()
             updateMute()
         }
         binding.raptorGameOpenAudio.setOnClickListener {
@@ -213,6 +240,7 @@ class RaptorRadioActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        failureEffect.cancel()
         resumeFollowing = followingLibrary && playbackMode && (run.phase == RaptorPhase.RUNNING || restartAtNanos != 0L)
         pauseRun(pauseAudio = !resumeFollowing && !(editingTrack && playbackMode))
         saveBest()
@@ -230,6 +258,8 @@ class RaptorRadioActivity : AppCompatActivity() {
             outState.putString(KEY_TITLE, selection.title)
             outState.putInt(KEY_BUTTON, selection.buttonId)
         }
+        outState.putBoolean("challenge_mode", challengeMode)
+        outState.putBoolean("challenge_score", challengeRule == RuleSet.SCORE)
         outState.putBoolean(KEY_MUTED, muted)
         outState.putBoolean(KEY_FOLLOW, followingLibrary)
         outState.putBoolean("editing_track", editingTrack)
@@ -238,6 +268,7 @@ class RaptorRadioActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        failureEffect.cancel()
         loadJob?.cancel()
         binding.raptorGameStage.removeCallbacks(frame)
         track?.playback?.close()
@@ -258,6 +289,7 @@ class RaptorRadioActivity : AppCompatActivity() {
 
     private fun selectTrack(selection: Selection, follow: Boolean = false, autoStart: Boolean = false) {
         if (followingLibrary == follow && (pendingSelection == selection || (pendingSelection == null && track?.selection == selection))) return
+        failureEffect.cancel()
         pauseRun(pauseAudio = !follow)
         followingLibrary = follow
         autoStartPending = autoStart
@@ -293,13 +325,14 @@ class RaptorRadioActivity : AppCompatActivity() {
                 track?.playback?.close()
                 playback.muted = muted
                 val course = RaptorBeatCourse.from(playback.excerptDurationSeconds, analysis.beats)
-                track = PreparedTrack(selection, title, analysis.bpm, RaptorTimeline(analysis), course, playback, albumName)
+                val excerpt = RunnerExcerpt.fromAnalysis(playback.excerptDurationSeconds, analysis.beats, selection.uri.toString().hashCode().toLong())
+                track = PreparedTrack(selection, title, analysis.bpm, RaptorTimeline(analysis), course, excerpt, playback, albumName)
                 binding.raptorGameChoicesPanel.isVisible = false
                 saveBest()
                 run.reset(course)
                 restartPending = false
                 restartAtNanos = 0L
-                showStatus(null)
+                showStatus(if (challengeMode && excerpt == null) R.string.raptor_challenge_no_beats else null)
                 if (follow && (Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled())) {
                     binding.raptorGameStage.alpha = .65f
                     binding.raptorGameStage.animate().alpha(1f).setDuration(180).start()
@@ -307,7 +340,12 @@ class RaptorRadioActivity : AppCompatActivity() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                if (loadRevision == revision) showStatus(R.string.raptor_game_load_error)
+                if (loadRevision == revision) {
+                    track?.playback?.close()
+                    track = null
+                    run.reset()
+                    showStatus(R.string.raptor_game_load_error)
+                }
             } finally {
                 if (track?.playback !== playback) playback.close()
                 if (loadRevision == revision) {
@@ -336,6 +374,13 @@ class RaptorRadioActivity : AppCompatActivity() {
         val current = track ?: return
         if (editingTrack || pendingSelection != null || photoSession.preparing || run.phase == RaptorPhase.RUNNING ||
             !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+        if (challengeMode && current.excerpt == null) {
+            showStatus(R.string.raptor_challenge_no_beats)
+            return
+        }
+        failureEffect.cancel()
+        current.playback.setFade(1f)
+        current.playback.singleExcerpt = challengeMode
         val resetAttempt = run.phase != RaptorPhase.PAUSED || restartPending
         val keepPosition = current.playback.followsLibrary || playbackMode && (restartPending || run.phase == RaptorPhase.OVER)
         if (resetAttempt && !keepPosition) current.playback.rewind()
@@ -345,7 +390,10 @@ class RaptorRadioActivity : AppCompatActivity() {
             return
         }
         if (track !== current) return
-        if (resetAttempt) run.reset(current.course, if (keepPosition) current.playback.positionSeconds else 0.0)
+        if (resetAttempt) {
+            if (challengeMode) run.startChallenge(ChallengeRun(current.excerpt!!, challengeRule))
+            else run.reset(current.course, if (keepPosition) current.playback.positionSeconds else 0.0)
+        }
         restartPending = false
         autoStartPending = false
         restartAtNanos = 0L
@@ -357,13 +405,24 @@ class RaptorRadioActivity : AppCompatActivity() {
         binding.raptorGameStage.postOnAnimation(frame)
     }
 
+    private inline fun challengeInput(action: ChallengeRun.() -> Unit) {
+        if (run.phase != RaptorPhase.RUNNING) return
+        val game = run.challenge ?: return
+        val position = track?.playback?.positionSeconds ?: return
+        game.advance((position * 1000).toLong())
+        if (!game.completed && !game.result.failed) game.action()
+    }
+
     private fun jumpOrStart() {
-        if (run.phase == RaptorPhase.RUNNING) run.jump() else startRun()
+        if (run.phase == RaptorPhase.RUNNING) {
+            if (challengeMode) challengeInput { jumpDown(); jumpUp() } else run.jump()
+        } else startRun()
     }
 
     private fun pauseRun(pauseAudio: Boolean = true) {
         if (run.phase != RaptorPhase.RUNNING && restartAtNanos == 0L) return
         restartAtNanos = 0L
+        run.challenge?.jumpUp()
         run.phase = RaptorPhase.PAUSED
         binding.raptorGameStage.removeCallbacks(frame)
         if (pauseAudio) track?.playback?.pause()
@@ -431,36 +490,66 @@ class RaptorRadioActivity : AppCompatActivity() {
         binding.raptorGameOverlay.isVisible = !running
         binding.raptorGamePause.isEnabled = running || restartAtNanos != 0L
         binding.raptorGameJump.isEnabled = running
-        binding.raptorGamePrimary.isEnabled = !running && pendingSelection == null && track != null && !photoSession.preparing
+        binding.raptorGameJump.isVisible = !challengeMode
+        binding.raptorChallengeControls.isVisible = challengeMode
+        binding.raptorChallengeRule.isVisible = challengeMode
+        binding.raptorChallengeRule.isEnabled = !running
+        binding.raptorChallengeJump.isEnabled = running
+        binding.raptorChallengeGuard.isEnabled = running
+        binding.raptorChallengeRule.setText(if (challengeRule == RuleSet.HP) R.string.raptor_challenge_rule_hp else R.string.raptor_challenge_rule_score)
+        binding.raptorGameHint.setText(if (challengeMode) R.string.raptor_challenge_intro else R.string.raptor_game_hint)
+        binding.raptorGamePrimary.isEnabled = !running && pendingSelection == null && track != null && (!challengeMode || track?.excerpt != null) && !photoSession.preparing
         val (message, action) = when (run.phase) {
             RaptorPhase.PAUSED -> R.string.raptor_game_paused to R.string.raptor_game_resume
             RaptorPhase.OVER -> R.string.raptor_game_over to R.string.raptor_game_retry
             RaptorPhase.READY, RaptorPhase.RUNNING -> R.string.raptor_game_ready to R.string.raptor_game_start
         }
-        binding.raptorGameMessage.text = if (restartAtNanos != 0L) getString(R.string.raptor_game_auto_restart, restartSeconds) else getString(message)
+        binding.raptorGameMessage.text = when {
+            restartAtNanos != 0L -> getString(R.string.raptor_game_auto_restart, restartSeconds)
+            challengeMode && run.phase == RaptorPhase.OVER -> getString(
+                if (run.challenge?.completed == true) R.string.raptor_challenge_complete else R.string.raptor_challenge_failed, run.score)
+            else -> getString(message)
+        }
         binding.raptorGamePrimary.setText(if (restartAtNanos != 0L) R.string.raptor_game_resume_now else action)
     }
 
     private fun showModeMenu() {
         PopupMenu(this, binding.raptorGameMode).apply {
             inflate(R.menu.raptor_modes)
-            menu.findItem(if (playbackMode) R.id.raptor_mode_playback else R.id.raptor_mode_game).isChecked = true
+            menu.findItem(if (playbackMode) R.id.raptor_mode_playback else if (challengeMode) R.id.raptor_mode_challenge else R.id.raptor_mode_game).isChecked = true
             setOnMenuItemClickListener { item ->
-                val selected = item.itemId == R.id.raptor_mode_playback
-                if (selected != playbackMode) {
-                    if (restartAtNanos != 0L) pauseRun()
-                    playbackMode = selected
-                    if (!playbackMode) autoStartPending = false
-                    if (playbackMode && !followingLibrary) library.playbackSnapshot()?.takeIf { it.playing && it.song.id != null }?.let {
-                        selectTrack(Selection(it.song.id!!.toContentUri(), it.song.title ?: it.song.displayName), follow = true, autoStart = true)
-                    }
-                    if (!playbackMode && restartPending) {
+                val newPlayback = item.itemId == R.id.raptor_mode_playback
+                val newChallenge = item.itemId == R.id.raptor_mode_challenge
+                if (newPlayback != playbackMode || newChallenge != challengeMode) {
+                    val preserveNormalRun = !challengeMode && !newChallenge && !followingLibrary
+                    failureEffect.cancel()
+                    if (!preserveNormalRun) pauseRun(pauseAudio = !followingLibrary)
+                    else if (restartAtNanos != 0L) pauseRun()
+                    playbackMode = newPlayback
+                    challengeMode = newChallenge
+                    autoStartPending = false
+                    if (!preserveNormalRun) {
+                        restartPending = false
+                        restartAtNanos = 0L
+                        run.reset(track?.course)
+                        displayedScore = -1
+                    } else if (!playbackMode && restartPending) {
                         restartPending = false
                         run.phase = RaptorPhase.OVER
                     }
                     preferences.edit().putBoolean(KEY_PLAYBACK_MODE, playbackMode).apply()
+                    if (!playbackMode && followingLibrary) {
+                        if (library.isPlaying) library.pauseMediaPlayer()
+                        track?.selection?.let { selectTrack(it, follow = false) }
+                    } else if (playbackMode && !followingLibrary) {
+                        library.playbackSnapshot()?.takeIf { it.playing && it.song.id != null }?.let {
+                            selectTrack(Selection(it.song.id!!.toContentUri(), it.song.title ?: it.song.displayName), follow = true, autoStart = true)
+                        }
+                    }
                     updateModeLabel()
                     updateControls()
+                    showStatus(if (challengeMode && track?.excerpt == null && pendingSelection == null) R.string.raptor_challenge_no_beats else null)
+                    renderFrame()
                 }
                 true
             }
@@ -468,8 +557,20 @@ class RaptorRadioActivity : AppCompatActivity() {
         }
     }
 
+    private fun showRuleDialog() {
+        failureEffect.cancel()
+        AlertDialog.Builder(this).setTitle(R.string.raptor_challenge_rule_title)
+            .setSingleChoiceItems(arrayOf("HP", "Score"), if (challengeRule == RuleSet.HP) 0 else 1) { dialog, which ->
+                challengeRule = if (which == 0) RuleSet.HP else RuleSet.SCORE
+                run.reset(track?.course)
+                updateControls()
+                renderFrame()
+                dialog.dismiss()
+            }.show()
+    }
+
     private fun updateModeLabel() {
-        binding.raptorGameMode.setText(if (playbackMode) R.string.raptor_mode_playback_button else R.string.raptor_mode_game_button)
+        binding.raptorGameMode.setText(if (playbackMode) R.string.raptor_mode_playback_button else if (challengeMode) R.string.raptor_mode_challenge_button else R.string.raptor_mode_game_button)
     }
 
     private fun renderFrame(seconds: Double = if (run.phase == RaptorPhase.READY) 0.0 else track?.playback?.positionSeconds ?: 0.0) {
@@ -479,9 +580,9 @@ class RaptorRadioActivity : AppCompatActivity() {
         if (foreground && pendingSelection == null) photoSession.update(run.clearedCheckpoints)
         binding.raptorGameStage.present(run,
             if (run.phase == RaptorPhase.RUNNING && motionEnabled) signal else signal.copy(pulse = 0f))
-        if (displayedScore != run.score) {
+        if (displayedScore != run.score || challengeMode) {
             displayedScore = run.score
-            binding.raptorGameScore.text = getString(R.string.raptor_game_score, run.score)
+            binding.raptorGameScore.text = if (challengeMode && challengeRule == RuleSet.HP && run.challenge != null) getString(R.string.raptor_challenge_hp, run.score, run.challenge!!.result.hp) else getString(R.string.raptor_game_score, run.score)
         }
         if (displayedTheme != signal.theme) {
             displayedTheme = signal.theme

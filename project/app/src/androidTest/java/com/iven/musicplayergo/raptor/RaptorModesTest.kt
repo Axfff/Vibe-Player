@@ -104,8 +104,9 @@ class RaptorModesTest {
         mode(s, R.string.raptor_mode_game)
         s.onFrame { it.findViewById<View>(R.id.raptor_game_primary).performClick() }
         await(s, "game-mode collision") { run(it).phase == RaptorPhase.OVER }
+        await(s, "failure fade pauses the soundtrack") { !player(it).isPlaying }
         var stoppedAt = 0
-        s.onFrame { assertFalse(player(it).isPlaying); stoppedAt = player(it).currentPosition }
+        s.onFrame { stoppedAt = player(it).currentPosition }
         SystemClock.sleep(3300)
         s.onFrame {
             assertEquals(RaptorPhase.OVER, run(it).phase)
@@ -114,6 +115,7 @@ class RaptorModesTest {
             assertEquals(0, run(it).score)
         }
         mode(s, R.string.raptor_mode_playback)
+        s.onFrame { it.findViewById<View>(R.id.raptor_game_primary).performClick() }
         await(s, "playback-mode collision") { run(it).phase == RaptorPhase.OVER }
         s.onFrame { it.findViewById<View>(R.id.raptor_game_pause).performClick() }
         SystemClock.sleep(3300)
