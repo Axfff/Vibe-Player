@@ -25,7 +25,6 @@ import com.iven.musicplayergo.preferences.SettingsFragment
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.concurrent.atomic.AtomicBoolean
 
 /** Reproductions of PR #3's search-refresh and playlist presentation review findings. */
 @RunWith(AndroidJUnit4::class)
@@ -101,22 +100,17 @@ class PlaylistPresentationRegressionTest {
             }
             f.playPlaylist(playlist.id)
             f.expectPlaying("C")
-            val seekCompleted = AtomicBoolean(false)
-            f.onMain {
-                f.player.setOnSeekCompleteListener { player ->
-                    player.setOnSeekCompleteListener(null)
-                    seekCompleted.set(true)
+            // This is a display-setting test, so reach a meaningful playback position
+            // naturally. A setup seek can report its target before AudioTrack settles,
+            // making decoder clock correction look like a setting-triggered rewind.
+            f.await("five seconds of natural playback", 15_000) {
+                f.onMain {
+                    assertEquals(actualTracks.getValue("C").id, f.holder.currentSong?.id)
+                    assertTrue(f.player.isPlaying)
+                    f.player.currentPosition >= 5_000
                 }
-                f.player.seekTo(5_000)
             }
-            // getCurrentPosition can expose the requested position before the
-            // asynchronous decoder seek has completed. Checkpoints need settled audio.
-            f.await("playlist seek callback") { seekCompleted.get() }
-            val settledPosition = f.onMain { f.player.currentPosition }
-            assertTrue("playlist seeks away from zero", settledPosition >= 4_800)
-            f.await("decoded audio advances after seek") { f.onMain { f.player.currentPosition >= settledPosition + 100 } }
-            // Emulator AudioTrack may correct its clock after onSeekComplete and
-            // the first advancing sample. Establish a stable pre-action clock;
+            // Establish a stable pre-action clock;
             // the strict position/identity assertions around each UI action stay unchanged.
             var clockAnchor = checkpoint(f)
             var previousPosition = clockAnchor.position

@@ -50,7 +50,11 @@ class RaptorRadioActivityTest {
                     val obstacle = run.obstacles.firstOrNull { !it.cleared }
                     // Use the measured arrival, as in the simulation test, rather than a pixel
                     // threshold sampled only when the integer score happens to change.
-                    if (!jumped && obstacle != null && obstacle.arrivalSeconds - run.time <= .37) {
+                    // An audio clock reanchor can land the dinosaur and replace the
+                    // upcoming obstacle. Follow the live run instead of treating an
+                    // earlier click as proof that this obstacle is already being jumped.
+                    if (!clearedFirstObstacle && run.jumpsUsed == 0 && obstacle != null &&
+                        obstacle.arrivalSeconds - run.time <= .37) {
                         val jump = activity.findViewById<View>(R.id.raptor_game_jump)
                         jumped = jump.isEnabled && jump.performClick()
                     }
@@ -63,6 +67,11 @@ class RaptorRadioActivityTest {
             }
 
             await(scenario, "the first obstacle was cleared and the run was paused") {
+                val run = it.findViewById<RaptorStageView>(R.id.raptor_game_stage).run
+                assertNotEquals("Premature collision: time=${run.time}, jumped=$jumped, " +
+                    "jumpsUsed=${run.jumpsUsed}, checkpoints=${run.clearedCheckpoints}, " +
+                    "arrival=${run.obstacles.firstOrNull { obstacle -> !obstacle.cleared }?.arrivalSeconds}",
+                    RaptorPhase.OVER, run.phase)
                 clearedFirstObstacle && it.readyToClick(R.id.raptor_game_primary) &&
                     it.label(R.id.raptor_game_primary) == it.getString(R.string.raptor_game_resume)
             }
