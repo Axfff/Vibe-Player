@@ -63,21 +63,32 @@ class RaptorPhotoActionsDeviceTest {
             clickable = node?.takeIf { it.isClickable && it.isEnabled }
             val consent = Rect()
             nodes.firstOrNull { it.text?.toString() in listOf("USE THIS FOLDER", "使用此文件夹") }?.getBoundsInScreen(consent)
-            if (node != null && node.isVisibleToUser && !bounds.isEmpty && (!scroll || consent.isEmpty || bounds.bottom < consent.top)) true
+            val directory = nodes.firstOrNull { it.viewIdResourceName?.endsWith("/dir_list") == true }
+            val viewport = Rect().also { directory?.getBoundsInScreen(it) }
+            if (node != null && node.isVisibleToUser && !bounds.isEmpty && (!scroll ||
+                    (!viewport.isEmpty && bounds.top >= viewport.top && !consent.isEmpty && bounds.bottom < consent.top))) true
             else {
                 // DocumentsUI also has a scrollable breadcrumb/header. Scroll the
                 // directory list itself when accumulated folders move ours offscreen.
-                if (scroll) nodes.firstOrNull { it.isScrollable && it.viewIdResourceName?.endsWith("/dir_list") == true }
-                    ?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+                if (scroll) {
+                    val direction = if (node != null && bounds.top < viewport.top)
+                        android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+                    else android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
+                    directory?.performAction(direction)
+                    ins.uiAutomation.waitForIdle(300, 5000)
+                }
                 false
             }
         }
-        if (clickable?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK) != true) {
+        if (scroll || clickable?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK) != true) {
             ins.uiAutomation.executeShellCommand("input tap ${bounds.centerX()} ${bounds.centerY()}").use {
                 android.os.ParcelFileDescriptor.AutoCloseInputStream(it).use { stream -> stream.readBytes() }
             }
         }
         ins.uiAutomation.waitForIdle(200, 5000)
+        if (scroll) await("owned folder opened before requesting consent", 10000) {
+            PhotoSystemUi.nodes().any { it.text?.toString() == label && it.viewIdResourceName != "android:id/title" }
+        }
     }
     private fun shot(name: String) {
         SystemClock.sleep(150)
