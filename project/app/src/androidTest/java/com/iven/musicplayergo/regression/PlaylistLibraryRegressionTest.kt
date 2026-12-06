@@ -21,6 +21,7 @@ import com.iven.musicplayergo.GoConstants
 import com.iven.musicplayergo.R
 import com.iven.musicplayergo.dialogs.NowPlaying
 import com.iven.musicplayergo.dialogs.RecyclerSheet
+import com.iven.musicplayergo.extensions.toSongCount
 import com.iven.musicplayergo.fragments.DetailsFragment
 import com.iven.musicplayergo.playlists.PlaylistNameDialogFragment
 import com.iven.musicplayergo.playlists.PlaylistResult
@@ -79,7 +80,7 @@ class PlaylistLibraryRegressionTest {
                     val root = oldDetail.requireView()
                     assertEquals(0, root.findViewById<RecyclerView>(R.id.songs_rv).adapter!!.itemCount)
                     val toolbar = root.findViewById<Toolbar>(R.id.details_toolbar)
-                    assertEquals(f.context.getString(R.string.folder_info, 0), toolbar.subtitle.toString())
+                    assertEquals(f.context.resources.toSongCount(0), toolbar.subtitle.toString())
                     assertEquals("Stale source must not retain menu actions", 0, toolbar.menu.size())
                 }
                 f.record("RG04-$source-refresh-${iteration + 1}-${if (allAudio) "empty" else "missing"}")
@@ -292,6 +293,8 @@ class PlaylistLibraryRegressionTest {
             clickActivityRecyclerRow(f, R.id.all_music_rv, 0)
             f.expectPlaying("A")
             f.onActivity { it.onAddToQueue(f.tracks.getValue("C")) }
+            // The Queue button shares the 500 ms debounce with the Now Playing entry clicked above.
+            SystemClock.sleep(550)
             clickActivity(f, R.id.queue_button)
             f.await("ordinary Queue sheet") { f.onMain { recyclerSheet(f)?.sheetType == RecyclerSheet.QUEUE_TYPE } }
             f.onMain { assertEquals(1, recyclerSheet(f)!!.requireView().findViewById<RecyclerView>(R.id.modal_rv).adapter!!.itemCount) }

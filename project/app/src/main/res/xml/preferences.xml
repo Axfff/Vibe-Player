@@ -134,7 +134,7 @@
             app:title="@string/notification_actions_pref_title" />
 
         <ListPreference
-            android:defaultValue="1"
+            android:defaultValue="0"
             app:dialogTitle="@string/song_visual_pref_title"
             app:entries="@array/songVisualizationArray"
             app:entryValues="@array/songVisualizationEntryArray"

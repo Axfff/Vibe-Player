@@ -2,4 +2,5 @@
 <resources>
     <bool name="is_light_system_bars">true</bool>
     <bool name="is_playback_speed_pref">false</bool>
+    <bool name="show_tab_labels">true</bool>
 </resources>

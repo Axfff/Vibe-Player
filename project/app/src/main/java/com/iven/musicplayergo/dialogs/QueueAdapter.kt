@@ -56,7 +56,7 @@ class QueueAdapter : RecyclerView.Adapter<QueueAdapter.QueueHolder>() {
                     context.getString(R.string.artist_and_album, song.artist, song.album)
 
                 title.setTextColor(if (isCurrentIndex(absoluteAdapterPosition)){
-                    Theming.resolveThemeColor(context.resources)
+                    Theming.resolveAccentTextColor(context)
                 } else {
                     Theming.resolveColorAttr(context, android.R.attr.textColorPrimary)
                 })

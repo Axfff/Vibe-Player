@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Soft pill behind the selected tab; TabLayout tints it with a translucent accent. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:bottom="4dp"
-        android:gravity="center"
-        android:left="16dp"
-        android:right="16dp">
+        android:bottom="6dp"
+        android:left="10dp"
+        android:right="10dp"
+        android:top="6dp">
         <shape android:shape="rectangle">
-            <solid android:color="?attr/colorPrimary" />
-            <corners android:radius="4dp" />
-            <size android:height="3dp" />
+            <solid android:color="@android:color/white" />
+            <corners android:radius="16dp" />
         </shape>
     </item>
 </layer-list>

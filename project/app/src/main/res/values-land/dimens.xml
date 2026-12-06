@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Landscape has little vertical room, so list rows are denser. -->
+    <dimen name="list_item_min_height">60dp</dimen>
+    <dimen name="list_item_padding_vertical">8dp</dimen>
+</resources>

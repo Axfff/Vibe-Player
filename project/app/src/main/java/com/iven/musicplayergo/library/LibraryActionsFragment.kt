@@ -5,8 +5,6 @@ import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
-import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
@@ -33,7 +31,6 @@ class LibraryActionsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        arrangeActionButtons()
         val owner = ViewModelProvider(requireActivity())
         music = owner[MusicViewModel::class.java]
         scanner = owner[LibraryScanViewModel::class.java]
@@ -54,30 +51,6 @@ class LibraryActionsFragment : Fragment() {
         }
         scanner.state.observe(viewLifecycleOwner) { renderAndRefresh() }
         music.playlistLibraryState.observe(viewLifecycleOwner) { renderAndRefresh() }
-    }
-
-    private fun arrangeActionButtons() {
-        val views = binding ?: return
-        val configuration = resources.configuration
-        if (configuration.screenWidthDp >= 600) {
-            views.libraryFeedbackRow.orientation = LinearLayout.HORIZONTAL
-            views.libraryScanStatus.layoutParams = (views.libraryScanStatus.layoutParams as LinearLayout.LayoutParams).apply {
-                width = 0
-                weight = 1f
-            }
-        }
-        if (configuration.fontScale >= 1.3f && configuration.screenWidthDp < 600) {
-            listOf(views.libraryActionButtons, views.libraryDemoButtons).forEach { row ->
-                row.orientation = LinearLayout.VERTICAL
-                row.children.forEach { button ->
-                    button.layoutParams = (button.layoutParams as LinearLayout.LayoutParams).apply {
-                        width = ViewGroup.LayoutParams.MATCH_PARENT
-                        weight = 0f
-                        marginStart = 0
-                    }
-                }
-            }
-        }
     }
 
     private fun renderAndRefresh() {
