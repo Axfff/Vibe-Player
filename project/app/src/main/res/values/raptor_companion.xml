@@ -1,0 +1,11 @@
+<resources>
+    <item type="id" name="raptor_companion_enabled" />
+    <item type="id" name="raptor_companion_alternate" />
+    <string name="raptor_companion_title">Music companion</string>
+    <string name="raptor_companion_enable">Enable chibi companion</string>
+    <string name="raptor_companion_summary">Your little dinosaur moves with the music in Raptor Radio. It fills the album frame without photos, or joins your photos in the corner.</string>
+    <string name="raptor_companion_alternate">Alternate photos and companion</string>
+    <string name="raptor_companion_alternate_summary">Show the photo for 8 seconds, then the companion for 4. Photo progress stays unchanged. With system animations off, use the corner instead.</string>
+    <string name="raptor_companion_record">New best! Well played!</string>
+    <string name="raptor_companion_encourage">Let’s try again!</string>
+</resources>

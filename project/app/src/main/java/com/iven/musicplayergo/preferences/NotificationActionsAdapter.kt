@@ -49,6 +49,8 @@ class NotificationActionsAdapter(initialActions: NotificationAction) :
                     Theming.getNotificationActionIcon(mActions[absoluteAdapterPosition].second, isNotification = false)
                 )
                 radio.isChecked = selectedActions == mActions[absoluteAdapterPosition]
+                // The row's description hides the radio button's own state from screen readers.
+                root.isSelected = radio.isChecked
 
                 root.contentDescription = context.getString(Theming.getNotificationActionTitle(mActions[absoluteAdapterPosition].first))
 

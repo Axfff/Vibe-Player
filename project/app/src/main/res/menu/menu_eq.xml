@@ -5,7 +5,7 @@
     <item
         android:id="@+id/equalizerSwitch"
         android:title="@string/equalizer"
-        app:actionViewClass="com.google.android.material.switchmaterial.SwitchMaterial"
+        app:actionLayout="@layout/eq_switch"
         app:showAsAction="always"
         tools:ignore="AlwaysShowAction" />
 </menu>

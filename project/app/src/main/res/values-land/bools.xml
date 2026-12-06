@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The landscape tab strip shares one row with the mini player, so tabs stay icon-only. -->
+    <bool name="show_tab_labels">false</bool>
+</resources>

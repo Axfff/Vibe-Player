@@ -3,6 +3,7 @@ package com.iven.musicplayergo.regression
 import android.app.UiAutomation
 import android.content.res.Configuration
 import android.os.SystemClock
+import android.util.Log
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -246,7 +247,9 @@ class PlaylistPlaybackRegressionTest {
     private data class PlaybackCheckpoint(val position: Int, val elapsedRealtime: Long)
 
     private fun playbackCheckpoint(f: RegressionFixture): PlaybackCheckpoint = f.onMain {
-        PlaybackCheckpoint(f.player.currentPosition, SystemClock.elapsedRealtime())
+        PlaybackCheckpoint(f.player.currentPosition, SystemClock.elapsedRealtime()).also {
+            Log.i("PlaylistRegression", "RG03 checkpoint: $it")
+        }
     }
 
     private fun assertPlayingPreserved(f: RegressionFixture, player: Any, before: PlaybackCheckpoint) {
@@ -255,7 +258,12 @@ class PlaylistPlaybackRegressionTest {
             assertSame("Rebinding retains the prepared Android MediaPlayer", player, f.player)
             val position = f.player.currentPosition
             val elapsed = SystemClock.elapsedRealtime() - before.elapsedRealtime
-            assertTrue("Lifecycle changes must not rewind playback", position >= before.position - 300)
+            val diagnostic = "before=${before.position}, after=$position, elapsed=$elapsed"
+            Log.i("PlaylistRegression", "RG03 preserved: $diagnostic")
+            assertTrue(
+                "Lifecycle changes must not rewind playback: $diagnostic",
+                position >= before.position - 300
+            )
             assertTrue(
                 "Lifecycle changes must not jump forward: before=${before.position}, " +
                     "after=$position, elapsed=$elapsed",

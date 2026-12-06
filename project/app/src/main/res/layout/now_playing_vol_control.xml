@@ -2,24 +2,30 @@
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.RelativeLayout"
     tools:showIn="@layout/now_playing">
 
     <LinearLayout
         android:id="@+id/np_volume_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
+        android:layout_below="@id/np_actions"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="24dp"
         android:gravity="center"
-        android:orientation="horizontal"
-        android:paddingBottom="24dp">
+        android:minHeight="48dp"
+        android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/np_volume_value"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Overline"
-            android:textColor="@color/widgets_color" />
+        <ImageButton
+            android:id="@+id/np_volume"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:background="@android:color/transparent"
+            android:clickable="false"
+            android:focusable="false"
+            android:importantForAccessibility="no"
+            app:srcCompat="@drawable/ic_volume_up" />
 
         <!-- VOLUME SEEKBAR-->
         <SeekBar
@@ -28,20 +34,21 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:clickable="true"
+            android:contentDescription="@string/precise_volume_pref_title"
             android:focusable="true"
             android:max="100"
+            android:minHeight="48dp"
             android:progressTint="@color/widgets_color"
             android:splitTrack="false"
             android:thumbTint="@color/widgets_color" />
 
-        <ImageButton
-            android:id="@+id/np_volume"
+        <TextView
+            android:id="@+id/np_volume_value"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@android:color/transparent"
-            android:clickable="false"
-            android:contentDescription="@string/precise_volume_pref_title"
-            android:focusable="false"
-            app:srcCompat="@drawable/ic_volume_up" />
+            android:minWidth="28dp"
+            android:textAlignment="viewEnd"
+            android:textAppearance="@style/TextAppearance.Vibe.Meta"
+            android:textColor="@color/widgets_color" />
     </LinearLayout>
 </merge>

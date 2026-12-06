@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spoken labels for icon-only controls -->
+    <string name="content_fast_rewind">Rewind</string>
+    <string name="content_fast_forward">Fast forward</string>
+    <string name="content_close_app">Close app</string>
+    <string name="content_eq_band_1">Band 1, lowest frequency</string>
+    <string name="content_eq_band_2">Band 2</string>
+    <string name="content_eq_band_3">Band 3</string>
+    <string name="content_eq_band_4">Band 4</string>
+    <string name="content_eq_band_5">Band 5</string>
+    <string name="content_seek_position">Playback position</string>
+</resources>

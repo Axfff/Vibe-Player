@@ -1,0 +1,18 @@
+Vibe-Player optional photo recommendation models
+
+Music feature extractor: Discogs-EffNet, Music Technology Group, Universitat Pompeu Fabra.
+Music mood/theme classifier: MTG-Jamendo mood/theme (Discogs-EffNet), Music Technology Group, Universitat Pompeu Fabra.
+Source: https://essentia.upf.edu/models/
+License: Creative Commons Attribution-NonCommercial-ShareAlike 4.0.
+License text: CC-BY-NC-SA-4.0.txt in this directory.
+These two ONNX files are supplied without modifications. Offline demo redistribution is for noncommercial educational use.
+
+Photo atmosphere model: TinyCLIP ViT-40M/32 Text-19M LAION400M, Kan Wu and the TinyCLIP authors / Microsoft.
+Source checkpoint: https://huggingface.co/wkcn/TinyCLIP-ViT-40M-32-Text-19M-LAION400M
+Source revision: 95ec8197b3f2fe7f747865c61ca556cf0768b2f7
+MIT license: LICENSE-TinyCLIP.txt in this directory.
+Modified by this project: export the image tower and fixed scene/atmosphere text prototypes into ONNX.
+Exporter and input manifest: https://github.com/Axfff/Vibe-Player/tree/main/scripts/photo-model
+Artifact: tinyclip-atmospheres-v4.onnx, SHA-256 c6811b6a8127a3091e2fc21e0a5b48f0234de40afa30472028b15ab215092dd9.
+
+ONNX Runtime is the inference runtime, not one of the downloaded model weight files.

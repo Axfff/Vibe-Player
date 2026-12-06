@@ -5,9 +5,9 @@
     android:id="@+id/accent"
     android:layout_width="@dimen/accent_dim"
     android:layout_height="@dimen/accent_dim"
-    android:layout_marginStart="8dp"
-    android:layout_marginTop="16dp"
-    android:layout_marginEnd="8dp"
-    android:layout_marginBottom="16dp"
+    android:layout_marginStart="4dp"
+    android:layout_marginTop="12dp"
+    android:layout_marginEnd="4dp"
+    android:layout_marginBottom="12dp"
     app:cardCornerRadius="@dimen/accent_radius"
     tools:ignore="ContentDescription" />

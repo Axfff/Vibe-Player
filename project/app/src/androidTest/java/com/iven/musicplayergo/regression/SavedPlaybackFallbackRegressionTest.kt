@@ -57,15 +57,30 @@ class SavedPlaybackFallbackRegressionTest {
             f.preferences.isQueue = null
             f.tracks.keys.forEach(f::deleteAudio)
 
-            try {
-                scan(f) { model ->
-                    assertTrue(model.deviceMusicFiltered!!.isEmpty())
-                    assertNull(f.preferences.latestPlayedSong)
-                }
-            } finally {
-                // The fixture's separate Activity still holds its pre-scan restore flag.
-                // Restore its preference only after assertions so it can shut down safely.
-                f.preferences.latestPlayedSong = saved
+            scan(f) { model ->
+                assertTrue(model.deviceMusicFiltered!!.isEmpty())
+                assertNull(f.preferences.latestPlayedSong)
+                assertEquals(f.holder.currentSong?.startFrom ?: 0, f.holder.playerPosition)
+            }
+            // Closing the real bound service must also tolerate the cleared history.
+        }
+    }
+
+    @Test fun clearedHistoryKeepsTheRestoredSongsPositionWithoutPreparingPlayback() {
+        RegressionFixture.open().use { f ->
+            f.onMain {
+                val restored = f.tracks.getValue("A").copy(startFrom = 7_000)
+                f.holder.currentSong = restored
+                f.holder.isSongFromPrefs = true
+                f.preferences.latestPlayedSong = restored
+                assertEquals(7_000, f.holder.playerPosition)
+
+                f.preferences.latestPlayedSong = null
+                assertEquals("Removing history cannot invalidate the restored session",
+                    7_000, f.holder.playerPosition)
+                f.holder.currentSong = null
+                assertEquals("An empty restored session starts at zero", 0, f.holder.playerPosition)
+                f.holder.currentSong = restored
             }
         }
     }
