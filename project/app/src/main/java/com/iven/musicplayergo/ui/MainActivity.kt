@@ -82,6 +82,7 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
     private var isLibraryUiInitialized = false
     private var isLibraryObserved = false
     private var pendingPlaylist: List<Music>? = null
+    private var songNameRevision = -1L
 
     // Queue dialog
     private var mQueueDialog: RecyclerSheet? = null
@@ -218,6 +219,11 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
 
     override fun onResume() {
         super.onResume()
+        val revision = SongNames.revision(this)
+        if (songNameRevision != revision) {
+            songNameRevision = revision
+            if (isLibraryObserved) mMusicViewModel.refreshPlaylistLibrary()
+        }
         if (mMediaPlayerHolder.isMediaPlayer && !mMediaPlayerHolder.isSongFromPrefs) {
             mMediaPlayerHolder.onRestartSeekBarCallback()
         }

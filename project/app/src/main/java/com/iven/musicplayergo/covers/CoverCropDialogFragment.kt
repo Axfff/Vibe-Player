@@ -150,6 +150,7 @@ class CoverCropDialogFragment : DialogFragment() {
             requireArguments().getString(TITLE)
         )
         PLAYLIST -> requireArguments().getString(ID)?.let(CoverTarget::Playlist)
+        "track" -> requireArguments().getString(ID)?.let(CoverTarget::Track)
         else -> null
     }
 
@@ -193,8 +194,12 @@ class CoverCropDialogFragment : DialogFragment() {
         fun forPlaylist(id: String) = CoverCropDialogFragment().apply {
             arguments = bundleOf(TYPE to PLAYLIST, ID to id)
         }
+        fun forTrack(uri: String) = CoverCropDialogFragment().apply {
+            arguments = bundleOf(TYPE to "track", ID to uri)
+        }
         fun forCandidate(target: CoverTarget, uri: String, request: PhotoRequest, fingerprint: String): CoverCropDialogFragment {
             val dialog = when (target) {
+                is CoverTarget.Track -> forTrack(target.uri)
                 is CoverTarget.Playlist -> forPlaylist(target.playlistId)
                 is CoverTarget.Album -> forAlbum(target.albumId, target.artistSnapshot, target.albumTitleSnapshot)
             }

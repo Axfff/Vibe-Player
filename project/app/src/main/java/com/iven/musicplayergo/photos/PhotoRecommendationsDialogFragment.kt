@@ -31,18 +31,27 @@ class PhotoRecommendationsDialogFragment : DialogFragment() {
     private var modelSetupButton: Button? = null
     private var job: Job? = null
     private var representative: Long? = null
+    private var setupRequested = false
+    private var recommendAfterSetup = false
     private val viewModel by lazy { ViewModelProvider(requireActivity())[MusicViewModel::class.java] }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState); representative = savedInstanceState?.getLong("representative")?.takeIf { it > 0 }
+        setupRequested = savedInstanceState?.getBoolean("setup_requested") ?: false
+        recommendAfterSetup = savedInstanceState?.getBoolean("recommend_after_setup") ?: false
         parentFragmentManager.setFragmentResultListener("photo-models-updated", this) { _, _ -> checkModels() }
     }
-    override fun onSaveInstanceState(outState: Bundle) { representative?.let { outState.putLong("representative", it) }; super.onSaveInstanceState(outState) }
+    override fun onSaveInstanceState(outState: Bundle) {
+        representative?.let { outState.putLong("representative", it) }
+        outState.putBoolean("setup_requested", setupRequested)
+        outState.putBoolean("recommend_after_setup", recommendAfterSetup)
+        super.onSaveInstanceState(outState)
+    }
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val layout = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(24,16,24,16) }
-        status = TextView(requireContext()).also { it.text = "选一首歌，为它搭配封面。也可以自己选择喜欢的氛围。"; layout.addView(it) }
+        status = TextView(requireContext()).also { it.text = if (target is CoverTarget.Track) "为这首歌搭配照片，也可以自己选择喜欢的氛围。" else "选一首歌，为它搭配封面。也可以自己选择喜欢的氛围。"; layout.addView(it) }
         modelStatus = TextView(requireContext()).also { layout.addView(it) }
         fun button(label: String, action: () -> Unit) { layout.addView(Button(requireContext()).apply { text = label; setOnClickListener { action() } }) }
-        button("选择歌曲") { chooseSong() }
+        button(if (target is CoverTarget.Track) "分析当前歌曲" else "选择歌曲") { chooseSong() }
         button("自己选氛围") {
             val moods = PhotoRanker.mapping.keys.filter { it != "nature" }
             AlertDialog.Builder(requireContext()).setTitle("想要什么感觉？").setItems(moods.map { PhotoRanker.moodName(it) }.toTypedArray()) { _, index ->
@@ -68,7 +77,7 @@ class PhotoRecommendationsDialogFragment : DialogFragment() {
             setOnClickListener { PhotoModelsDialogFragment().show(parentFragmentManager, "photo-models") }
         }.also { layout.addView(it) }
         rows = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }.also { layout.addView(it) }
-        return AlertDialog.Builder(requireContext()).setTitle("推荐封面")
+        return AlertDialog.Builder(requireContext()).setTitle(if (target is CoverTarget.Track) "AI 推荐照片" else "推荐封面")
             .setView(ScrollView(requireContext()).apply { addView(layout) }).setNegativeButton("关闭", null).create()
     }
     override fun onStart() { super.onStart(); checkModels() }
@@ -77,16 +86,32 @@ class PhotoRecommendationsDialogFragment : DialogFragment() {
         modelCheck = lifecycleScope.launch {
             val models = PhotoModelStore(requireContext()).inspect()
             modelStatus?.text = if (models.values.all { it == PhotoModelStatus.READY }) "推荐功能已准备好。"
-                else "还差一步准备。请在“更多 → 推荐设置”中导入所需文件。"
+                else "还差一步准备，点击分析即可自动准备所需文件。"
+            if (models.values.all { it == PhotoModelStatus.READY } && recommendAfterSetup) {
+                recommendAfterSetup = false
+                chooseSong()
+            } else if (models.values.any { it != PhotoModelStatus.READY } && !setupRequested) openAutomaticSetup()
         }
     }
+    private fun openAutomaticSetup() {
+        if (parentFragmentManager.isStateSaved) return
+        setupRequested = true
+        recommendAfterSetup = true
+        if (parentFragmentManager.findFragmentByTag("photo-models") == null)
+            PhotoModelsDialogFragment.automatic().show(parentFragmentManager, "photo-models")
+    }
     private fun chooseSong() {
+        (target as? CoverTarget.Track)?.let {
+            analyzeUri(Uri.parse(it.uri), requireArguments().getString("track_title") ?: "当前歌曲")
+            return
+        }
         job?.cancel()
         job = lifecycleScope.launch {
             try {
                 val songs = withContext(Dispatchers.IO) {
                     val library = viewModel.playlistLibrary.ifEmpty { viewModel.deviceMusic.value.orEmpty() }
                     when(val t = target) {
+                        is CoverTarget.Track -> emptyList()
                         is CoverTarget.Album -> library.filter { it.albumId == t.albumId && it.album == t.albumTitleSnapshot && it.artist == t.artistSnapshot }
                         is CoverTarget.Playlist -> {
                             val repo = PlaylistRepositories.get(requireContext())
@@ -104,28 +129,32 @@ class PhotoRecommendationsDialogFragment : DialogFragment() {
         }
     }
     private fun analyze(song: Music) {
+        representative = song.id
+        analyzeUri(ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, song.id!!), song.title ?: song.displayName ?: "歌曲")
+    }
+    private fun analyzeUri(uri: Uri, title: String) {
         analysisDetails = ""
         modelSetupButton?.visibility = View.GONE
         cancelButton?.visibility = View.VISIBLE
-        representative = song.id
         job?.cancel(); rows?.removeAllViews()
-        status?.text = "正在为 ${song.title ?: song.displayName} 寻找合适照片…"
+        status?.text = "正在为 $title 寻找合适照片…"
         job = lifecycleScope.launch {
             try {
                 val models = PhotoModelStore(requireContext()).inspect()
                 if (models.values.any { it != PhotoModelStatus.READY }) {
-                    status?.text = "请先在“更多 → 推荐设置”中完成准备，也可以直接选一张封面。"
+                    openAutomaticSetup()
                     return@launch
                 }
+                modelStatus?.text = "推荐功能已准备好。"
                 val repo = PhotoRepositories.get(requireContext()); val request = withContext(Dispatchers.IO) { repo.request(target) }
                 val root = File(requireContext().noBackupFilesDir, "photo-models")
                 val result = MoodAnalyzer(requireContext(), MoodModelFiles(File(root, "discogs-effnet-bsdynamic-1.onnx"),
-                    File(root, "mtg_jamendo_moodtheme-discogs-effnet-1.onnx"))).analyze(ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, song.id!!))
+                    File(root, "mtg_jamendo_moodtheme-discogs-effnet-1.onnx"))).analyze(uri)
                 repo.validate(target, request)
                 when(result) {
                     is MoodResult.Unavailable -> status?.text = "暂时无法分析这首歌，请换一首或自己选择氛围。"
                     is MoodResult.Available -> {
-                        val description = "歌曲：${song.title ?: song.displayName}；开头解码 ${result.decodedSeconds} 秒，实际 ${result.patchCount} 个有效片段 / ${result.analyzedSeconds} 秒。\n${PhotoRanker.musicDescription(result.scores)}"
+                        val description = "歌曲：$title；开头解码 ${result.decodedSeconds} 秒，实际 ${result.patchCount} 个有效片段 / ${result.analyzedSeconds} 秒。\n${PhotoRanker.musicDescription(result.scores)}"
                         performRank(result.scores, description, request)
                     }
                 }
@@ -184,7 +213,8 @@ class PhotoRecommendationsDialogFragment : DialogFragment() {
             putString("query", PhotoRanker.suggestions(signal).joinToString(" "))
         })
         val uncertain = features.count { it.atmospheres.isEmpty() }
-        val summary = "$description\n${if (ranked.isEmpty()) "暂未找到明确匹配，可手动选封面或更换氛围" else "找到 ${ranked.size} 张候选，点击图片预览、裁剪后再确认"}。\n$uncertain 张画面氛围不确定或不适用，已跳过；读取／分析失败 $failures 张${if(partial) "；部分来源未完整扫描" else ""}。\n按整体画面氛围搭配，不要求认出具体物体。描述为模型推测，不代表照片中人物的情绪；可自行改选。"
+        val choice = if (target is CoverTarget.Track) "点击图片，确认为第一张照片" else "点击图片预览、裁剪后再确认"
+        val summary = "$description\n${if (ranked.isEmpty()) "暂未找到明确匹配，可手动选择或更换氛围" else "找到 ${ranked.size} 张候选，$choice"}。\n$uncertain 张画面氛围不确定或不适用，已跳过；读取／分析失败 $failures 张${if(partial) "；部分来源未完整扫描" else ""}。\n按整体画面氛围搭配，不要求认出具体物体。描述为模型推测，不代表照片中人物的情绪；可自行改选。"
         status?.text = "${description.substringBefore('；').substringBefore('\n')}\n" +
             (if (ranked.isEmpty()) "暂时没找到合适照片，试试换个氛围。" else "找到 ${ranked.size} 张照片，点选预览。") +
             (if (failures > 0 || partial) "\n部分照片暂时打不开，详见分析详情。" else "")
@@ -211,8 +241,25 @@ class PhotoRecommendationsDialogFragment : DialogFragment() {
                 val image = ImageView(requireContext()).apply { layoutParams = LinearLayout.LayoutParams(-1, 240); setImageBitmap(bitmap); contentDescription = "推荐照片" }
                 rows?.addView(image)
                 rows?.addView(TextView(requireContext()).apply { text = PhotoRanker.caption(candidate) })
-                image.setOnClickListener { CoverCropDialogFragment.forCandidate(target, candidate.features.photo.uri, request,
-                    candidate.features.fingerprint).show(parentFragmentManager, "recommended-crop") }
+                image.setOnClickListener {
+                    if (target is CoverTarget.Track) {
+                        AlertDialog.Builder(requireContext()).setTitle("将这张照片放在最前面？")
+                            .setMessage("保留原色，其余照片会按节点继续展示。")
+                            .setNegativeButton("取消", null).setPositiveButton("设为第一张") { _, _ ->
+                                lifecycleScope.launch {
+                                    try {
+                                        withContext(Dispatchers.IO) {
+                                            verifyCandidate(context, target, request, candidate.features.photo.uri, candidate.features.fingerprint)
+                                            PhotoRepositories.get(context).feature(target, request, candidate.features.photo.id)
+                                        }
+                                        dismiss()
+                                    } catch (e: CancellationException) { throw e }
+                                    catch (_: Exception) { status?.text = "照片来源已变化，请重新推荐。" }
+                                }
+                            }.show()
+                    } else CoverCropDialogFragment.forCandidate(target, candidate.features.photo.uri, request,
+                        candidate.features.fingerprint).show(parentFragmentManager, "recommended-crop")
+                }
             }
             success = true
             } finally { pages.finish(success) }
