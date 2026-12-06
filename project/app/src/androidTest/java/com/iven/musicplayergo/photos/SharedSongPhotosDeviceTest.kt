@@ -225,6 +225,11 @@ class SharedSongPhotosDeviceTest {
                     active.supportFragmentManager.findFragmentByTag("raptor-sources")?.arguments?.photoTarget() == own
                 } }
                 val albumBefore = repo.snapshot(album)
+                f.await("shared source row finishes loading") { f.onMain {
+                    texts().filterIsInstance<Button>().any {
+                        it.text.toString().startsWith(source.displayName().resolve(f.context) + "\n")
+                    }
+                } }
                 f.onMain {
                     val sourceRow = texts().filterIsInstance<Button>().first {
                         it.text.toString().startsWith(source.displayName().resolve(f.context) + "\n")
