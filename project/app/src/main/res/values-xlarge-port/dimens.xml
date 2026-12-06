@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Portrait Now Playing sizes its cover from np_cover_base, so tablets use the phone ratio.
+         Landscape keeps the values-xlarge ratio, which scales the framework thumbnail size. -->
+    <dimen name="cover_ratio" format="float" type="dimen">1.25</dimen>
+</resources>

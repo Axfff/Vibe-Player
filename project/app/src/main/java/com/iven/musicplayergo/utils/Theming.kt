@@ -142,6 +142,17 @@ object Theming {
         return colors[position]
     }
 
+    /** The accent as text or a thin outline; each accent theme supplies a variant that reads at 4.5:1. */
+    @ColorInt
+    @JvmStatic
+    fun resolveAccentTextColor(context: Context) = resolveColorAttr(context, R.attr.accentTextColor)
+
+    /** The same readable accent for code that has only Resources, such as popup menu headers. */
+    @ColorInt
+    @JvmStatic
+    fun resolveAccentTextColor(resources: Resources) =
+        resources.getIntArray(R.array.accent_text_colors)[GoPreferences.getPrefsInstance().accent]
+
     @ColorInt
     @JvmStatic
     fun resolveWidgetsColorNormal(context: Context) = resolveColorAttr(context,

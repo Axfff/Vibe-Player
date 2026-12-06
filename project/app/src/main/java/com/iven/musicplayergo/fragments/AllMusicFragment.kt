@@ -21,6 +21,8 @@ import com.iven.musicplayergo.extensions.setTitleColor
 import com.iven.musicplayergo.extensions.toFormattedDate
 import com.iven.musicplayergo.extensions.toFormattedDuration
 import com.iven.musicplayergo.extensions.toName
+import com.iven.musicplayergo.extensions.toShuffleDescription
+import com.iven.musicplayergo.extensions.toShuffleLabel
 import com.iven.musicplayergo.models.Music
 import com.iven.musicplayergo.player.MediaPlayerHolder
 import com.iven.musicplayergo.ui.MediaControlInterface
@@ -108,7 +110,8 @@ class AllMusicFragment : Fragment(), SearchView.OnQueryTextListener {
             mAllMusic = this
             _allMusicFragmentBinding?.allMusicRv?.adapter?.notifyDataSetChanged()
             _allMusicFragmentBinding?.shuffleFab?.run {
-                text = mAllMusic.orEmpty().size.toString()
+                text = resources.toShuffleLabel(mAllMusic.orEmpty().size)
+                contentDescription = resources.toShuffleDescription(mAllMusic.orEmpty().size)
                 isEnabled = !mAllMusic.isNullOrEmpty()
             }
         }
@@ -122,7 +125,8 @@ class AllMusicFragment : Fragment(), SearchView.OnQueryTextListener {
 
             FastScrollerBuilder(allMusicRv).useMd2Style().build()
 
-            shuffleFab.text = mAllMusic?.size.toString()
+            shuffleFab.text = resources.toShuffleLabel(mAllMusic?.size)
+            shuffleFab.contentDescription = resources.toShuffleDescription(mAllMusic?.size)
             shuffleFab.isEnabled = !mAllMusic.isNullOrEmpty()
             val fabColor = ColorUtils.blendARGB(
                 Theming.resolveColorAttr(requireContext(), R.attr.toolbar_bg),
@@ -142,9 +146,6 @@ class AllMusicFragment : Fragment(), SearchView.OnQueryTextListener {
                 stb.menu.clear()
                 stb.inflateMenu(R.menu.menu_music_search)
                 stb.overflowIcon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_sort)
-                stb.setNavigationOnClickListener {
-                    mUIControlInterface.onCloseActivity()
-                }
 
                 with(stb.menu) {
 

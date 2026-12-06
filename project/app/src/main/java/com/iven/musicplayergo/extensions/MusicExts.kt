@@ -17,10 +17,7 @@ import com.iven.musicplayergo.GoConstants
 import com.iven.musicplayergo.GoPreferences
 import com.iven.musicplayergo.MusicViewModel
 import com.iven.musicplayergo.R
-import com.iven.musicplayergo.covers.CoverDisplaySource
-import com.iven.musicplayergo.covers.CoverRepositories
 import com.iven.musicplayergo.covers.CoverTarget
-import com.iven.musicplayergo.covers.RepositoryCoverResolver
 import com.iven.musicplayergo.models.Music
 import com.iven.musicplayergo.player.MediaPlayerHolder
 import com.iven.musicplayergo.utils.Lists
@@ -109,17 +106,9 @@ fun Long.toAlbumArtURI(): Uri = ContentUris.withAppendedId(
 )
 
 fun Long.waitForCover(context: Context, onDone: (Bitmap?, Boolean) -> Unit) {
-    val source = RepositoryCoverResolver(CoverRepositories.get(context)).resolve(
-        CoverTarget.Album(this, null, null)
-    )
-    val data = when (source) {
-        is CoverDisplaySource.CustomFile -> source.file
-        is CoverDisplaySource.MediaStoreAlbum -> if (GoPreferences.getPrefsInstance().isCovers) toAlbumArtURI() else null
-        else -> null
-    }
     Coil.imageLoader(context).enqueue(
         ImageRequest.Builder(context)
-            .data(data)
+            .data(CoverTarget.Album(this, null, null))
             .target(
                 onSuccess = { onDone(it.toBitmap(), false) },
                 onError = { onDone(null, true) }
@@ -130,7 +119,7 @@ fun Long.waitForCover(context: Context, onDone: (Bitmap?, Boolean) -> Unit) {
 
 fun Long.toFormattedDuration(isAlbum: Boolean, isSeekBar: Boolean) = try {
 
-    val defaultFormat = if (isAlbum) "%02dm:%02ds" else "%02d:%02d"
+    val defaultFormat = if (isAlbum) "%dm %02ds" else "%02d:%02d"
 
     val hours = TimeUnit.MILLISECONDS.toHours(this)
     val minutes = TimeUnit.MILLISECONDS.toMinutes(this)
@@ -152,7 +141,7 @@ fun Long.toFormattedDuration(isAlbum: Boolean, isSeekBar: Boolean) = try {
                 seconds - TimeUnit.MINUTES.toSeconds(minutes)
             )
             else -> String.format(
-                "%02dh:%02dm",
+                "%dh %02dm",
                 hours,
                 minutes - TimeUnit.HOURS.toMinutes(hours)
             )
@@ -183,6 +172,36 @@ fun Int.toFormattedTrack(): Int {
         e.printStackTrace()
         return 0
     }
+}
+
+fun Resources.toSongCount(songs: Int?): String {
+    val count = songs ?: 0
+    return getQuantityString(R.plurals.library_song_count, count, count)
+}
+
+/** Label of the Songs shuffle button: the action, then the size of the list it draws from. */
+fun Resources.toShuffleLabel(songs: Int?): String = getString(R.string.library_shuffle_label, toSongCount(songs))
+
+/**
+ * Spoken name of the shuffle button where a language labels it with the count alone, as most translations do:
+ * that language's "Shuffle all songs", then the count. Null where the label already names the action.
+ */
+fun Resources.toShuffleDescription(songs: Int?): String? {
+    val count = toSongCount(songs)
+    return if (getString(R.string.library_shuffle_label, count) == count) {
+        getString(R.string.library_shuffle_spoken, getString(R.string.shuffle_am), count)
+    } else {
+        null
+    }
+}
+
+fun Resources.toAlbumAndSongCount(albums: Int?, songs: Int?): String {
+    val count = albums ?: 0
+    return getString(
+        R.string.library_counts_joined,
+        getQuantityString(R.plurals.library_album_count, count, count),
+        toSongCount(songs)
+    )
 }
 
 fun Int.toFormattedYear(resources: Resources): String {

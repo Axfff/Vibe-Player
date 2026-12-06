@@ -17,6 +17,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.iven.musicplayergo.GoConstants
 import com.iven.musicplayergo.R
+import com.iven.musicplayergo.extensions.toShuffleLabel
 import com.iven.musicplayergo.fragments.AllMusicFragment
 import com.iven.musicplayergo.playlists.PlaylistsDialogFragment
 import com.iven.musicplayergo.preferences.PreferencesFragment
@@ -24,7 +25,6 @@ import com.iven.musicplayergo.preferences.SettingsFragment
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.concurrent.atomic.AtomicBoolean
 
 /** Reproductions of PR #3's search-refresh and playlist presentation review findings. */
 @RunWith(AndroidJUnit4::class)
@@ -51,7 +51,7 @@ class PlaylistPresentationRegressionTest {
             refreshThroughPlaylistUi(f)
             f.onMain {
                 assertEquals("Refresh keeps the active search", 0, songs(f).adapter!!.itemCount)
-                assertEquals("0", shuffle(f).text.toString())
+                assertEquals(shuffle(f).resources.toShuffleLabel(0), shuffle(f).text.toString())
                 assertFalse(shuffle(f).isEnabled)
             }
             f.record("PR3-search-refresh-no-matches")
@@ -59,7 +59,8 @@ class PlaylistPresentationRegressionTest {
             f.onMain { search(f).setQuery("", false); search(f).clearFocus() }
             awaitSongRows(f, 3)
             f.onMain {
-                assertEquals("Shuffle count follows the restored Songs results", "3", shuffle(f).text.toString())
+                assertEquals("Shuffle count follows the restored Songs results",
+                    shuffle(f).resources.toShuffleLabel(3), shuffle(f).text.toString())
                 assertTrue("Clearing search must re-enable Shuffle", shuffle(f).isEnabled)
                 assertTrue(shuffle(f).performClick())
             }
@@ -89,7 +90,8 @@ class PlaylistPresentationRegressionTest {
             val metadataTitles = actualTracks.values.map { it.title!! }.toSet()
             assertEquals(setOf("Regression display title A", "Regression display title B", "Regression display title C"), metadataTitles)
             assertTrue("Fixture metadata and filenames must be visibly distinct", filenameTitles.intersect(metadataTitles).isEmpty())
-            assertSongTitles(f, filenameTitles, retainedRows)
+            // Titles are the default label when nothing has been chosen.
+            assertSongTitles(f, metadataTitles, retainedRows)
 
             // The saved order deliberately differs from both library display sort orders.
             var playlist = RegressionFixture.success(f.repository.create("Presentation order"))
@@ -98,22 +100,17 @@ class PlaylistPresentationRegressionTest {
             }
             f.playPlaylist(playlist.id)
             f.expectPlaying("C")
-            val seekCompleted = AtomicBoolean(false)
-            f.onMain {
-                f.player.setOnSeekCompleteListener { player ->
-                    player.setOnSeekCompleteListener(null)
-                    seekCompleted.set(true)
+            // This is a display-setting test, so reach a meaningful playback position
+            // naturally. A setup seek can report its target before AudioTrack settles,
+            // making decoder clock correction look like a setting-triggered rewind.
+            f.await("five seconds of natural playback", 15_000) {
+                f.onMain {
+                    assertEquals(actualTracks.getValue("C").id, f.holder.currentSong?.id)
+                    assertTrue(f.player.isPlaying)
+                    f.player.currentPosition >= 5_000
                 }
-                f.player.seekTo(5_000)
             }
-            // getCurrentPosition can expose the requested position before the
-            // asynchronous decoder seek has completed. Checkpoints need settled audio.
-            f.await("playlist seek callback") { seekCompleted.get() }
-            val settledPosition = f.onMain { f.player.currentPosition }
-            assertTrue("playlist seeks away from zero", settledPosition >= 4_800)
-            f.await("decoded audio advances after seek") { f.onMain { f.player.currentPosition >= settledPosition + 100 } }
-            // Emulator AudioTrack may correct its clock after onSeekComplete and
-            // the first advancing sample. Establish a stable pre-action clock;
+            // Establish a stable pre-action clock;
             // the strict position/identity assertions around each UI action stay unchanged.
             var clockAnchor = checkpoint(f)
             var previousPosition = clockAnchor.position
@@ -131,9 +128,9 @@ class PlaylistPresentationRegressionTest {
                 stable && elapsed >= 2_000 && advanced >= 1_700
             }
             val originalPlayer = f.player
-            assertMiniPlayer(f, actualTracks.getValue("C").displayName!!.substringBeforeLast('.'))
+            assertMiniPlayer(f, actualTracks.getValue("C").title!!)
 
-            listOf("0" to metadataTitles, GoConstants.FN to filenameTitles).forEach { (value, expectedRows) ->
+            listOf(GoConstants.FN to filenameTitles, GoConstants.TITLE to metadataTitles).forEach { (value, expectedRows) ->
                 val before = checkpoint(f)
                 selectTab(f, GoConstants.SETTINGS_TAB)
                 selectVisualizationInSettings(f, value)

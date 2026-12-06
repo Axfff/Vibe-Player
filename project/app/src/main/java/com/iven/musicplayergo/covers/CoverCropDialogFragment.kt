@@ -43,9 +43,8 @@ class CoverCropDialogFragment : DialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val padding = (20 * resources.displayMetrics.density).toInt()
-        val cropSize = minOf(resources.displayMetrics.widthPixels - padding * 4, (360 * resources.displayMetrics.density).toInt())
         val crop = CropImageView(requireContext()).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cropSize)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             contentDescription = getString(R.string.cover_crop_preview)
         }
         val message = TextView(requireContext()).apply {
@@ -85,10 +84,13 @@ class CoverCropDialogFragment : DialogFragment() {
         status?.setText(R.string.cover_crop_loading)
         lifecycleScope.launch {
             val bitmap = try { withContext(Dispatchers.IO) {
-                val decoder = SafePhotoDecoder(requireContext())
-                val bytes = candidateRequest()?.let { verifyCandidate(requireContext(), target()!!, it, uri.toString(), requireArguments().getString("fingerprint")!!) }
-                    ?: decoder.bytes(uri)
-                decoder.decode(bytes, 2048)
+                val request = candidateRequest()
+                if (request == null) {
+                    (CoverImageDecoder(requireContext()).decode(uri) as? CoverResult.Success)?.value
+                } else {
+                    val bytes = verifyCandidate(requireContext(), target()!!, request, uri.toString(), requireArguments().getString("fingerprint")!!)
+                    SafePhotoDecoder(requireContext()).decode(bytes, 2048)
+                }
             } } catch(e: CancellationException) { throw e } catch (_: Exception) { null }
             if (bitmap == null) {
                 status?.setText(R.string.cover_error_decode)
@@ -148,6 +150,7 @@ class CoverCropDialogFragment : DialogFragment() {
             requireArguments().getString(TITLE)
         )
         PLAYLIST -> requireArguments().getString(ID)?.let(CoverTarget::Playlist)
+        "track" -> requireArguments().getString(ID)?.let(CoverTarget::Track)
         else -> null
     }
 
@@ -191,8 +194,12 @@ class CoverCropDialogFragment : DialogFragment() {
         fun forPlaylist(id: String) = CoverCropDialogFragment().apply {
             arguments = bundleOf(TYPE to PLAYLIST, ID to id)
         }
+        fun forTrack(uri: String) = CoverCropDialogFragment().apply {
+            arguments = bundleOf(TYPE to "track", ID to uri)
+        }
         fun forCandidate(target: CoverTarget, uri: String, request: PhotoRequest, fingerprint: String): CoverCropDialogFragment {
             val dialog = when (target) {
+                is CoverTarget.Track -> forTrack(target.uri)
                 is CoverTarget.Playlist -> forPlaylist(target.playlistId)
                 is CoverTarget.Album -> forAlbum(target.albumId, target.artistSnapshot, target.albumTitleSnapshot)
             }

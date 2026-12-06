@@ -1,97 +1,104 @@
-<?xml version="1.0" encoding="utf-8"?><!-- the album's cover -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_gravity="center_horizontal"
-    android:layout_marginTop="32dp"
-    android:layout_marginBottom="24dp"
-    android:gravity="center_horizontal"
-    android:orientation="horizontal">
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:parentTag="android.widget.RelativeLayout">
 
-    <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/np_cover"
-        android:layout_width="@android:dimen/thumbnail_width"
-        android:layout_height="@android:dimen/thumbnail_width"
-        android:layout_gravity="center"
-        android:background="?attr/colorPrimary"
-        android:contentDescription="@string/covers_pref_title"
-        android:scaleType="centerInside"
-        app:shapeAppearanceOverlay="@style/ImageView.Cover"
-        app:srcCompat="@drawable/ic_music_note_cover" />
-
+    <!-- The cover is resized at runtime with LinearLayout params, so it keeps a LinearLayout parent. -->
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:id="@+id/np_cover_container"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_marginStart="16dp"
+        android:layout_below="@id/np_handle"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="12dp"
+        android:gravity="center_horizontal"
+        android:orientation="horizontal">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/np_cover"
+            android:layout_width="@dimen/np_cover_base"
+            android:layout_height="@dimen/np_cover_base"
+            android:background="?attr/colorPrimary"
+            android:importantForAccessibility="no"
+            android:scaleType="centerInside"
+            app:shapeAppearanceOverlay="@style/ImageView.Cover.Large"
+            app:srcCompat="@drawable/ic_music_note_cover" />
+    </LinearLayout>
+
+    <!-- Secondary actions sit under the transport controls; each keeps a 48dp target. -->
+    <LinearLayout
+        android:id="@+id/np_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/np_controls"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:baselineAligned="false"
         android:gravity="center"
-        android:orientation="vertical">
+        android:orientation="horizontal">
 
         <ImageButton
             android:id="@+id/np_playback_speed"
-            android:layout_width="wrap_content"
-            android:layout_height="0dp"
-            android:layout_gravity="center"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:background="?android:attr/actionBarItemBackground"
             android:contentDescription="@string/content_playback_speed"
-            android:padding="4dp"
             app:srcCompat="@drawable/ic_speed" />
 
         <ImageButton
             android:id="@+id/np_save_time"
-            android:layout_width="wrap_content"
-            android:layout_height="0dp"
-            android:layout_gravity="center"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:background="?android:attr/actionBarItemBackground"
             android:contentDescription="@string/favorites_save_time"
-            android:padding="4dp"
             app:srcCompat="@drawable/ic_save_time" />
 
         <ImageButton
             android:id="@+id/np_equalizer"
-            android:layout_width="wrap_content"
-            android:layout_height="0dp"
-            android:layout_gravity="center"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:background="?android:attr/actionBarItemBackground"
             android:contentDescription="@string/equalizer"
-            android:padding="4dp"
             app:srcCompat="@drawable/ic_equalizer" />
 
         <ImageButton
             android:id="@+id/np_love"
-            android:layout_width="wrap_content"
-            android:layout_height="0dp"
-            android:layout_gravity="center"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:background="?android:attr/actionBarItemBackground"
             android:contentDescription="@string/favorite_add"
-            android:padding="4dp"
             app:srcCompat="@drawable/ic_favorite" />
 
         <ImageButton
             android:id="@+id/np_repeat"
-            android:layout_width="wrap_content"
-            android:layout_height="0dp"
-            android:layout_gravity="center"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:background="?android:attr/actionBarItemBackground"
             android:contentDescription="@string/content_repeat"
-            android:padding="4dp"
             app:srcCompat="@drawable/ic_repeat_one_disabled" />
 
-        <com.google.android.material.checkbox.MaterialCheckBox
-            android:id="@+id/np_pause_on_end"
-            android:layout_width="wrap_content"
-            android:layout_height="0dp"
-            android:layout_gravity="center"
-            android:layout_weight="1"
-            android:button="@drawable/button_icon"
-            android:contentDescription="@string/continue_on_end_desc"
-            android:padding="4dp"
-            app:buttonTint="@drawable/button_tint" />
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1">
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/np_pause_on_end"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:button="@drawable/button_icon"
+                android:contentDescription="@string/continue_on_end_desc"
+                android:gravity="center"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
+                app:buttonTint="@drawable/button_tint" />
+        </FrameLayout>
     </LinearLayout>
-</LinearLayout>
+</merge>

@@ -3,12 +3,60 @@ apply plugin: 'kotlin-android'
 apply plugin: 'kotlin-kapt'
 apply from: rootProject.file('gradle/coverage.gradle')
 
+// Optional device preview: ORT 1.22 aligns its native libraries to 16 KB and
+// declares API 24. The normal build retains the existing API 21 contract.
+def modernOnnxPreview = providers.gradleProperty('modernOnnxPreview').map { it.toBoolean() }.getOrElse(false)
+
+// Optional educational offline APK. Weights stay outside Git; default APK downloads on demand.
+def photoModelsDirectory = providers.gradleProperty('photoModelsDir').orNull
+def bundledPhotoModels = layout.buildDirectory.dir('generated/offline-photo-assets')
+if (photoModelsDirectory != null) {
+    def pinned = [
+        'discogs-effnet-bsdynamic-1.onnx': 'a280825b334797cf677939db8cd5762c0392aedd0ca6415dbc1cd083f045e43c',
+        'mtg_jamendo_moodtheme-discogs-effnet-1.onnx': '7d6270acaa5f4bba4b115a0d6849aca05ed6bd153dcb6d9da4f6ab9f99ef10ff',
+        'tinyclip-atmospheres-v4.onnx': 'c6811b6a8127a3091e2fc21e0a5b48f0234de40afa30472028b15ab215092dd9'
+    ]
+    // A separate validation task also runs when Sync would otherwise be NO-SOURCE.
+    def verifyModels = tasks.register('verifyOfflinePhotoModels') {
+        doLast {
+            pinned.each { name, expected ->
+                def file = new File(photoModelsDirectory, name)
+                if (!file.isFile()) throw new GradleException("Missing offline model: $name")
+                def digest = java.security.MessageDigest.getInstance('SHA-256')
+                file.withInputStream { stream ->
+                    def buffer = new byte[65536]
+                    int count
+                    while ((count = stream.read(buffer)) != -1) digest.update(buffer, 0, count)
+                }
+                if (digest.digest().encodeHex().toString() != expected) throw new GradleException("Wrong offline model version: $name")
+            }
+        }
+    }
+    def prepareModels = tasks.register('stageOfflinePhotoModels', Sync) {
+        dependsOn verifyModels
+        from(photoModelsDirectory) { include pinned.keySet() }
+        into bundledPhotoModels.map { it.dir('photo-models') }
+    }
+    tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn prepareModels }
+}
+
+def raptorAssets = layout.buildDirectory.dir('generated/raptor-assets')
+def stageRaptorModel = tasks.register('stageRaptorModel', Copy) {
+    from rootProject.file('../demos/beat-runner/public/model.json')
+    into raptorAssets.map { it.dir('raptor') }
+}
+tasks.matching { it.name == 'preBuild' }.configureEach {
+    dependsOn stageRaptorModel
+}
+
 android {
     compileSdkVersion 33
+    sourceSets.main.assets.srcDir(raptorAssets)
+    if (photoModelsDirectory != null) sourceSets.main.assets.srcDir(bundledPhotoModels)
     //noinspection GradleDependency
     defaultConfig {
         applicationId "com.iven.musicplayergo"
-        minSdkVersion 21
+        minSdkVersion modernOnnxPreview ? 24 : 21
         targetSdkVersion 33
         versionCode 187
         versionName "4.4.24"
@@ -75,6 +123,7 @@ android {
     }
     packagingOptions {
         jniLibs {
+            if (modernOnnxPreview) useLegacyPackaging = true
             excludes += ['META-INF/*']
         }
         resources {
@@ -117,7 +166,7 @@ dependencies {
     implementation 'com.google.android.material:material:1.9.0'
 
 // Third-party
-    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.20.0'
+    implementation "com.microsoft.onnxruntime:onnxruntime-android:${modernOnnxPreview ? '1.22.0' : '1.20.0'}"
 
     //https://mvnrepository.com/artifact/com.squareup.moshi/moshi-kotlin
     implementation 'com.squareup.moshi:moshi:1.15.0'

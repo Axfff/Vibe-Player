@@ -7,11 +7,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.doOnPreDraw
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.iven.musicplayergo.GoConstants
 import com.iven.musicplayergo.GoPreferences
 import com.iven.musicplayergo.R
+import com.iven.musicplayergo.covers.CoverTarget
+import com.iven.musicplayergo.covers.loadCover
 import com.iven.musicplayergo.databinding.NowPlayingBinding
 import com.iven.musicplayergo.databinding.NowPlayingControlsBinding
 import com.iven.musicplayergo.databinding.NowPlayingCoverBinding
@@ -84,7 +88,9 @@ class NowPlaying: BottomSheetDialogFragment() {
             npArtistAlbum.isSelected = true
             setupNPCoverLayout()
             with(npPlayingSongContainer) {
-                contentDescription = getString(R.string.open_details_fragment)
+                // Screen readers read the title, artist and rates, then this as the double-tap action.
+                ViewCompat.replaceAccessibilityAction(this, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                    getString(R.string.open_details_fragment), null)
                 setOnClickListener {
                     mUIControlInterface.onOpenPlayingArtistAlbum()
                     dismiss()
@@ -167,7 +173,7 @@ class NowPlaying: BottomSheetDialogFragment() {
                         if (mph.isRepeat1X || mph.isLooping) {
                             Theming.resolveThemeColor(resources)
                         } else {
-                            Theming.resolveWidgetsColorNormal(requireContext())
+                            Theming.resolveColorAttr(requireContext(), androidx.appcompat.R.attr.colorControlNormal)
                         }
                     )
                     setOnClickListener { setRepeat() }
@@ -297,7 +303,7 @@ class NowPlaying: BottomSheetDialogFragment() {
     fun updateRepeatStatus(onPlaybackCompletion: Boolean) {
         if (::mMediaControlInterface.isInitialized) {
             with(mMediaPlayerHolder) {
-                val widgetsColorDisabled = Theming.resolveWidgetsColorNormal(requireContext())
+                val widgetsColorDisabled = Theming.resolveColorAttr(requireContext(), androidx.appcompat.R.attr.colorControlNormal)
                 _npCoverBinding?.npRepeat?.let { rpBtn ->
                     rpBtn.setImageResource(Theming.getRepeatIcon(isNotification = false))
                     when {
@@ -313,9 +319,11 @@ class NowPlaying: BottomSheetDialogFragment() {
 
     private fun loadNpCover(selectedSong: Music) {
         mAlbumIdNp = selectedSong.albumId
-        mAlbumIdNp?.waitForCover(requireContext()) { bmp, error ->
-            _npCoverBinding?.npCover?.loadWithError(bmp, error, R.drawable.ic_music_note_cover)
-        }
+        _npCoverBinding?.npCover?.loadCover(CoverTarget.Album(selectedSong.albumId ?: 0, selectedSong.artist, selectedSong.album))
+    }
+
+    fun refreshCover() {
+        with(mMediaPlayerHolder) { (currentSongFM ?: currentSong)?.let(::loadNpCover) }
     }
 
     private fun setRepeat() {
@@ -358,7 +366,7 @@ class NowPlaying: BottomSheetDialogFragment() {
                 npLove.updateIconTint(Theming.resolveThemeColor(resources))
                 return
             }
-            npLove.updateIconTint(Theming.resolveWidgetsColorNormal(requireContext()))
+            npLove.updateIconTint(Theming.resolveColorAttr(requireContext(), androidx.appcompat.R.attr.colorControlNormal))
         }
     }
 
@@ -367,7 +375,7 @@ class NowPlaying: BottomSheetDialogFragment() {
             with(mMediaPlayerHolder) {
                 (currentSongFM ?: currentSong)?.let { song ->
                     // load album cover
-                    if (mAlbumIdNp != song.albumId && mGoPreferences.isCovers) {
+                    if (mAlbumIdNp != song.albumId) {
                         loadNpCover(song)
                     }
                     // load album/song info
