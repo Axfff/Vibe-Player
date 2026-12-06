@@ -3,14 +3,12 @@ package com.iven.musicplayergo.raptor
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.widget.TextView
 import androidx.preference.PreferenceManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.uiautomator.By
-import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.Until
 import com.iven.musicplayergo.R
 import com.iven.musicplayergo.dialogs.NowPlaying
 import com.iven.musicplayergo.regression.RegressionFixture
@@ -48,9 +46,9 @@ class RaptorRefreshedPlayerTest {
                 }
                 fixture.await("sheet dismissed") { fixture.onMain { !sheet.isAdded } }
                 val before = fixture.onMain { fixture.holder.playbackSnapshot()!! }
+                val visible = Rect()
                 fixture.onActivity { activity ->
                     val shortcut = activity.findViewById<View>(R.id.library_raptor_radio)
-                    val visible = Rect()
                     assertTrue("Raptor shortcut visible without horizontal scrolling", shortcut.getGlobalVisibleRect(visible))
                     assertEquals("Whole shortcut touch area visible", shortcut.width, visible.width())
                     assertTrue("48dp touch height", visible.height() >= 48 * activity.resources.displayMetrics.density)
@@ -58,9 +56,12 @@ class RaptorRefreshedPlayerTest {
                 screenshot("integrated-library")
                 val monitor = instrumentation.addMonitor(RaptorRadioActivity::class.java.name, null, false)
                 try {
-                    val device = UiDevice.getInstance(instrumentation)
-                    val button = device.wait(Until.findObject(By.res(fixture.context.packageName, "library_raptor_radio")), 5000)
-                    checkNotNull(button) { "Visible library Raptor shortcut missing" }.click()
+                    val downTime = SystemClock.uptimeMillis()
+                    for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                        val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action,
+                            visible.exactCenterX(), visible.exactCenterY(), 0)
+                        try { instrumentation.sendPointerSync(event) } finally { event.recycle() }
+                    }
                     game = checkNotNull(monitor.waitForActivityWithTimeout(5000)) as RaptorRadioActivity
                 } finally { instrumentation.removeMonitor(monitor) }
                 val active = game!!
