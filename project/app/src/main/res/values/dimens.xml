@@ -13,6 +13,10 @@
     <dimen name="player_controls_padding_normal">4dp</dimen>
     <dimen name="player_controls_padding_start">8dp</dimen>
     <dimen name="cover_ratio" format="float" type="dimen">1.25</dimen>
+    <dimen name="list_item_min_height">72dp</dimen>
+    <dimen name="list_item_padding_horizontal">16dp</dimen>
+    <dimen name="list_item_padding_vertical">12dp</dimen>
+    <dimen name="list_item_art">48dp</dimen>
     <dimen name="mini_player_art">40dp</dimen>
     <dimen name="tab_bar_height">64dp</dimen>
 </resources>

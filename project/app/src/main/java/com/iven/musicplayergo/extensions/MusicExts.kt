@@ -130,7 +130,7 @@ fun Long.waitForCover(context: Context, onDone: (Bitmap?, Boolean) -> Unit) {
 
 fun Long.toFormattedDuration(isAlbum: Boolean, isSeekBar: Boolean) = try {
 
-    val defaultFormat = if (isAlbum) "%02dm:%02ds" else "%02d:%02d"
+    val defaultFormat = if (isAlbum) "%dm %02ds" else "%02d:%02d"
 
     val hours = TimeUnit.MILLISECONDS.toHours(this)
     val minutes = TimeUnit.MILLISECONDS.toMinutes(this)
@@ -152,7 +152,7 @@ fun Long.toFormattedDuration(isAlbum: Boolean, isSeekBar: Boolean) = try {
                 seconds - TimeUnit.MINUTES.toSeconds(minutes)
             )
             else -> String.format(
-                "%02dh:%02dm",
+                "%dh %02dm",
                 hours,
                 minutes - TimeUnit.HOURS.toMinutes(hours)
             )
@@ -183,6 +183,36 @@ fun Int.toFormattedTrack(): Int {
         e.printStackTrace()
         return 0
     }
+}
+
+fun Resources.toSongCount(songs: Int?): String {
+    val count = songs ?: 0
+    return getQuantityString(R.plurals.library_song_count, count, count)
+}
+
+/** Label of the Songs shuffle button: the action, then the size of the list it draws from. */
+fun Resources.toShuffleLabel(songs: Int?): String = getString(R.string.library_shuffle_label, toSongCount(songs))
+
+/**
+ * Spoken name of the shuffle button where a language labels it with the count alone, as most translations do:
+ * that language's "Shuffle all songs", then the count. Null where the label already names the action.
+ */
+fun Resources.toShuffleDescription(songs: Int?): String? {
+    val count = toSongCount(songs)
+    return if (getString(R.string.library_shuffle_label, count) == count) {
+        getString(R.string.library_shuffle_spoken, getString(R.string.shuffle_am), count)
+    } else {
+        null
+    }
+}
+
+fun Resources.toAlbumAndSongCount(albums: Int?, songs: Int?): String {
+    val count = albums ?: 0
+    return getString(
+        R.string.library_counts_joined,
+        getQuantityString(R.plurals.library_album_count, count, count),
+        toSongCount(songs)
+    )
 }
 
 fun Int.toFormattedYear(resources: Resources): String {

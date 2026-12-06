@@ -19,6 +19,8 @@ import com.iven.musicplayergo.databinding.GenericItemBinding
 import com.iven.musicplayergo.extensions.handleViewVisibility
 import com.iven.musicplayergo.extensions.loadWithError
 import com.iven.musicplayergo.extensions.setTitleColor
+import com.iven.musicplayergo.extensions.toAlbumAndSongCount
+import com.iven.musicplayergo.extensions.toSongCount
 import com.iven.musicplayergo.extensions.waitForCover
 import com.iven.musicplayergo.covers.CoverTarget
 import com.iven.musicplayergo.covers.loadCover
@@ -362,13 +364,15 @@ class MusicContainersFragment : Fragment(),
 
                 with(binding) {
 
+                    albumCover.background.alpha = Theming.getAlbumCoverAlpha(requireContext())
                     if (sLaunchedByAlbumView) {
-                        albumCover.background.alpha = Theming.getAlbumCoverAlpha(requireContext())
                         mMusicViewModel.deviceMusicByAlbum?.get(item)?.firstOrNull()?.let { song ->
                             albumCover.loadCover(CoverTarget.Album(song.albumId ?: 0, song.artist, song.album))
                         }
                     } else {
-                        albumCover.handleViewVisibility(show = false)
+                        albumCover.setImageResource(
+                            if (sLaunchedByArtistView) R.drawable.ic_artist_tile else R.drawable.ic_folder_tile
+                        )
                     }
 
                     title.text = item
@@ -397,16 +401,12 @@ class MusicContainersFragment : Fragment(),
                 GoConstants.ARTIST_VIEW ->
                     getArtistSubtitle(item)
                 GoConstants.FOLDER_VIEW ->
-                    getString(
-                        R.string.folder_info,
-                        mMusicViewModel.deviceMusicByFolder?.getValue(item)?.size
-                    )
+                    resources.toSongCount(mMusicViewModel.deviceMusicByFolder?.getValue(item)?.size)
                 else -> mMusicViewModel.deviceMusicByAlbum?.get(item)?.first()?.artist
             }
         }
 
-        private fun getArtistSubtitle(item: String) = getString(
-            R.string.artist_info,
+        private fun getArtistSubtitle(item: String) = resources.toAlbumAndSongCount(
             mMusicViewModel.deviceAlbumsByArtist?.getValue(item)?.size,
             mMusicViewModel.deviceSongsByArtist?.getValue(item)?.size
         )
