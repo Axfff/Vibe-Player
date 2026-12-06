@@ -792,7 +792,8 @@
         "2c26fd411b6e9a33d85517c6ec6379a6f3af35a5",
         "3f9f8e29ed3014e17db3c3c2f59e201bc0afed3c",
         "c040fc0b4ebf495abf315ba0a78c8aacf8700e8e",
-        "f26c22e7399b271f040f3fff082e464996524985"
+        "f26c22e7399b271f040f3fff082e464996524985",
+        "107b24f84728b7774c04cbedf7b3ec0102713a94"
       ],
       "exception_reason": null
     },
@@ -1720,7 +1721,8 @@
       ],
       "source_commits": [
         "a9d97b375242a7a29fe63eb41e7ff57695a61f57",
-        "5ade2672adc3896b9f9fbb30b45ff05bd6151796"
+        "5ade2672adc3896b9f9fbb30b45ff05bd6151796",
+        "107b24f84728b7774c04cbedf7b3ec0102713a94"
       ],
       "exception_reason": null
     },
@@ -1947,7 +1949,8 @@
         "2e5195e5e322c5637c847f2237c8a20a3e0e23a7",
         "7dd2f3aa5dbae0ce42e036b992160fd93030f110",
         "422bfade4418f9c78f6922510374ef9bce31a3b8",
-        "978e910ad35d20859958dbed2d1880ca41bf0aa7"
+        "978e910ad35d20859958dbed2d1880ca41bf0aa7",
+        "107b24f84728b7774c04cbedf7b3ec0102713a94"
       ],
       "exception_reason": null
     },
@@ -1992,30 +1995,34 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/photos/SongPhotoSlideshow.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "d441952fd3a91ed2e857096b7b520bb6516516302a100a1ada002ca311feb1d0",
+      "source_sha256": "559f32a56c3b1b540980e90797d53911c742289d5814b3129008912aeecc06b7",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          80
+          79
         ]
       ],
-      "source_commits": [],
+      "source_commits": [
+        "107b24f84728b7774c04cbedf7b3ec0102713a94"
+      ],
       "exception_reason": null
     },
     {
       "path": "project/app/src/main/java/com/iven/musicplayergo/photos/SongPhotos.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "d1d47f20f96b8f7a2ba8c86724d4833df3e0f514e29351592397b606464f23e4",
+      "source_sha256": "279df4247fd8c87d41a19bfdfdbf41583dc62b07929b3a1aab2c852bbd3c941a",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          144
+          142
         ]
       ],
-      "source_commits": [],
+      "source_commits": [
+        "107b24f84728b7774c04cbedf7b3ec0102713a94"
+      ],
       "exception_reason": null
     },
     {
@@ -2641,7 +2648,8 @@
         "234eeeaf7bb2f9f6391438a33ada4ed6b0657547",
         "2830c6904db0397f7e0e58ed4c5306875738ec0b",
         "60002adb727ddfbd5be2f1058d1ab2b6acc8e42c",
-        "422bfade4418f9c78f6922510374ef9bce31a3b8"
+        "422bfade4418f9c78f6922510374ef9bce31a3b8",
+        "107b24f84728b7774c04cbedf7b3ec0102713a94"
       ],
       "exception_reason": null
     },
@@ -3063,7 +3071,8 @@
         "34d2d851941c67e0c198c5b476f20ada3f89429c",
         "b264d59fde4ece708a863a4ba4070bc11d7a04ff",
         "f26c22e7399b271f040f3fff082e464996524985",
-        "f06016913408d3798a1d16ab8d445ccc503ae942"
+        "f06016913408d3798a1d16ab8d445ccc503ae942",
+        "107b24f84728b7774c04cbedf7b3ec0102713a94"
       ],
       "exception_reason": null
     },

@@ -77,4 +77,3 @@ internal class SongPhotoSlideshow(
     fun refresh() { refreshRevision++ }
     fun close() { job.cancel() }
 }
-
