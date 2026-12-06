@@ -5,14 +5,19 @@ import android.graphics.Rect
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.widget.EditText
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.preference.PreferenceManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.iven.musicplayergo.R
+import com.iven.musicplayergo.covers.CoverTarget
 import com.iven.musicplayergo.dialogs.NowPlaying
+import com.iven.musicplayergo.extensions.toContentUri
 import com.iven.musicplayergo.regression.RegressionFixture
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,6 +33,9 @@ class RaptorRefreshedPlayerTest {
             val preferences = PreferenceManager.getDefaultSharedPreferences(fixture.context)
             val mode = fixture.context.getSharedPreferences("raptor_radio", 0)
             val originalMode = mode.all["playback_mode"] as? Boolean
+            val names = fixture.context.getSharedPreferences("song_display_names", 0)
+            val nameKey = CoverTarget.Track(fixture.tracks.getValue("B").id!!.toContentUri().toString()).id
+            val originalName = names.getString(nameKey, null)
             var game: RaptorRadioActivity? = null
             try {
                 preferences.edit().putBoolean(RaptorCompanion.ENABLED, true)
@@ -83,12 +91,51 @@ class RaptorRefreshedPlayerTest {
                     assertTrue(jump.left > active.findViewById<View>(R.id.raptor_game_pause).left)
                 }
                 screenshot("integrated-raptor-companion")
+                val originalPlayer = fixture.onMain { fixture.player }
+                val renamePosition = fixture.onMain { originalPlayer.currentPosition }
+                fixture.onMain { active.findViewById<View>(R.id.raptor_game_photos).performClick() }
+                fixture.await("track actions visible") { fixture.onMain {
+                    active.supportFragmentManager.findFragmentByTag("raptor-track-actions")?.isAdded == true
+                } }
+                fixture.onMain {
+                    val actions = active.supportFragmentManager.findFragmentByTag("raptor-track-actions") as RaptorTrackActionsDialog
+                    (actions.requireDialog() as AlertDialog).listView.performItemClick(null, 0, 0)
+                }
+                fixture.await("rename dialog visible") { fixture.onMain {
+                    active.supportFragmentManager.findFragmentByTag("raptor-rename")?.isAdded == true
+                } }
+                fixture.await("music advances while rename dialog is open") { fixture.onMain {
+                    assertTrue("Opening rename keeps playback running", originalPlayer.isPlaying)
+                    originalPlayer.currentPosition > renamePosition + 100
+                } }
+                val renamed = "Integration renamed B"
+                fixture.onMain {
+                    val dialog = (active.supportFragmentManager.findFragmentByTag("raptor-rename") as RaptorRenameSongDialog)
+                        .requireDialog() as AlertDialog
+                    val inputs = arrayListOf<View>()
+                    dialog.window!!.decorView.findViewsWithText(inputs, before.song.title, View.FIND_VIEWS_WITH_TEXT)
+                    inputs.filterIsInstance<EditText>().single().setText(renamed)
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+                }
+                fixture.expectPlaying("B")
+                fixture.onMain {
+                    assertEquals(renamed, fixture.holder.currentSong?.title)
+                    assertEquals(before.song.album, fixture.holder.currentSong?.album)
+                }
                 fixture.onMain { active.finish() }
                 game = null
                 fixture.expectPlaying("B")
+                fixture.onMain {
+                    assertSame("Renaming retains the active player", originalPlayer, fixture.player)
+                    assertTrue("Renaming must not restart the song", fixture.player.currentPosition >= renamePosition)
+                }
+                fixture.onActivity {
+                    assertEquals("The mini player reflects the name saved in Raptor", renamed,
+                        it.findViewById<TextView>(R.id.playing_song).text.toString())
+                }
                 val returned = openNowPlaying(fixture)
                 fixture.onMain {
-                    assertEquals(before.song.title, returned.requireView().findViewById<TextView>(R.id.np_song).text.toString())
+                    assertEquals(renamed, returned.requireView().findViewById<TextView>(R.id.np_song).text.toString())
                     assertTrue(fixture.holder.isPlaying)
                     assertTrue(preferences.getBoolean(RaptorCompanion.ENABLED, false))
                 }
@@ -96,6 +143,9 @@ class RaptorRefreshedPlayerTest {
             } finally {
                 game?.let { active -> fixture.onMain { active.finish() } }
                 preferences.edit().remove(RaptorCompanion.ENABLED).remove(RaptorCompanion.ALTERNATE).commit()
+                names.edit().apply {
+                    if (originalName == null) remove(nameKey) else putString(nameKey, originalName)
+                }.commit()
                 mode.edit().apply {
                     if (originalMode == null) remove("playback_mode") else putBoolean("playback_mode", originalMode)
                 }.commit()

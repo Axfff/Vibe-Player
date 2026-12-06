@@ -229,6 +229,12 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
         if (songNameRevision != revision) {
             songNameRevision = revision
             if (isLibraryObserved) mMusicViewModel.refreshPlaylistLibrary()
+            // Raptor can rename a playing song while this Activity is stopped.
+            // Refresh its label without resetting progress or preparing playback again.
+            if (isLibraryUiInitialized) {
+                (mMediaPlayerHolder.currentSongFM ?: mMediaPlayerHolder.currentSong)
+                    ?.let(::updatePlayingSongTitle)
+            }
         }
         if (mMediaPlayerHolder.isMediaPlayer && !mMediaPlayerHolder.isSongFromPrefs) {
             mMediaPlayerHolder.onRestartSeekBarCallback()
