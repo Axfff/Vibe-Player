@@ -93,13 +93,13 @@ internal class SongPhotos private constructor(
                     val ordered = if (source.kind == PhotoSourceKind.DIRECTORY) candidates.sortedBy { it.uri } else candidates
                     for (photo in ordered) {
                         val grant = if (source.kind == PhotoSourceKind.DIRECTORY) source.uris.single() else photo.uri
-                        group.putIfAbsent(photo.id, SongPhoto(photo.uri, grant))
+                        group.getOrPut(photo.id) { SongPhoto(photo.uri, grant) }
                     }
                 }
                 repository.validate(target, request)
                 val ordered = group.entries.sortedBy { if (it.key == scope.featured) 0 else 1 }
                 if (target is CoverTarget.Track && ordered.isNotEmpty()) songSpecific = true
-                ordered.forEach { selected.putIfAbsent(it.key, it.value) }
+                ordered.forEach { selected.getOrPut(it.key) { it.value } }
             }
             if (configured) {
                 if (selected.isEmpty()) null
