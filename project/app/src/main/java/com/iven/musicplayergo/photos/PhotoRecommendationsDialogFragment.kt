@@ -144,7 +144,7 @@ class PhotoRecommendationsDialogFragment : DialogFragment() {
                     openAutomaticSetup()
                     return@launch
                 }
-                modelStatus?.text = "推荐功能已准备好。"
+                modelStatus?.text = getString(R.string.photo_models_ready)
                 val repo = PhotoRepositories.get(requireContext()); val request = withContext(Dispatchers.IO) { repo.request(target) }
                 val root = File(requireContext().noBackupFilesDir, "photo-models")
                 val result = MoodAnalyzer(requireContext(), MoodModelFiles(File(root, "discogs-effnet-bsdynamic-1.onnx"),

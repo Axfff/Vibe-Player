@@ -224,6 +224,9 @@ class RaptorPhotoActionsDeviceTest {
                 finished
             }
             assertTrue(runBlocking { PhotoModelStore(context).inspect().values.all { it == PhotoModelStatus.READY } })
+            main { assertTrue("Ready status follows the selected app language", texts().any {
+                it.text.toString() == context.getString(R.string.photo_models_ready)
+            }) }
             if (freshModels) assertTrue("Cancellation and retry were exercised", cancelledOnce)
             if (InstrumentationRegistry.getArguments().getString("expectMetered") == "true")
                 assertTrue("Metered downloads require confirmation", meteredConfirmed)
