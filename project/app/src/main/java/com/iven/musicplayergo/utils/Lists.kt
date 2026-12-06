@@ -92,6 +92,9 @@ object Lists {
             GoConstants.ARTIST_SORTING_INV -> menu.findItem(R.id.artist_sorting_inv)
             GoConstants.ALBUM_SORTING -> menu.findItem(R.id.album_sorting)
             GoConstants.ALBUM_SORTING_INV -> menu.findItem(R.id.album_sorting_inv)
+            // Folders have no track order: they apply file-name order (see getSortedMusicListForFolder).
+            GoConstants.TRACK_SORTING -> menu.findItem(R.id.track_sorting) ?: menu.findItem(R.id.ascending_sorting)
+            GoConstants.TRACK_SORTING_INVERTED -> menu.findItem(R.id.track_sorting_inv) ?: menu.findItem(R.id.default_sorting)
             else -> menu.findItem(R.id.default_sorting)
         }
     }
@@ -110,7 +113,7 @@ object Lists {
     @JvmStatic
     fun getSortedMusicListForFolder(id: Int, list: List<Music>?): List<Music>? {
         return when (id) {
-            GoConstants.ASCENDING_SORTING -> list?.sortedBy { it.displayName }
+            GoConstants.ASCENDING_SORTING, GoConstants.TRACK_SORTING -> list?.sortedBy { it.displayName }
             GoConstants.DESCENDING_SORTING -> list?.sortedBy { it.displayName }?.asReversed()
             GoConstants.DATE_ADDED_SORTING -> list?.sortedBy { it.dateAdded }?.asReversed()
             GoConstants.DATE_ADDED_SORTING_INV -> list?.sortedBy { it.dateAdded }
