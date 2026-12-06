@@ -90,7 +90,26 @@ class PhotoReviewRegressionTest {
             val backup = File(model.parentFile, "review-original-${System.nanoTime()}.bak")
             val hadModel = model.exists()
             if (hadModel) assertTrue(model.renameTo(backup))
+            fun shell(command: String): String = instrumentation.uiAutomation.executeShellCommand(command).use {
+                android.os.ParcelFileDescriptor.AutoCloseInputStream(it).bufferedReader().use { reader -> reader.readText().trim() }
+            }
+            // This regression owns missing/corrupt-model recovery and controlled ranking
+            // UI. Keep automatic preparation offline so it cannot replace those fixtures.
+            // The separate fresh-model acceptance case exercises real downloads/inference.
+            check(android.os.Build.HARDWARE in setOf("ranchu", "goldfish"))
+            val wifiEnabled = shell("settings get global wifi_on") != "0"
+            val dataEnabled = shell("settings get global mobile_data") != "0"
+            fun cancelAutomaticSetup() {
+                f.await("missing models automatically open setup") { f.onMain {
+                    texts().contains("推荐功能设置") && texts().any { it.startsWith(PhotoModel.PHOTO.title + " ·") }
+                } }
+                f.onMain { click("返回") }
+                f.await("automatic setup cancelled") { f.onMain { !texts().contains("推荐功能设置") } }
+            }
             try {
+                shell("svc wifi disable"); shell("svc data disable")
+                val connectivity = f.context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+                f.await("isolated setup regression is offline", 20_000) { connectivity.activeNetwork == null }
                 val cover = (covers.setCover(target, CoverImageInput.CroppedBitmap(bitmap), CoverSource.USER_SELECTED) as CoverResult.Success).value
                 val originalCover = covers.coverFile(cover).readBytes()
                 repeat(6) { index ->
@@ -118,13 +137,14 @@ class PhotoReviewRegressionTest {
                 assertTrue(PhotoAccessManager(f.context).hasGrant(Uri.parse(source.uris.single())))
                 f.onMain { click("关闭") }
 
-                // Missing and corrupt ONNX are distinct setup states, never an instruction
-                // to re-authorize a perfectly readable source. Neither case starts inference.
+                // Missing and corrupt ONNX open automatic setup. Cancelling it must still
+                // leave manual-mood recovery available without replacing valid photo grants.
                 for (invalid in listOf(false, true)) {
                     if (invalid) { model.parentFile!!.mkdirs(); model.writeBytes(byteArrayOf(1, 2, 3)) }
                     assertEquals(if (invalid) PhotoModelStatus.INVALID else PhotoModelStatus.MISSING,
                         runBlocking { PhotoModelStore(f.context).inspect()[PhotoModel.PHOTO] })
                     f.onActivity { PhotoRecommendationsDialogFragment.newInstance(target).showNow(it.supportFragmentManager, "review-recommend") }
+                    cancelAutomaticSetup()
                     f.onMain { click("自己选氛围") }
                     f.await("manual atmosphere options") { f.onMain { texts().contains("舒缓") } }
                     f.onMain { click("舒缓") }
@@ -150,6 +170,7 @@ class PhotoReviewRegressionTest {
                     dialog = PhotoRecommendationsDialogFragment.newInstance(target)
                     dialog.showNow(activity.supportFragmentManager, "review-pages")
                 }
+                cancelAutomaticSetup()
                 val ranked = photos.mapIndexed { index, photo ->
                     val bytes = SafePhotoDecoder(f.context).bytes(Uri.parse(photo.uri))
                     val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) }
@@ -177,6 +198,8 @@ class PhotoReviewRegressionTest {
                 assertEquals(originalScope, repo.snapshot(target))
                 assertArrayEquals(originalCover, covers.coverFile(cover).readBytes())
             } finally {
+                shell("svc wifi ${if (wifiEnabled) "enable" else "disable"}")
+                shell("svc data ${if (dataEnabled) "enable" else "disable"}")
                 model.delete()
                 if (hadModel) assertTrue(backup.renameTo(model))
                 owned.forEach { f.context.contentResolver.delete(it, null, null) }

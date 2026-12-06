@@ -31,12 +31,21 @@ class PhotoRecommendationsDialogFragment : DialogFragment() {
     private var modelSetupButton: Button? = null
     private var job: Job? = null
     private var representative: Long? = null
+    private var setupRequested = false
+    private var recommendAfterSetup = false
     private val viewModel by lazy { ViewModelProvider(requireActivity())[MusicViewModel::class.java] }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState); representative = savedInstanceState?.getLong("representative")?.takeIf { it > 0 }
+        setupRequested = savedInstanceState?.getBoolean("setup_requested") ?: false
+        recommendAfterSetup = savedInstanceState?.getBoolean("recommend_after_setup") ?: false
         parentFragmentManager.setFragmentResultListener("photo-models-updated", this) { _, _ -> checkModels() }
     }
-    override fun onSaveInstanceState(outState: Bundle) { representative?.let { outState.putLong("representative", it) }; super.onSaveInstanceState(outState) }
+    override fun onSaveInstanceState(outState: Bundle) {
+        representative?.let { outState.putLong("representative", it) }
+        outState.putBoolean("setup_requested", setupRequested)
+        outState.putBoolean("recommend_after_setup", recommendAfterSetup)
+        super.onSaveInstanceState(outState)
+    }
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val layout = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(24,16,24,16) }
         status = TextView(requireContext()).also { it.text = if (target is CoverTarget.Track) "为这首歌搭配照片，也可以自己选择喜欢的氛围。" else "选一首歌，为它搭配封面。也可以自己选择喜欢的氛围。"; layout.addView(it) }
@@ -77,8 +86,19 @@ class PhotoRecommendationsDialogFragment : DialogFragment() {
         modelCheck = lifecycleScope.launch {
             val models = PhotoModelStore(requireContext()).inspect()
             modelStatus?.text = if (models.values.all { it == PhotoModelStatus.READY }) "推荐功能已准备好。"
-                else "还差一步准备。请在“更多 → 推荐设置”中导入所需文件。"
+                else "还差一步准备，点击分析即可自动准备所需文件。"
+            if (models.values.all { it == PhotoModelStatus.READY } && recommendAfterSetup) {
+                recommendAfterSetup = false
+                chooseSong()
+            } else if (models.values.any { it != PhotoModelStatus.READY } && !setupRequested) openAutomaticSetup()
         }
+    }
+    private fun openAutomaticSetup() {
+        if (parentFragmentManager.isStateSaved) return
+        setupRequested = true
+        recommendAfterSetup = true
+        if (parentFragmentManager.findFragmentByTag("photo-models") == null)
+            PhotoModelsDialogFragment.automatic().show(parentFragmentManager, "photo-models")
     }
     private fun chooseSong() {
         (target as? CoverTarget.Track)?.let {
@@ -122,7 +142,7 @@ class PhotoRecommendationsDialogFragment : DialogFragment() {
             try {
                 val models = PhotoModelStore(requireContext()).inspect()
                 if (models.values.any { it != PhotoModelStatus.READY }) {
-                    status?.text = "请先在“更多 → 推荐设置”中完成准备，也可以直接选一张封面。"
+                    openAutomaticSetup()
                     return@launch
                 }
                 modelStatus?.text = "推荐功能已准备好。"
