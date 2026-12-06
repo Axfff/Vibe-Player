@@ -29,3 +29,5 @@ Unedited runtime captures from normal entry on the upgraded installation:
 - [Refreshed player after returning](evidence/discovery-ui-raptor-integration-2026-12-06/player-after-discovery.png)
 
 Next: complete current-head full CI; record the new technical Review on #116; use the existing non-author approval gate before any merge. Original source authorship/reviews and the earlier accent/TalkBack/RTL limitations remain preserved. Codex assisted conflict resolution, tests, execution and technical review; no teammate approval is implied.
+
+Execution history: the first expanded CI run [47663925687](https://github.com/Axfff/Vibe-Player/actions/runs/47663925687) rejected stale source-commit attribution in the coverage inventory before running Android tests. Regeneration after completing the history-preserving merge includes #97's newly reachable original commits. Production file membership, source bytes and coverage thresholds are unchanged; the current candidate must pass a new full run.
