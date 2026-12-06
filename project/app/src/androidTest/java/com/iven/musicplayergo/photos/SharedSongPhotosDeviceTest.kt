@@ -127,6 +127,8 @@ class SharedSongPhotosDeviceTest {
                 f.play("A")
                 f.expectPlaying("A")
                 val player = f.onMain { f.player.also { it.isLooping = true } }
+                assertFalse("Stopping before the player sheet attaches must not access its child manager",
+                    f.onMain { NowPlaying().isEditingPhotos })
                 val sheet = openPlayer(f)
                 val cover = sheet.requireView().findViewById<ImageView>(R.id.np_cover)
                 assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_YES, cover.importantForAccessibility)

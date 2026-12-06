@@ -39,7 +39,7 @@ class NowPlaying: BottomSheetDialogFragment() {
     private var _npExtControlsBinding: NowPlayingVolControlBinding? = null
 
     var onNowPlayingCancelled: (() -> Unit)? = null
-    internal val isEditingPhotos: Boolean get() = childFragmentManager.fragments.any {
+    internal val isEditingPhotos: Boolean get() = isAdded && childFragmentManager.fragments.any {
         it is androidx.fragment.app.DialogFragment && it.isAdded && !it.isRemoving
     }
 
