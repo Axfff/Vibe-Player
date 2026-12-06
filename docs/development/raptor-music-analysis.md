@@ -1,6 +1,6 @@
 # Raptor Radio music analysis on Android
 
-Use `RaptorTrackAnalyzer` from Kotlin code in the Android `:app` module. It opens an existing local audio URI, decodes up to the first 30 seconds and runs the bundled scene model and beat detector on the device. The analyzer manages I/O and CPU dispatching. It needs an Android context and permission to read the selected URI.
+Use `RaptorTrackAnalyzer` from Kotlin code in the Android `:app` module. It opens an existing local audio URI, decodes through end of stream and runs the bundled scene model and beat detector on the device. The analyzer manages I/O and CPU dispatching. It needs an Android context and permission to read the selected URI. Its optional suspending `onProgress` callback reports processed seconds; switch to Main before updating views. The result is returned after the entire track has been analyzed; library audio continues during this preparation.
 
 ## Analyze a library track
 
@@ -40,12 +40,22 @@ Cancel the returned job before starting analysis for a different selection. The 
 
 ## Read the result
 
-- `durationSeconds` is the decoded duration. `reachedDurationLimit` indicates that decoding filled the 30-second excerpt.
-- `bpm` is the estimated dominant tempo, or `null` when the detector finds no steady beat. `beats` contains beat timestamps in ascending order, in seconds from the start of the track. It is empty when `bpm` is unknown.
-- `scenes` gives a theme and confidence for each analyzed window. `startSeconds` is the window start from the beginning of the track. Windows start eight seconds apart. The result omits later windows that would contain two seconds or less of audio.
+- `durationSeconds` is the complete decoded duration. `reachedDurationLimit` remains for result compatibility and is false for full-song results; failures throw rather than return an apparently complete prefix.
+- `bpm` is a duration-weighted summary of the detected window tempos, or `null` when no steady beat is detected. It is not a claim that tempo is constant. `beats` contains absolute measured timestamps in ascending order through the entire track; gameplay uses these timestamps, not a grid generated from the summary BPM.
+- `scenes` gives a theme and confidence every eight seconds, including the final partial window. `startSeconds` is measured from the beginning of the track.
 - `theme` is `drift`, `groove`, `surge`, or `neutral`. Confidence is the model's top class score on a 0–1 scale. Scores below 0.45 use Neutral. Quiet audio or insufficient signal can produce Neutral with a score of zero.
 
-For synced visuals, convert the playback position from milliseconds to seconds and read the latest beat and scene at that time. To match the web demo, apply each new scene on or after the first beat at or beyond its window start. Apply the scene by time if there is no detected beat. Use a fallback after the analyzed excerpt ends. The beat tracker estimates one dominant tempo across the excerpt.
+For synced visuals, convert the actual playback position from milliseconds to seconds without modulo. Apply scene changes on the next detected beat, or by time when no beat has occurred in the last second. At the end, keep the final scene; only an actual player seek/repeat returns to the opening.
+
+## Full-song processing decision — 2026-12-02
+
+Decision / reason: use 24-second native PCM windows with 8 seconds of overlap, splitting beat ownership at the middle of the overlap. Each window estimates its own tempo; timestamps are offset to song time and near-duplicate boundary detections are suppressed. Scene windows remain aligned to absolute multiples of eight seconds. This retains context around seams while avoiding whole-song PCM allocation. Source-rate stereo is preserved, including opposite-phase beat cues.
+
+Action / owner: [Issue #98](https://github.com/Axfff/Vibe-Player/issues/98), Shiyuan / Codex-assisted implementation. The separate photo-mood analyzer deliberately retains its bounded excerpt contract. Peihan's challenge rules are outside this change.
+
+Cost: for N decoded frames, decoding and fixed-size window analysis grow linearly with N. PCM working storage depends on sample rate and channel count, not song length (24 seconds × at most two float channels, plus a final partial-window copy). At the maximum accepted 192 kHz stereo rate the main buffer is about 35 MiB; ordinary 48 kHz stereo is about 9 MiB. Compact beat/scene lists grow with duration. Cancellation is checked during decoding and between analysis windows. Local media must be decodable by the device; this does not add streaming URLs or guarantee every musical beat is detected.
+
+Verification: full-song decoder/tempo/cancellation instrumentation, boundary and later-scene tests, and actual-clock/seek/completion/playlist device tests are recorded with results in the implementation PR. Keep failures and exact tested revisions there.
 
 ## Build and verify
 

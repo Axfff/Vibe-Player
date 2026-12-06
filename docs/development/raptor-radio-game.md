@@ -17,9 +17,9 @@ The game builds on the [Android music analysis API](raptor-music-analysis.md) in
 
 Planned 2026-11-28 for the Android demo on [PR #82](https://github.com/Axfff/Vibe-Player/pull/82). Estimate 3 engineering hours for playback-clock integration, playable obstacle spacing and regression verification using the existing analysis API. Implementation is Codex-assisted for Shiyuan Lin. Team sprint assignment and reviewer are unconfirmed.
 
-On tracks with detected beats, each cactus reaches the runner on a selected beat. Jump a little ahead of it so the runner is in the air when the beat lands. The first crossing comes at least 2 seconds into the song. Later crossings use the first detected beat at least 0.80 seconds after the last crossing, including at the loop seam. A suspended or paused playback clock freezes the course. Retry replays the same opening. Tracks without detected beats retain the original crystal and spike course.
+On tracks with detected beats, each cactus reaches the runner on a selected beat. Jump a little ahead of it so the runner is in the air when the beat lands. The first crossing comes at least 2 seconds into the attempt. Later crossings use the first detected beat at least 0.80 seconds after the last crossing. The course ends at the last measured beat. A suspended or paused playback clock freezes the course. A seek or actual library repeat reanchors upcoming obstacles with a two-second lead-in and preserves earned progress; skipped audio cannot award checkpoints. Standalone retry replays the opening. Tracks without detected beats retain the original crystal and spike course, which is a gameplay fallback rather than measured rhythm.
 
-To compare by ear, play Afterglow and then Meteor FM. Listen and watch where the cactus crosses the runner, pause and resume, then retry the same track. The JVM tests also check center alignment and clearability on 86 and 145 BPM grids through repeated excerpt loops and the full speed ramp.
+To compare by ear, play Afterglow and then Meteor FM. Listen and watch where the cactus crosses the runner, pause and resume, then retry the same track. The JVM tests check center alignment and clearability on 86 and 145 BPM grids through the full speed ramp, plus full-song seeks and end boundaries.
 
 ## Play the demo
 
@@ -27,7 +27,7 @@ Open **Raptor Radio** from the library actions. The default is **Playback mode**
 
 Start with Afterglow, Signal Hop or Meteor FM, or enter while a library playlist is playing to follow that playlist automatically. Tap the stage or **Jump** to jump. A second tap while airborne performs one additional jump; landing replenishes both jumps. The third airborne tap has no effect.
 
-To use a library song, long-press it and select **Play Raptor Radio**. The game also accepts an audio document through **Open local audio**. Standalone selections analyze and loop up to the first 30 seconds. Following the library uses its existing full-song player and queue; changing songs replaces the scene, title, album and BPM together after analysis, with a short stage fade. It does not seek or prepare a second audio player. In this mode the library keeps playing after leaving the game. The runner stops in the background and saves the best score locally.
+To use a library song, long-press it and select **Play Raptor Radio**. The game also accepts an audio document through **Open local audio**. All selections analyze the entire song in bounded windows; the loading message reports processed seconds. Standalone audio repeats the entire song; a library playlist retains its own next/repeat settings. Following the library uses its existing full-song player and queue; changing songs replaces the scene, title, album and BPM together after analysis, with a short stage fade. It does not seek or prepare a second audio player. In this mode the library keeps playing during analysis and after leaving the game. The runner stops in the background and saves the best score locally. See [Issue #98](https://github.com/Axfff/Vibe-Player/issues/98) for the full-song extension and verification.
 
 ## Implementation and verification
 

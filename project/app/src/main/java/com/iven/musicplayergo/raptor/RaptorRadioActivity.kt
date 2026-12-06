@@ -285,14 +285,20 @@ class RaptorRadioActivity : AppCompatActivity() {
                 onError = { if (track?.playback === playback) handlePlaybackError() })
             try {
                 val title = selection.title ?: displayName(selection.uri)
-                val analysis = analyzer.analyze(selection.uri)
+                val analysis = analyzer.analyze(selection.uri) { seconds ->
+                    withContext(Dispatchers.Main.immediate) {
+                        if (loadRevision == revision) {
+                            binding.raptorGameStatus.text = getString(R.string.raptor_analysis_progress, seconds.toInt())
+                        }
+                    }
+                }
                 val albumName = loadRaptorAlbumName(this@RaptorRadioActivity, selection.uri)
                 if (follow) playback.followLibrary(analysis.durationSeconds)
                 else playback.prepare(selection.uri, analysis.durationSeconds)
                 ensureActive()
                 track?.playback?.close()
                 playback.muted = muted
-                val course = RaptorBeatCourse.from(playback.excerptDurationSeconds, analysis.beats)
+                val course = RaptorBeatCourse.from(playback.durationSeconds, analysis.beats)
                 track = PreparedTrack(selection, title, analysis.bpm, RaptorTimeline(analysis), course, playback, albumName)
                 binding.raptorGameChoicesPanel.isVisible = false
                 saveBest()
@@ -427,7 +433,7 @@ class RaptorRadioActivity : AppCompatActivity() {
 
     private fun updateControls() {
         val running = run.phase == RaptorPhase.RUNNING
-        binding.root.keepScreenOn = foreground && (running || restartAtNanos != 0L || editingTrack)
+        binding.root.keepScreenOn = foreground && (running || restartAtNanos != 0L || editingTrack || pendingSelection != null)
         binding.raptorGameOverlay.isVisible = !running
         binding.raptorGamePause.isEnabled = running || restartAtNanos != 0L
         binding.raptorGameJump.isEnabled = running
