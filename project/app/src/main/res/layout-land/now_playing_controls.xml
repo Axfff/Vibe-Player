@@ -19,7 +19,8 @@
             android:layout_gravity="center"
             android:layout_weight="1"
             android:background="?android:attr/actionBarItemBackground"
-            android:contentDescription="@string/fast_seeking_pref_title"
+            android:contentDescription="@string/content_fast_rewind"
+            android:padding="16dp"
             app:srcCompat="@drawable/ic_fast_rewind" />
 
         <ImageButton
@@ -62,7 +63,7 @@
             android:layout_gravity="center"
             android:layout_weight="1"
             android:background="?android:attr/actionBarItemBackground"
-            android:contentDescription="@string/fast_seeking_pref_title"
+            android:contentDescription="@string/content_fast_forward"
             android:padding="16dp"
             app:srcCompat="@drawable/ic_fast_forward" />
     </LinearLayout>
