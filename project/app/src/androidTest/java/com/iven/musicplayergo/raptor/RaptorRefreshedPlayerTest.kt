@@ -116,6 +116,8 @@ class RaptorRefreshedPlayerTest {
 
     private fun screenshot(name: String) {
         instrumentation.waitForIdleSync()
+        // Fragment removal can precede the compositor presenting the uncovered library.
+        SystemClock.sleep(250)
         val bitmap = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
         try {
             val directory = File(instrumentation.targetContext.getExternalFilesDir(null), "ui-raptor-integration").apply { mkdirs() }
