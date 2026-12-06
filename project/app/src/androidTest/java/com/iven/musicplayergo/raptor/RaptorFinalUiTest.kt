@@ -125,7 +125,10 @@ class RaptorFinalUiTest {
                 f.await("owned folder opened") { PhotoSystemUi.nodes().any { it.text?.toString() == "Files in $folder" } }
                 systemClick(f,"USE THIS FOLDER")
                 f.await("consent is restricted to the owned folder") {
-                    PhotoSystemUi.nodes().any { it.viewIdResourceName?.endsWith("alertTitle") == true && it.text?.contains(folder) == true }
+                    PhotoSystemUi.nodes().any { node ->
+                        (node.viewIdResourceName?.endsWith("alertTitle") == true || node.viewIdResourceName?.endsWith("message") == true) &&
+                            node.text?.contains(folder) == true
+                    }
                 }
                 systemClick(f,"ALLOW")
                 f.await("confirmation") { f.onMain { texts().any { it.text.toString()=="添加" } } }
