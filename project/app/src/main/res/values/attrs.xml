@@ -2,4 +2,6 @@
 <resources>
     <attr name="main_bg" format="color" />
     <attr name="toolbar_bg" format="color" />
+    <!-- The accent as text or a thin outline; each accent theme supplies a 4.5:1 variant. -->
+    <attr name="accentTextColor" format="color" />
 </resources>

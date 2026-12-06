@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Readable accent variants in the order of the colors array, for code that has only Resources -->
+    <integer-array name="accent_text_colors">
+        <item>@color/accent_text_red</item>
+        <item>@color/accent_text_pink</item>
+        <item>@color/accent_text_purple</item>
+        <item>@color/accent_text_deep_purple</item>
+        <item>@color/accent_text_indigo</item>
+        <item>@color/accent_text_blue</item>
+        <item>@color/accent_text_light_blue</item>
+        <item>@color/accent_text_cyan</item>
+        <item>@color/accent_text_teal</item>
+        <item>@color/accent_text_green</item>
+        <item>@color/accent_text_light_green</item>
+        <item>@color/accent_text_lime</item>
+        <item>@color/accent_text_yellow</item>
+        <item>@color/accent_text_amber</item>
+        <item>@color/accent_text_orange</item>
+        <item>@color/accent_text_deep_orange</item>
+        <item>@color/accent_text_brown</item>
+        <item>@color/accent_text_grey</item>
+        <item>@color/accent_text_blue_grey</item>
+    </integer-array>
+</resources>

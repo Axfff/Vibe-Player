@@ -522,7 +522,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
                         findItem(R.id.sorting).isEnabled =
                             (mSongsList?.size ?: 0) >= 2
                         mSortMenuItem = Lists.getSelectedSortingForMusic(mSongsSorting, this).apply {
-                            setTitleColor(Theming.resolveThemeColor(resources))
+                            setTitleColor(Theming.resolveAccentTextColor(requireContext()))
                         }
                     }
                     else -> {
@@ -533,7 +533,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
                         findItem(R.id.sorting).isEnabled =
                             (mSongsList?.size ?: 0) >= 2
                         mSortMenuItem = Lists.getSelectedSortingForMusic(mSongsSorting, this).apply {
-                            setTitleColor(Theming.resolveThemeColor(resources))
+                            setTitleColor(Theming.resolveAccentTextColor(requireContext()))
                         }
                     }
                 }
@@ -636,7 +636,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
                 )
             )
             mSortMenuItem = Lists.getSelectedSortingForMusic(mSongsSorting, this).apply {
-                setTitleColor(Theming.resolveThemeColor(resources))
+                setTitleColor(Theming.resolveAccentTextColor(requireContext()))
             }
         }
 
@@ -806,7 +806,7 @@ class DetailsFragment : Fragment(), SearchView.OnQueryTextListener {
     private inner class SongsAdapter: RecyclerView.Adapter<SongsAdapter.SongsHolder>() {
 
         val defaultTextColor = Theming.resolveColorAttr(requireContext(), android.R.attr.textColorPrimary)
-        val accentTextColor = Theming.resolveThemeColor(resources)
+        val accentTextColor = Theming.resolveAccentTextColor(requireContext())
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SongsHolder {
             val binding = GenericItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
