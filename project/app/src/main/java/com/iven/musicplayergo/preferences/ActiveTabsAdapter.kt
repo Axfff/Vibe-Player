@@ -2,6 +2,7 @@ package com.iven.musicplayergo.preferences
 
 import android.content.Context
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
@@ -95,11 +96,13 @@ class ActiveTabsAdapter: RecyclerView.Adapter<ActiveTabsAdapter.CheckableItemsHo
     ) {
         val disabledColor = Theming.resolveWidgetsColorNormal(context)
         icon.isSelected = selected
+        (icon.parent as? View)?.isSelected = selected
         val iconColor = if (selected) Theming.resolveThemeColor(icon.resources) else disabledColor
         val textColor = if (selected) {
             Theming.resolveColorAttr(context, android.R.attr.textColorPrimary)
         } else {
-            disabledColor
+            // Off but still tappable: readable, unlike the disabled Settings row.
+            Theming.resolveColorAttr(context, android.R.attr.textColorSecondary)
         }
         dragHandle.updateIconTint(textColor)
         textView.setTextColor(textColor)
