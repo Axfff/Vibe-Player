@@ -205,7 +205,10 @@ class MediaPlayerHolder:
 
     val playerPosition get() = when {
         isUnavailablePlaylistPlayer -> 0
-        isSongFromPrefs && !isCurrentSongFM -> GoPreferences.getPrefsInstance().latestPlayedSong?.startFrom!!
+        // A library rescan can clear saved history while the restored session still
+        // exists. Its in-memory offset remains valid, including during service shutdown.
+        isSongFromPrefs && !isCurrentSongFM ->
+            GoPreferences.getPrefsInstance().latestPlayedSong?.startFrom ?: currentSong?.startFrom ?: 0
         isCurrentSongFM -> 0
         else -> mediaPlayer.currentPosition
     }
