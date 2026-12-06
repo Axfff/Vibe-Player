@@ -65,7 +65,10 @@ class RaptorPhotoActionsDeviceTest {
             nodes.firstOrNull { it.text?.toString() in listOf("USE THIS FOLDER", "使用此文件夹") }?.getBoundsInScreen(consent)
             if (node != null && node.isVisibleToUser && !bounds.isEmpty && (!scroll || consent.isEmpty || bounds.bottom < consent.top)) true
             else {
-                if (scroll) nodes.firstOrNull { it.isScrollable }?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+                // DocumentsUI also has a scrollable breadcrumb/header. Scroll the
+                // directory list itself when accumulated folders move ours offscreen.
+                if (scroll) nodes.firstOrNull { it.isScrollable && it.viewIdResourceName?.endsWith("/dir_list") == true }
+                    ?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
                 false
             }
         }

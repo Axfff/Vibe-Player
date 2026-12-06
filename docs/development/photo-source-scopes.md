@@ -52,5 +52,5 @@ Verification: `SharedSongPhotosDeviceTest` covers real folder authorization,
 deduplication, natural rotation, pause/seek, featured ordering, same-album song
 changes, game/player source edits, legacy artwork and revoked/unavailable photos.
 Current execution and exact-SHA CI evidence belong to the follow-up PR; the
-historical Raptor override behavior above is superseded only for collection
+historical Raptor override behavior is superseded only for collection
 selection, with no persisted-data migration or new photo permission.
