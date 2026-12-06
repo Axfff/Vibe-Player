@@ -2,6 +2,8 @@
 
 Scope: [Issue #115](https://github.com/Axfff/Vibe-Player/issues/115), [candidate PR #116](https://github.com/Axfff/Vibe-Player/pull/116). The PR owns the final SHA, current CI results, technical Review and merge disposition.
 
+The subsequent [Discovery #97 integration record](discovery-ui-raptor-integration.md) extends this candidate. The checkpoints below predate that extension.
+
 ## Candidate and resolution
 
 History-preserving merges combine main `636e8478cd867f444f0b208d5bc1fd8df623e7cc` (including #61 cover fixes), UI #102–#109/#111 at `5b63ba4185715306e83e750e126ecb96c820a0d5`, wording #110 at `fa9d4a8e146a1dc926dd34c8d2b02d4478157ee1`, and Raptor/companion ancestry through #101 at `6f691b292bd70bd84ef84eb946be8f63ceb30ca7`. Original authorship and Review history remain intact. Challenge #112 and playlist-navigation #70 are outside scope. The single test-only fix from #114 (`2637340b`) is cherry-picked with its original author and source SHA as `965ebc11`; its challenge parent is not merged.
