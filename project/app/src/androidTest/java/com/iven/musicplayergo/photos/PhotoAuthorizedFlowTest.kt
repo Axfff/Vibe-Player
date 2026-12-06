@@ -91,17 +91,18 @@ class PhotoAuthorizedFlowTest {
                 f.onActivity {
                     PhotoSourcesDialogFragment.newInstance(target, folder).showNow(it.supportFragmentManager, "runner-sources")
                 }
-                f.onMain { click("添加照片") }
-                f.await("folder menu") { f.onMain { "选择照片文件夹" in texts() } }
-                f.onMain { click("选择照片文件夹"); click("选择目录") }
+                f.onMain { click(f.context.getString(R.string.photo_add)) }
+                f.await("folder menu") { f.onMain { f.context.getString(R.string.photo_choose_folder) in texts() } }
+                f.onMain { click(f.context.getString(R.string.photo_choose_folder)); click(f.context.getString(R.string.photo_select_folder)) }
                 systemClick(f, "Pictures")
                 systemClick(f, folder)
                 f.await("owned folder opened") { PhotoSystemUi.nodes().any { it.text?.toString() == "Files in $folder" } }
                 systemClick(f, "USE THIS FOLDER")
                 systemClick(f, "ALLOW")
-                f.await("confirm album") { f.onMain { texts().any { it.contains("用于：$folder") } } }
-                f.onMain { click("添加") }
-                f.await("five readable pictures") { f.onMain { texts().any { it.contains("当前可用 5 张") } } }
+                f.await("confirm album") { f.onMain { texts().contains(f.context.getString(
+                    R.string.photo_add_summary, folder, 1, f.context.getString(R.string.photo_folders_unit))) } }
+                f.onMain { click(f.context.getString(R.string.photo_add_confirm)) }
+                f.await("five readable pictures") { f.onMain { texts().any { it.contains(f.context.getString(R.string.photo_available_count, 5)) } } }
 
                 val intent = RaptorRadioActivity.intent(f.context, checkNotNull(song.id).toContentUri(), song.title)
                 ActivityScenario.launch<RaptorRadioActivity>(intent).use { game ->

@@ -28,6 +28,13 @@ Unedited runtime captures from normal entry on the upgraded installation:
 - [Raptor / companion with fixture metadata](evidence/discovery-ui-raptor-integration-2026-12-06/raptor-real-track.png)
 - [Refreshed player after returning](evidence/discovery-ui-raptor-integration-2026-12-06/player-after-discovery.png)
 
+Additional captures from the combined device regression (test photos retain their [original attribution](../../project/app/src/androidTest/assets/raptor-photo-attribution.md)):
+
+- [Original-color photo 5/5 and corner companion](evidence/discovery-ui-raptor-integration-2026-12-06/companion-photos-5-of-5.png)
+- [Real ONNX recommendations with playback continuing](evidence/discovery-ui-raptor-integration-2026-12-06/ai-recommendations.png)
+
+The full local suite completed **240 methods: 234 passed, 5 optional external model/reference skips, 1 failure**. The sole failure was the album-photo test's inherited Chinese button literals after #97's English-default UI. It now resolves the actual language resources, still checking the target-specific consent, five original-color photos, source removal/recovery and retry. After rebuilding, **both `PhotoAuthorizedFlowTest` methods passed**, including real DocumentsUI grant/crop revocation. No production behavior, fixture threshold or assertion was removed. The earlier full run remains recorded as failed; current-head cloud CI must execute all 240 methods again.
+
 Next: complete current-head full CI; record the new technical Review on #116; use the existing non-author approval gate before any merge. Original source authorship/reviews and the earlier accent/TalkBack/RTL limitations remain preserved. Codex assisted conflict resolution, tests, execution and technical review; no teammate approval is implied.
 
 Execution history: the first expanded CI run [47663925687](https://github.com/Axfff/Vibe-Player/actions/runs/47663925687) rejected stale source-commit attribution in the coverage inventory before running Android tests. Regeneration after completing the history-preserving merge includes #97's newly reachable original commits. Production file membership, source bytes and coverage thresholds are unchanged; the current candidate must pass a new full run.
