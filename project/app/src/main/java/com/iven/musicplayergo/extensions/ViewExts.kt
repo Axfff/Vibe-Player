@@ -99,7 +99,7 @@ fun MenuItem.setTitle(resources: Resources, title: String?) {
     SpannableString(title).apply {
         setSpan(RelativeSizeSpan(0.75f), 0, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
         setSpan(
-            ForegroundColorSpan(Theming.resolveThemeColor(resources)),
+            ForegroundColorSpan(Theming.resolveAccentTextColor(resources)),
             0,
             length,
             Spannable.SPAN_EXCLUSIVE_EXCLUSIVE

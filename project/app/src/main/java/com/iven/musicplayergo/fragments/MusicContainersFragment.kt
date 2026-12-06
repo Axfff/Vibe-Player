@@ -3,10 +3,12 @@ package com.iven.musicplayergo.fragments
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.*
 import androidx.appcompat.widget.SearchView
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
@@ -19,6 +21,8 @@ import com.iven.musicplayergo.databinding.GenericItemBinding
 import com.iven.musicplayergo.extensions.handleViewVisibility
 import com.iven.musicplayergo.extensions.loadWithError
 import com.iven.musicplayergo.extensions.setTitleColor
+import com.iven.musicplayergo.extensions.toAlbumAndSongCount
+import com.iven.musicplayergo.extensions.toSongCount
 import com.iven.musicplayergo.extensions.waitForCover
 import com.iven.musicplayergo.covers.CoverTarget
 import com.iven.musicplayergo.covers.loadCover
@@ -134,10 +138,6 @@ class MusicContainersFragment : Fragment(),
             stb.inflateMenu(R.menu.menu_search)
             stb.title = getFragmentTitle()
             stb.overflowIcon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_sort)
-
-            stb.setNavigationOnClickListener {
-                mUiControlInterface.onCloseActivity()
-            }
 
             with (stb.menu) {
 
@@ -279,6 +279,16 @@ class MusicContainersFragment : Fragment(),
         }
     }
 
+    // Height of the selection bar, which takes the theme's action bar size.
+    private fun actionBarHeight(): Int {
+        val value = TypedValue()
+        return if (requireActivity().theme.resolveAttribute(androidx.appcompat.R.attr.actionBarSize, value, true)) {
+            TypedValue.complexToDimensionPixelSize(value.data, resources.displayMetrics)
+        } else {
+            0
+        }
+    }
+
     fun stopActionMode() {
         actionMode?.finish()
         actionMode = null
@@ -292,6 +302,17 @@ class MusicContainersFragment : Fragment(),
 
             override fun onCreateActionMode(mode: ActionMode?, menu: Menu?): Boolean {
                 requireActivity().menuInflater.inflate(R.menu.menu_action_mode, menu)
+                // The bar is pinned to the top of the window; with the shortcut row gone it covers the toolbar.
+                // During a scan the row stays and its pills grow to the bar's height, so the bar covers only
+                // the pills and the progress and result below them stay on screen.
+                if (requireActivity().findViewById<View>(R.id.library_scan_progress)?.isVisible != true) {
+                    requireActivity().findViewById<View>(R.id.library_actions).handleViewVisibility(show = false)
+                    // The tab's toolbar is now under the opaque bar: keep screen readers off it too.
+                    _musicContainerListBinding?.searchToolbar?.importantForAccessibility =
+                        View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                } else {
+                    requireActivity().findViewById<View>(R.id.library_action_buttons)?.minimumHeight = actionBarHeight()
+                }
                 return true
             }
 
@@ -325,6 +346,9 @@ class MusicContainersFragment : Fragment(),
                 actionMode = null
                 itemsToHide.clear()
                 notifyDataSetChanged()
+                activity?.findViewById<View>(R.id.library_actions)?.handleViewVisibility(show = true)
+                activity?.findViewById<View>(R.id.library_action_buttons)?.minimumHeight = 0
+                _musicContainerListBinding?.searchToolbar?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
             }
         }
 
@@ -362,13 +386,15 @@ class MusicContainersFragment : Fragment(),
 
                 with(binding) {
 
+                    albumCover.background.alpha = Theming.getAlbumCoverAlpha(requireContext())
                     if (sLaunchedByAlbumView) {
-                        albumCover.background.alpha = Theming.getAlbumCoverAlpha(requireContext())
                         mMusicViewModel.deviceMusicByAlbum?.get(item)?.firstOrNull()?.let { song ->
                             albumCover.loadCover(CoverTarget.Album(song.albumId ?: 0, song.artist, song.album))
                         }
                     } else {
-                        albumCover.handleViewVisibility(show = false)
+                        albumCover.setImageResource(
+                            if (sLaunchedByArtistView) R.drawable.ic_artist_tile else R.drawable.ic_folder_tile
+                        )
                     }
 
                     title.text = item
@@ -397,16 +423,12 @@ class MusicContainersFragment : Fragment(),
                 GoConstants.ARTIST_VIEW ->
                     getArtistSubtitle(item)
                 GoConstants.FOLDER_VIEW ->
-                    getString(
-                        R.string.folder_info,
-                        mMusicViewModel.deviceMusicByFolder?.getValue(item)?.size
-                    )
+                    resources.toSongCount(mMusicViewModel.deviceMusicByFolder?.getValue(item)?.size)
                 else -> mMusicViewModel.deviceMusicByAlbum?.get(item)?.first()?.artist
             }
         }
 
-        private fun getArtistSubtitle(item: String) = getString(
-            R.string.artist_info,
+        private fun getArtistSubtitle(item: String) = resources.toAlbumAndSongCount(
             mMusicViewModel.deviceAlbumsByArtist?.getValue(item)?.size,
             mMusicViewModel.deviceSongsByArtist?.getValue(item)?.size
         )
@@ -422,7 +444,7 @@ class MusicContainersFragment : Fragment(),
                     if (itemsToHide.size - 1 >= size - 1) itemsToHide.remove(itemTitle)
                 }
             }
-            actionMode?.title = itemsToHide.size.toString()
+            actionMode?.title = resources.getQuantityString(R.plurals.library_selected_count, itemsToHide.size, itemsToHide.size)
             notifyItemChanged(position)
             if (itemsToHide.isEmpty()) {
                 stopActionMode()

@@ -49,6 +49,22 @@
 
     <PreferenceCategory
         app:layout="@layout/custom_preference_category"
+        app:title="@string/raptor_companion_title">
+        <SwitchPreferenceCompat
+            app:key="raptor_companion_enabled"
+            app:defaultValue="false"
+            app:title="@string/raptor_companion_enable"
+            app:summary="@string/raptor_companion_summary" />
+        <SwitchPreferenceCompat
+            app:key="raptor_companion_alternate"
+            app:defaultValue="false"
+            app:dependency="raptor_companion_enabled"
+            app:title="@string/raptor_companion_alternate"
+            app:summary="@string/raptor_companion_alternate_summary" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:layout="@layout/custom_preference_category"
         app:title="@string/category_audio">
 
         <SwitchPreferenceCompat
@@ -118,7 +134,7 @@
             app:title="@string/notification_actions_pref_title" />
 
         <ListPreference
-            android:defaultValue="1"
+            android:defaultValue="0"
             app:dialogTitle="@string/song_visual_pref_title"
             app:entries="@array/songVisualizationArray"
             app:entryValues="@array/songVisualizationEntryArray"

@@ -18,6 +18,7 @@
         android:layout_marginStart="16dp"
         android:checked="true"
         android:clickable="false"
+        android:focusable="false"
         app:buttonTint="@color/checkbox_tint" />
 
     <TextView
@@ -29,5 +30,6 @@
         android:marqueeRepeatLimit="marquee_forever"
         android:padding="16dp"
         android:singleLine="true"
-        android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
+        android:textAppearance="@style/TextAppearance.Vibe.ListTitle"
+        android:textColor="?android:attr/textColorPrimary" />
 </LinearLayout>

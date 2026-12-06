@@ -7,6 +7,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.doOnPreDraw
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.iven.musicplayergo.GoConstants
@@ -86,7 +88,9 @@ class NowPlaying: BottomSheetDialogFragment() {
             npArtistAlbum.isSelected = true
             setupNPCoverLayout()
             with(npPlayingSongContainer) {
-                contentDescription = getString(R.string.open_details_fragment)
+                // Screen readers read the title, artist and rates, then this as the double-tap action.
+                ViewCompat.replaceAccessibilityAction(this, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                    getString(R.string.open_details_fragment), null)
                 setOnClickListener {
                     mUIControlInterface.onOpenPlayingArtistAlbum()
                     dismiss()
@@ -169,7 +173,7 @@ class NowPlaying: BottomSheetDialogFragment() {
                         if (mph.isRepeat1X || mph.isLooping) {
                             Theming.resolveThemeColor(resources)
                         } else {
-                            Theming.resolveWidgetsColorNormal(requireContext())
+                            Theming.resolveColorAttr(requireContext(), androidx.appcompat.R.attr.colorControlNormal)
                         }
                     )
                     setOnClickListener { setRepeat() }
@@ -299,7 +303,7 @@ class NowPlaying: BottomSheetDialogFragment() {
     fun updateRepeatStatus(onPlaybackCompletion: Boolean) {
         if (::mMediaControlInterface.isInitialized) {
             with(mMediaPlayerHolder) {
-                val widgetsColorDisabled = Theming.resolveWidgetsColorNormal(requireContext())
+                val widgetsColorDisabled = Theming.resolveColorAttr(requireContext(), androidx.appcompat.R.attr.colorControlNormal)
                 _npCoverBinding?.npRepeat?.let { rpBtn ->
                     rpBtn.setImageResource(Theming.getRepeatIcon(isNotification = false))
                     when {
@@ -362,7 +366,7 @@ class NowPlaying: BottomSheetDialogFragment() {
                 npLove.updateIconTint(Theming.resolveThemeColor(resources))
                 return
             }
-            npLove.updateIconTint(Theming.resolveWidgetsColorNormal(requireContext()))
+            npLove.updateIconTint(Theming.resolveColorAttr(requireContext(), androidx.appcompat.R.attr.colorControlNormal))
         }
     }
 

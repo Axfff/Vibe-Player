@@ -36,6 +36,7 @@ class AccentsAdapter(private val accents: IntArray):
 
                 val accentFullName = Theming.getAccentName(resources, absoluteAdapterPosition)
                 contentDescription = accentFullName
+                isSelected = absoluteAdapterPosition == selectedAccent
 
                 setCardBackgroundColor(color)
                 radius = resources.getDimensionPixelSize(

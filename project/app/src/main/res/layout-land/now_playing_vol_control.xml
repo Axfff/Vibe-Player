@@ -19,7 +19,7 @@
             android:id="@+id/np_volume_value"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.MaterialComponents.Overline"
+            android:textAppearance="@style/TextAppearance.Vibe.Meta"
             android:textColor="@color/widgets_color" />
 
         <!-- VOLUME SEEKBAR-->
@@ -29,8 +29,10 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:clickable="true"
+            android:contentDescription="@string/precise_volume_pref_title"
             android:focusable="true"
             android:max="100"
+            android:minHeight="48dp"
             android:progressTint="@color/widgets_color"
             android:splitTrack="false"
             android:thumbTint="@color/widgets_color" />
@@ -41,8 +43,8 @@
             android:layout_height="wrap_content"
             android:background="@android:color/transparent"
             android:clickable="false"
-            android:contentDescription="@string/precise_volume_pref_title"
             android:focusable="false"
+            android:importantForAccessibility="no"
             app:srcCompat="@drawable/ic_volume_up" />
     </LinearLayout>
 </merge>

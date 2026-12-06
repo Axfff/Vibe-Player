@@ -3,6 +3,8 @@
 [Development workflow](development/workflow.md) is the single source for current planning, technical review, peer review and evidence rules. [AGENTS.md](../AGENTS.md) directs coding agents to it.
 
 - [From source to a running app](development/workflow.md#from-source-to-a-running-app)
+- [Use Raptor Radio music analysis in Android code](development/raptor-music-analysis.md)
+- [Play and verify the Android Raptor Radio demo](development/raptor-radio-game.md)
 - [Review, stacked-PR integration and administrator rollout](development/review-and-integration.md)
 - [Story form](../.github/ISSUE_TEMPLATE/user_story.yml) · [PR template](../.github/PULL_REQUEST_TEMPLATE.md)
 - [Team members](../README.md#team-members)
@@ -73,4 +75,5 @@ These documents preserve revision-specific history. They do not replace the curr
 | [#4/#5/#6 fixes](development/acceptance-fixes/2026-10-26-issues-4-5-6.md) | Implementation and targeted checks |
 | [Collaborator emulator acceptance](https://github.com/Axfff/Vibe-Player/blob/6e92066dbadbd1d6abf5db2fc6b632b975aafa26/docs/testing/custom-playlists-manual-results.md) | Peihan ZENG's historical TC01–TC13 report |
 | [Implementation record](development/custom-playlists-implementation.md) | Original feature implementation and evidence |
+| [Presentation refresh](development/library-presentation-refresh.md) | Library, mini player and Now Playing redesign: Story draft, decisions, rubric and verification |
 | [Historical agent handoff](development/custom-playlists-agent-guide.md) | Sprint 2 context, not a mandated checkout or current process |

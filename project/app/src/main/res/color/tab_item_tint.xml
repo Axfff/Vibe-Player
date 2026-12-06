@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- accentTextColor keeps the selected tab readable with light accents such as yellow -->
+    <item android:color="?attr/accentTextColor" android:state_selected="true" />
+    <item android:alpha="0.66" android:color="?attr/colorOnSurface" />
+</selector>

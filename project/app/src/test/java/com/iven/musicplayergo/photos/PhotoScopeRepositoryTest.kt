@@ -1,10 +1,29 @@
 package com.iven.musicplayergo.photos
 
+import com.iven.musicplayergo.preferences.english
+import com.iven.musicplayergo.preferences.contains
 import com.iven.musicplayergo.covers.CoverTarget
 import org.junit.Assert.*
 import org.junit.Test
 
 class PhotoScopeRepositoryTest {
+    @Test fun trackPhotosAndFeaturedChoicesAreIsolatedAndRejectStaleRecommendationCallbacks() {
+        val memory = Memory()
+        val repo = PhotoScopeRepository(memory)
+        val first = CoverTarget.Track("content://media/external/audio/media/1")
+        val second = CoverTarget.Track("content://media/external/audio/media/2")
+        repo.attach(first, repo.request(first), source)
+        val old = repo.request(first)
+        val featured = "a".repeat(64)
+        repo.feature(first, old, featured)
+        assertEquals(featured, PhotoScopeRepository(memory).snapshot(first).first.featured)
+        assertTrue(repo.snapshot(second).second.isEmpty())
+        assertNull(repo.snapshot(second).first.featured)
+        assertThrows(PhotoScopeException::class.java) { repo.feature(second, old, featured) }
+        assertThrows(PhotoScopeException::class.java) { repo.feature(first, old, featured) }
+        assertFalse(CoverTarget.Track("https://example.com/audio").isValid())
+        assertTrue(CoverTarget.Track("android.resource://com.example/raw/song").isValid())
+    }
     private class Memory : PhotoScopeStorage {
         var value: String? = null; var fail = false
         override fun read() = value
@@ -80,10 +99,10 @@ class PhotoScopeRepositoryTest {
         for (readFailure in listOf(true,false)) {
             memory.value = if(readFailure) "broken" else valid; memory.fail = !readFailure
             var coverCleaned = false
-            assertEquals(listOf("照片来源"),cleanupDeletedPlaylistPhotos({repo.deleteTarget(a)},{coverCleaned=true}))
+            assertEquals(listOf("photo sources"),cleanupDeletedPlaylistPhotos({repo.deleteTarget(a)},{coverCleaned=true}).map { it.english() })
             assertTrue(coverCleaned); assertEquals(if(readFailure) "broken" else valid,memory.value)
         }
-        assertEquals(listOf("封面"),cleanupDeletedPlaylistPhotos({}, {error("cover disk failure")}))
+        assertEquals(listOf("cover"),cleanupDeletedPlaylistPhotos({}, {error("cover disk failure")}).map { it.english() })
         assertEquals(emptyList<String>(),cleanupDeletedPlaylistPhotos({},{}))
     }
     @Test fun selectionDuplicatesAreFixedAndDeduplicated() {
