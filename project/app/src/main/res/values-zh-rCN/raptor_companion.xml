@@ -1,0 +1,9 @@
+<resources>
+    <string name="raptor_companion_title">音乐小伙伴</string>
+    <string name="raptor_companion_enable">启用 Q 版陪伴</string>
+    <string name="raptor_companion_summary">小恐龙会在 Raptor Radio 中跟随音乐动作。没有照片时出现在专辑框里，有照片时陪在照片角落。</string>
+    <string name="raptor_companion_alternate">照片与形象交替展示</string>
+    <string name="raptor_companion_alternate_summary">照片展示 8 秒，形象展示 4 秒，照片进度保持不变。系统关闭动画时改为角落陪伴。</string>
+    <string name="raptor_companion_record">新纪录，真棒！</string>
+    <string name="raptor_companion_encourage">再来一次，加油！</string>
+</resources>

@@ -57,6 +57,15 @@ class RaptorPhotoStrip @JvmOverloads constructor(context: Context, attrs: Attrib
     private var photos: List<Bitmap> = emptyList()
     private var shownIndex = -1
     private var shake: ObjectAnimator? = null
+    internal val companion = RaptorCompanionView(context)
+    internal var companionPlacement = CompanionPlacement.OFF
+        private set
+    private var hasPhoto = false
+    private var companionEnabled = false
+    private var alternating = false
+    private var reducedMotion = false
+    private var companionSeconds = 0.0
+    private var settlement: CompanionPose? = null
 
     init {
         orientation = VERTICAL
@@ -78,6 +87,8 @@ class RaptorPhotoStrip @JvmOverloads constructor(context: Context, attrs: Attrib
         frame.addView(motif, FrameLayout.LayoutParams(-1, -1))
         frame.addView(album, FrameLayout.LayoutParams(-1, -1))
         frame.addView(image, FrameLayout.LayoutParams(-1, -1))
+        frame.addView(companion, FrameLayout.LayoutParams(-1, dp(112), Gravity.TOP))
+        companion.visibility = GONE
         addView(frame, LayoutParams(-1, dp(136)))
         progress.gravity = Gravity.CENTER_VERTICAL
         addView(progress, LayoutParams(-1, dp(28)))
@@ -97,13 +108,60 @@ class RaptorPhotoStrip @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     private fun showPhotoMode(hasPhotos: Boolean) {
+        hasPhoto = hasPhotos
         title.setText(if (!hasPhotos) R.string.raptor_album else if (songSpecific) R.string.raptor_song_photos else R.string.raptor_album_photos)
         image.isVisible = hasPhotos
         album.isVisible = !hasPhotos
         motif.isVisible = !hasPhotos
         counter.visibility = if (hasPhotos) VISIBLE else INVISIBLE
         progress.visibility = if (hasPhotos) VISIBLE else INVISIBLE
+        updateCompanionPlacement()
     }
+
+    internal fun presentCompanion(enabled: Boolean, alternate: Boolean, signal: RaptorSignal,
+                                  seconds: Double, playing: Boolean, motionEnabled: Boolean,
+                                  result: CompanionPose?, foreground: Boolean) {
+        companionEnabled = enabled
+        alternating = alternate
+        reducedMotion = !motionEnabled
+        companionSeconds = seconds
+        settlement = result
+        if (theme != signal.theme) {
+            theme = signal.theme
+            album.setTextColor(RaptorSceneArt.accent(theme))
+            motif.invalidate()
+        }
+        updateCompanionPlacement()
+        companion.present(signal, seconds, playing, motionEnabled, result, foreground && enabled)
+    }
+
+    private fun updateCompanionPlacement() {
+        val next = RaptorCompanion.placement(companionEnabled, hasPhoto, alternating,
+            reducedMotion, companionSeconds, settlement)
+        val full = next == CompanionPlacement.FULL
+        val corner = next == CompanionPlacement.CORNER
+        image.isVisible = hasPhoto && !full
+        motif.isVisible = !hasPhoto || full
+        album.isVisible = !hasPhoto || full
+        companion.isVisible = full || corner
+        if (next != companionPlacement) {
+            companionPlacement = next
+            companion.layoutParams = FrameLayout.LayoutParams(if (corner) dp(96) else -1,
+                dp(if (corner) 96 else 112), if (corner) Gravity.BOTTOM or Gravity.END else Gravity.TOP)
+            album.layoutParams = FrameLayout.LayoutParams(-1, if (full) dp(24) else -1,
+                if (full) Gravity.BOTTOM else Gravity.TOP)
+            album.textSize = if (full) 13f else 30f
+            album.maxLines = if (full) 1 else 3
+            album.gravity = if (full) Gravity.CENTER else Gravity.CENTER_VERTICAL
+        }
+        val label = if (companionEnabled && settlement != null) {
+            if (settlement == CompanionPose.CELEBRATE) R.string.raptor_companion_record else R.string.raptor_companion_encourage
+        } else if (!hasPhoto) R.string.raptor_album else if (songSpecific) R.string.raptor_song_photos else R.string.raptor_album_photos
+        val text = context.getString(label)
+        if (title.text != text) title.text = text
+    }
+
+    internal fun suspendCompanion() = companion.suspendMotion()
 
     private fun setPhotoCount(count: Int) {
         val visibleCount = count.coerceAtMost(5)
@@ -166,6 +224,6 @@ class RaptorPhotoStrip @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 
     internal fun stopMotion() { shake?.cancel(); shake = null; image.translationX = 0f }
-    override fun onDetachedFromWindow() { stopMotion(); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() { stopMotion(); suspendCompanion(); super.onDetachedFromWindow() }
     private fun dp(value: Int) = (value * resources.displayMetrics.density + .5f).toInt()
 }
