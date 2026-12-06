@@ -74,7 +74,6 @@ class ErrorFragment : Fragment() {
         _errorFragmentBinding?.run {
             errorMessage.text = getString(mErrorString)
             errorIcon.setImageResource(mErrorIcon)
-            root.setOnClickListener { mUIControlInterface.onCloseActivity() }
 
             errorToolbar.setNavigationOnClickListener {
                 mUIControlInterface.onCloseActivity()

@@ -137,10 +137,6 @@ class MusicContainersFragment : Fragment(),
             stb.title = getFragmentTitle()
             stb.overflowIcon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_sort)
 
-            stb.setNavigationOnClickListener {
-                mUiControlInterface.onCloseActivity()
-            }
-
             with (stb.menu) {
 
                 mSortMenuItem = Lists.getSelectedSorting(mSorting, this).apply {
