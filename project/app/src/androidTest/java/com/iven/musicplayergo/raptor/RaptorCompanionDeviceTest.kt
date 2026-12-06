@@ -121,11 +121,18 @@ class RaptorCompanionDeviceTest {
                     (dialog as androidx.appcompat.app.AlertDialog).getButton(-1).performClick()
                 }
                 f.await("full companion without photos") { f.onMain { strip.companionPlacement == CompanionPlacement.FULL } }
+                // UI changes can finish before MediaPlayer publishes another clock sample.
+                // Require observed progress within a bounded interval; never tolerate a pause or skip.
+                f.await("same song advances after companion settings (from ${initial.positionMs})", 2000) { f.onMain {
+                    val current = f.holder.playbackSnapshot()!!
+                    assertTrue("Companion settings must not pause playback", current.playing)
+                    assertEquals(initial.song.id, current.song.id)
+                    current.positionMs > initial.positionMs
+                } }
                 f.onMain {
                     val current = f.holder.playbackSnapshot()!!
                     assertTrue(current.playing)
                     assertEquals(initial.song.id, current.song.id)
-                    assertTrue(current.positionMs > initial.positionMs)
                     assertEquals(initial.song.album, strip.album.text.toString())
                     assertEquals(View.INVISIBLE, strip.counter.visibility)
                     assertEquals(View.INVISIBLE, strip.progress.visibility)

@@ -113,11 +113,13 @@ class RaptorPlaylistDeviceTest {
             main { assertTrue(holder.playbackSnapshot()!!.playing); assertEquals(controls, bounds()) }
             await("collision countdown on B") { run().phase == RaptorPhase.OVER }
             val collisionPosition = main { holder.playbackSnapshot()!!.positionMs }
-            SystemClock.sleep(400)
-            main {
-                assertTrue(holder.playbackSnapshot()!!.positionMs > collisionPosition + 150)
-                holder.skip(isNext = true)
+            await("B advances during collision countdown (from $collisionPosition)", 2000) {
+                val current = holder.playbackSnapshot()!!
+                assertTrue("A playback-mode collision must not pause music", current.playing)
+                assertEquals(songs[1].id, current.song.id)
+                current.positionMs > collisionPosition + 150
             }
+            main { holder.skip(isNext = true) }
             await("countdown B to C cancels stale recovery") { title() == songs[2].title && run().phase == RaptorPhase.RUNNING }
             main { holder.skip(isNext = false); holder.skip(isNext = false) }
             await("rapid C to B to A never leaves stale B metadata") { title() == songs[0].title && run().phase == RaptorPhase.RUNNING }
@@ -148,8 +150,14 @@ class RaptorPlaylistDeviceTest {
                 dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).performClick()
             }
             await("rename refreshes game and player labels") { title() == "夜航的新名字" && holder.currentSong?.title == "夜航的新名字" && run().phase == RaptorPhase.RUNNING }
-            SystemClock.sleep(400)
-            main { assertTrue(holder.playbackSnapshot()!!.playing); assertTrue(holder.playbackSnapshot()!!.positionMs > renamePosition + 150) }
+            // Software decoders can return the same/stale position for several reads.
+            // Observe advancement instead of assuming a single read after 400ms is fresh.
+            await("B advances after rename (from $renamePosition)", 2000) {
+                val current = holder.playbackSnapshot()!!
+                assertTrue("Renaming must not pause music", current.playing)
+                assertEquals(songs[1].id, current.song.id)
+                current.positionMs > renamePosition + 150
+            }
             assertEquals("夜航的新名字", model.queryForMusic(context.applicationContext as Application)!!.first { it.id == songs[1].id }.title)
             assertEquals(albums[1], model.queryForMusic(context.applicationContext as Application)!!.first { it.id == songs[1].id }.album)
             main { game.finish() }
