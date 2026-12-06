@@ -21,6 +21,7 @@ Production tree: integration merge `24955753c0976c60a3cb1a11fbd01002d7a156b7`; n
 | Device package `com.iven.musicplayergo.ui` | All 49 passed: chrome, rows, title defaults, player layout, exit behavior, selection, contrast and secondary-screen accessibility. |
 | `RaptorRefreshedPlayerTest` | Passed: Now Playing Next, fully visible Raptor shortcut touched on screen, same track and advancing actual player position, persisted companion/default playback mode, rightmost Jump and return to Now Playing. |
 | Seven focused Raptor test classes | All 11 methods passed: companion (3), final UI (2), modes (2), playlist (1), full-song (1), motion (1), photo actions (1). |
+| Full local Android suite and cumulative coverage | 214 executed: 209 passed, 5 optional model/reference tests skipped, no failures/errors. Android 5997/6564 executable lines (91.3619744%); all 125 production files remain in scope. |
 
 The **61 distinct device methods** above cover 1/5→5/5 photo checkpoints, final-photo retention, retry, unreadable/no-photo real-album fallback, original colors across scenes, stable geometry, companion corner/alternation/result poses, pause/reduced-motion lifecycle, natural playlist completion/rapid skips and later-song timing. Photo-action acceptance performs real ONNX recommendation using the three hash-verified staged model fixtures; this local run does not claim a fresh network download. CI retains the `freshModels=true` acceptance path.
 
@@ -39,6 +40,8 @@ These are new, unedited emulator captures of the integrated app. Synthetic track
 
 Local delivery: `output/ui-raptor-integration-20261206/VibePlayer-UI-Raptor-Companion-debug.apk`, SHA-256 `4320fb0c5de21d288b03f16e4717f32b25dd53d2dcc7db976ef8eccf985422ce`. Build/log receipts: workspace `verification/ui-raptor-integration-20261206/`. Production bytes are unchanged by the later test/evidence commits. Full CI publishes its own APK and reports for the PR head.
 
+An upgrade-compatible copy, `VibePlayer-UI-Raptor-Companion-upgrade-debug.apk`, uses the existing debug certificate: SHA-256 `1edfc61a44883fc5e4571531a3ce6fe2a69afc6213c44037de39609d233f1e76`. All 1068 non-signature APK entries match the tested copy. On a second disposable API 33 emulator, installation over the December 3 companion APK succeeded, an app-private marker survived, and normal library launch succeeded without an Android runtime error. This verifies in-place installation and marker retention, not every persisted user setting or a physical phone upgrade.
+
 ## Preserved execution history
 
 - An existing emulator rejected installation because its debug signing key differed. A new disposable AVD was created; the old installation/data were preserved.
@@ -46,5 +49,6 @@ Local delivery: `output/ui-raptor-integration-20261206/VibePlayer-UI-Raptor-Comp
 - Model preparation initially selected a directory containing only one weight, then encountered a TLS download error. Retrying against the complete existing fixture directory verified all three hashes and staged them successfully.
 - The initial library capture caught the sheet's previous compositor frame after Fragment removal. A brief capture-only settling interval fixes the evidence; player assertions stay unchanged.
 - The superseded first cloud run was cancelled. [Run 47634376495](https://github.com/Axfff/Vibe-Player/actions/runs/47634376495) passed scope/contracts, but Maven Central returned HTTP 429 during Gradle configuration. Android build/device/coverage did not execute there; it is a failed run, not a pass. The PR records subsequent current-head execution.
+- [Run 47634980370](https://github.com/Axfff/Vibe-Player/actions/runs/47634980370) completed all suites: 184 JVM, 208 Android, 166 backend and 57 JavaScript passes; 5 Android skips and one RG03 rotation position failure. The coverage percentages passed but the overall gate correctly failed. The per-test log shows no player reset/reprepare between rotations; it does not contain the failing positions, so it cannot establish the cause. RG03 now logs both checkpoints and includes before/after/elapsed values in its failure message, with the same 300ms no-rewind and elapsed-time forward bounds. All 5 playlist regression methods passed locally with this diagnostic change. The PR owns the subsequent full-run result; this earlier failure is not erased or relabeled a pass.
 
 Contribution: original UI directed by Jingyao ZHAO / @Axfff; Raptor contributors remain in parent histories. Shiyuan LIN directed this integration; Codex performed integration, test implementation/execution, evidence capture and technical self-review.
