@@ -46,14 +46,26 @@ class PhotoAuthorizedFlowTest {
             assertTrue(parent.performItemClick(view, parent.getPositionForView(view), 0))
         }
     }
-    private fun systemClick(f: RegressionFixture, label: String) {
+    private fun systemClick(f: RegressionFixture, label: String, scrollToFolder: Boolean = false) {
         val bounds = android.graphics.Rect()
         instrumentation.uiAutomation.waitForIdle(300, 5_000)
         try { f.await("system control $label", 20_000) {
-            val node = PhotoSystemUi.nodes().firstOrNull { it.text?.toString().equals(label, ignoreCase = true) }
-                ?: return@await false
-            node.getBoundsInScreen(bounds)
-            !bounds.isEmpty
+            val nodes = PhotoSystemUi.nodes()
+            val node = nodes.firstOrNull { it.text?.toString().equals(label, ignoreCase = true) }
+            val consent = android.graphics.Rect()
+            nodes.firstOrNull { it.text?.toString().equals("USE THIS FOLDER", true) }?.getBoundsInScreen(consent)
+            node?.getBoundsInScreen(bounds)
+            if (node != null && node.isVisibleToUser && !bounds.isEmpty && (!scrollToFolder ||
+                    (bounds.top >= 0 && !consent.isEmpty && bounds.bottom <= consent.top))) return@await true
+            // Repeated runs leave empty test directories. Bring the actual folder row
+            // above DocumentsUI's fixed consent button before using its screen bounds.
+            if (scrollToFolder) {
+                val folders = nodes.firstOrNull { it.isScrollable && it.viewIdResourceName?.endsWith("/dir_list") == true }
+                    ?: nodes.firstOrNull { it.isScrollable }
+                folders?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+                instrumentation.uiAutomation.waitForIdle(300, 5_000)
+            }
+            false
         } } catch (e: AssertionError) { PhotoSystemUi.diagnose(); throw e }
         // Tap bounds read from the actual accessibility node, including breadcrumb links
         // whose text node does not implement ACTION_CLICK itself.
@@ -95,7 +107,7 @@ class PhotoAuthorizedFlowTest {
                 f.await("folder menu") { f.onMain { f.context.getString(R.string.photo_choose_folder) in texts() } }
                 f.onMain { click(f.context.getString(R.string.photo_choose_folder)); click(f.context.getString(R.string.photo_select_folder)) }
                 systemClick(f, "Pictures")
-                systemClick(f, folder)
+                systemClick(f, folder, scrollToFolder = true)
                 f.await("owned folder opened") { PhotoSystemUi.nodes().any { it.text?.toString() == "Files in $folder" } }
                 systemClick(f, "USE THIS FOLDER")
                 systemClick(f, "ALLOW")
@@ -211,7 +223,7 @@ class PhotoAuthorizedFlowTest {
             f.await("menu item Choose a photo folder is visible") { f.onMain { texts().contains("Choose a photo folder") } }
             f.onMain { click("Choose a photo folder"); click("Choose folder") }
                 systemClick(f, "Pictures")
-                systemClick(f, folder)
+                systemClick(f, folder, scrollToFolder = true)
                 f.await("DocumentsUI entered owned directory") {
                     PhotoSystemUi.nodes().any { it.text?.toString() == "Files in $folder" }
                 }
