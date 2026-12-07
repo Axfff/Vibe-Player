@@ -36,12 +36,20 @@ internal fun detectRaptorBeats(
     val noBeats = RaptorBeatAnalysis(emptyList(), null)
     if (length.toDouble() / sampleRate < 1.2) return noBeats
 
-    val (envelope, frameSeconds) = onsetEnvelope(inputs, sampleRate, checkCancelled)
-    val peaks = collectPeaks(envelope, frameSeconds)
-    if (peaks.size < 3) return noBeats
-    val period = estimatePeriod(peaks, envelope.size, frameSeconds, checkCancelled) ?: return noBeats
+    return detectBeatPath(inputs, sampleRate, checkCancelled, robust = false)
+        ?: detectBeatPath(inputs, sampleRate, checkCancelled, robust = true)
+        ?: noBeats
+}
+
+private fun detectBeatPath(
+    inputs: List<FloatArray>, sampleRate: Int, checkCancelled: () -> Unit, robust: Boolean
+): RaptorBeatAnalysis? {
+    val (envelope, frameSeconds) = onsetEnvelope(inputs, sampleRate, checkCancelled, robust)
+    val peaks = collectPeaks(envelope, frameSeconds, robust)
+    if (peaks.size < 3) return null
+    val period = estimatePeriod(peaks, envelope.size, frameSeconds, checkCancelled) ?: return null
     val frames = followBeatPath(peaks, period, checkCancelled)
-    if (frames.isEmpty()) return noBeats
+    if (frames.isEmpty()) return null
     val secondsPerBeat = (frames.last() - frames.first()) * frameSeconds / (frames.size - 1)
     return RaptorBeatAnalysis(frames.map { it * frameSeconds }, (60 / secondsPerBeat).roundToInt())
 }
@@ -49,7 +57,8 @@ internal fun detectRaptorBeats(
 private fun onsetEnvelope(
     channels: List<FloatArray>,
     sampleRate: Int,
-    checkCancelled: () -> Unit
+    checkCancelled: () -> Unit,
+    robust: Boolean
 ): OnsetEnvelope {
     val length = channels.first().size
     val stride = maxOf(1, sampleRate / 12_000)
@@ -95,6 +104,12 @@ private fun onsetEnvelope(
     }
     val envelope = FloatArray(frameCount)
     if (peakEnergy < 1e-9) return OnsetEnvelope(envelope, frameSeconds)
+    // Normalize by typical high-energy frames, not a single anomalous transient.
+    val referenceEnergy = if (robust) {
+        val energyLevels = DoubleArray(frameCount) { lowEnergy[it].toDouble() + midEnergy[it] + highEnergy[it] }
+        energyLevels.sort()
+        energyLevels[((frameCount - 1) * 0.95).toInt()].coerceAtLeast(peakEnergy * 1e-6)
+    } else peakEnergy
 
     var lastLow = 0.0
     var lastMid = 0.0
@@ -103,9 +118,9 @@ private fun onsetEnvelope(
     val bassWindow = (0.06 / frameSeconds).roundToInt()
     var nextBass = (0 until bassWindow).sumOf { lowEnergy.getOrElse(it) { 0f }.toDouble() }
     for (i in 0 until frameCount) {
-        val low = ln1p(40 * lowEnergy[i].toDouble() / peakEnergy)
-        val mid = ln1p(40 * midEnergy[i].toDouble() / peakEnergy)
-        val high = ln1p(40 * highEnergy[i].toDouble() / peakEnergy)
+        val low = ln1p(40 * lowEnergy[i].toDouble() / referenceEnergy)
+        val mid = ln1p(40 * midEnergy[i].toDouble() / referenceEnergy)
+        val high = ln1p(40 * highEnergy[i].toDouble() / referenceEnergy)
 
         // Wider bass windows distinguish attacks from a sustained wave cycle.
         val bassAttack = if (nextBass > 1.3 * previousBass) maxOf(0.0, low - lastLow) else 0.0
@@ -120,10 +135,16 @@ private fun onsetEnvelope(
     return OnsetEnvelope(envelope, frameSeconds)
 }
 
-private fun collectPeaks(envelope: FloatArray, frameSeconds: Double): List<Peak> {
-    val maximum = envelope.maxOrNull() ?: 0f
+private fun collectPeaks(envelope: FloatArray, frameSeconds: Double, robust: Boolean): List<Peak> {
+    // A single very loud transient must not set the threshold for the whole window.
+    val localMaxima = envelope.indices.asSequence()
+        .filter { envelope[it] > 0f && envelope[it] >= envelope.getOrElse(it - 1) { 0f } &&
+            envelope[it] > envelope.getOrElse(it + 1) { 0f } }
+        .map { envelope[it] }.sorted().toList()
+    if (localMaxima.isEmpty()) return emptyList()
+    val typicalPeak = if (robust) localMaxima[((localMaxima.size - 1) * 0.9).toInt()] else localMaxima.last()
     val sum = envelope.sumOf { it.toDouble() }
-    val floor = maxOf(0.025, maximum * 0.05, 2.8 * sum / envelope.size)
+    val floor = maxOf(0.025, typicalPeak * 0.05, 2.8 * sum / envelope.size)
     val minGap = (0.065 / frameSeconds).roundToInt()
     val peaks = mutableListOf<Peak>()
     for (frame in envelope.indices) {

@@ -21,17 +21,20 @@ class RaptorBeatCourseTest {
         assertNotEquals(slow.nextArrival(2.0), fast.nextArrival(2.0), 0.001)
     }
 
-    @Test fun emptyOrInvalidBeatMapsKeepTheOriginalPlayableCourse() {
-        for (duration in listOf(0.0, Double.NaN, 4.0)) {
-            assertNull(RaptorBeatCourse.from(duration, listOf(-1.0, Double.NaN, 4.0)))
-        }
-        val run = RaptorRun().apply {
-            reset(RaptorBeatCourse.from(30.0, emptyList()))
-            phase = RaptorPhase.RUNNING
-        }
-        run.stepToPlayback(1.5)
-        assertEquals(0f, run.time, 0f)
-        run.step(1f / 30)
+    @Test fun missingAndSparseBeatsStillProducePlayableObstacles() {
+        assertNull(RaptorBeatCourse.from(0.0, emptyList()))
+        assertNull(RaptorBeatCourse.from(Double.NaN, emptyList()))
+        val empty = requireNotNull(RaptorBeatCourse.from(30.0, emptyList()))
+        assertEquals(2.4, empty.nextArrival(2.0), 0.00001)
+        assertEquals(3.6, empty.nextArrival(2.4 + RaptorBeatCourse.MIN_GAP_SECONDS), 0.00001)
+        val sparse = requireNotNull(RaptorBeatCourse.from(10.0, listOf(2.1, 7.0)))
+        assertEquals(2.1, sparse.nextArrival(2.0), 0.00001)
+        assertEquals(3.3, sparse.nextArrival(2.9), 0.00001)
+        assertEquals(7.0, sparse.nextArrival(6.0), 0.00001)
+        assertEquals(Double.POSITIVE_INFINITY, sparse.nextArrival(9.8), 0.0)
+        val run = RaptorRun().apply { reset(empty); phase = RaptorPhase.RUNNING }
+        assertTrue(run.obstacles.isNotEmpty())
+        run.stepToPlayback(1.0)
         assertTrue(run.travel > 0)
     }
 
