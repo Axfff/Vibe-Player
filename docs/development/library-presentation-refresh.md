@@ -2,6 +2,8 @@
 
 Started from main `fcd113351a306915087aa3550cad68b7663ac57a` and committed as a stack of nine draft pull requests, listed [below](#pull-requests). No Issue is filed yet; the Story below is a draft for the team to file. Implementation is Claude-assisted and directed by Jingyao ZHAO ([Axfff](https://github.com/Axfff)). No estimate was recorded before this work; do not backdate one. No teammate review or approval is claimed.
 
+*Update 2026-12-07 (Asia/Singapore):* the stack and [#110](https://github.com/Axfff/Vibe-Player/pull/110) reached `main` unchanged through [#116](https://github.com/Axfff/Vibe-Player/pull/116) (merge `01ed74d3`), together with Raptor Radio, its companion and mobile Discovery ([#97](https://github.com/Axfff/Vibe-Player/pull/97)). CI results are added under [Verification](#verification), and the status of PR #70 under [Merging with PR #70](#merging-with-pr-70).
+
 The work ran in four rounds: the layout refresh (round 1), the behaviour changes it left open (round 2), fixes from a seven-dimension code review of both (round 3), and fixes from reviewing the split commits and PR descriptions before the PRs opened (round 4). Round 2's designs and the findings of rounds 3 and 4 were each checked by independent reviewers reading the code before anything was changed.
 
 ## Story draft
@@ -167,7 +169,34 @@ CI: Pending
 Ready for peer review: No
 ```
 
+*Update 2026-12-07 (Asia/Singapore):* CI finished on every PR head on 2026-12-05, after this record was written, and passed, using the workflow's API 33 emulator. At the top of the stack, `1345c2f2`, [Android CI](https://github.com/Axfff/Vibe-Player/actions/runs/47511416042) ran:
+
+- JVM: 136 tests, 0 failures.
+- Device: 152 tests, 0 failures, 5 optional model/reference tests skipped. `PhotoUiTest.sourceUiShowsUncertainCountKeepsBindingsOnCancellationAndRecreation` passed there.
+- The full `coverage.py report`: Android 3554/4130 = 86.05%, backend 954/992, web 812/825 (gate 80%).
+
+Each PR links its own run. After the merges, two push runs failed once each, in tests this stack does not change:
+
+- `PlaylistLibraryRegressionTest.rg06_successfulEmptyScanPreservesMembershipAndManagement` failed on `15777dc8`, #103's merge commit, which has the same tree as its head ([run](https://github.com/Axfff/Vibe-Player/actions/runs/47672636899)).
+- `RaptorFinalUiTest.normalEntryPhotosRetryAndMetadataFallback` failed on `main` `01ed74d3` ([run](https://github.com/Axfff/Vibe-Player/actions/runs/47671704202)).
+
+The combined build with Raptor Radio and Discovery is recorded in [#116](https://github.com/Axfff/Vibe-Player/pull/116), its [CI run](https://github.com/Axfff/Vibe-Player/actions/runs/47667048399) and its [integration evidence](../testing/discovery-ui-raptor-integration.md). Still not run: a TalkBack session, a right-to-left device and any physical phone or tablet. The block above is kept as found. For the committed stack it now reads:
+
+```text
+Technical review: Pass (unchanged; see the block above)
+Tests: Passed (CI on API 33 at every PR head, 0 failures; the local API 37 result above is kept as found)
+CI: Passed (Android CI and PR integration at every PR head, 2026-12-05)
+Ready for peer review: Yes
+```
+
 ## Merging with PR #70
+
+*Update 2026-12-07 (Asia/Singapore):* PR #70 was merged on 2026-12-06 into `fix/cover-review-main-20261112` after that branch had already reached `main` through [#61](https://github.com/Axfff/Vibe-Player/pull/61). Its changes (`e8488df8`) are therefore not on `main` and need a new PR onto `main`. A trial merge of `e8488df8` into `main` `01ed74d3` (`git merge-tree`) conflicts in the five files listed below and in two more. Neither of the two comes from this stack:
+
+- `LibraryActionsFragment.kt`, imports (from Raptor Radio's library entry, `e7dea534`, which reached `main` through #116): keep the `RaptorRadioActivity` import and drop the `MainActivity` import, which nothing uses once the Playlists listener merges out.
+- `PlaylistsDialogFragment.kt`, playlist deletion (from Discovery, #97): both sides run the same photo and cover cleanup. PR #70 moves it into `cleanupPlaylistArtwork`, which its new `PlaylistsFragment` also calls, while `main`'s inline copy names the items that failed. Take PR #70's call. To keep `main`'s message, have the helper report the failed items with `photo_playlist_cleanup_failed`.
+
+In step 1, "this branch" is now `main`. Its side of the hunk holds only the `HorizontalScrollView` attributes. The `library_raptor_radio` pill merges outside the markers, after `library_open_playlists`: keep it when you delete that element. Raptor Radio then becomes the first pill, so drop its `android:layout_marginStart="8dp"`, which the Playlists pill did not have. For step 4, regenerate the manifest after committing the merge and commit it on its own, as PR #70 did in `e8488df8`. A manifest written before the merge commit lacks PR #70's commits in `source_commits`, and CI's `coverage.py scope` check then fails.
 
 [PR #70](https://github.com/Axfff/Vibe-Player/pull/70) removes the Playlists pill and the mini-player Playlists button, both restyled here. A three-way merge reports conflicts in `library_actions.xml`, the three `player_controls_panel.xml` files and `docs/testing/coverage-scope.json`.
 
@@ -180,6 +209,8 @@ Ready for peer review: No
 
 ## Next
 
-1. File the Story as a GitHub Issue with owner, reviewer and estimate, link it from the nine stacked PRs and [#110](https://github.com/Axfff/Vibe-Player/pull/110), and confirm the *proposed* decisions.
-2. Run the suite on the workflow's API 33 emulator and in CI, and do one TalkBack session over the library, Now Playing and Settings.
-3. Move the remaining raw-accent text to the readable accent (library tabs' sort menus, playback speed menu, Now Playing drag values, equalizer value outlines, focused text-field labels); after PR #97 and PR #70 merge, apply the same row, header, button and accent-text roles to Discovery and the playlist page.
+*Update 2026-12-07 (Asia/Singapore):* the earlier step to run the suite on the workflow's API 33 emulator and in CI is done; see [Verification](#verification). Its TalkBack session is now step 2.
+
+1. File the Story as a GitHub Issue with the [Story form](../../.github/ISSUE_TEMPLATE/user_story.yml). Add what the draft lacks: Supporting Requirements with SR IDs for the AC to reference, a Reviewer and a Sprint. Use estimate "Not recorded before work". Link it from the nine stacked PRs, [#110](https://github.com/Axfff/Vibe-Player/pull/110) and [#116](https://github.com/Axfff/Vibe-Player/pull/116). Record there the team's decision on the three *proposed* behaviours, which are on `main` since 2026-12-07.
+2. Do one TalkBack session over the library, Now Playing and Settings. Check one right-to-left language on a device by choosing Arabic or Persian with the Language button in the Settings toolbar: since #97 the app uses English unless a language is chosen there, whatever the system locale.
+3. Move the remaining raw-accent text to the readable accent: library tabs' sort menus, playback speed menu, Now Playing drag values, equalizer value outlines and focused text-field labels. Apply the same row, header, button and accent-text roles to Discovery, on `main` from #97, and to the playlist page once PR #70's changes reach `main`.
