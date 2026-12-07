@@ -3100,9 +3100,13 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/utils/Lists.kt",
       "module": "android",
       "change": "modified",
-      "source_sha256": "0295f48f55a432c25e7c9c8691049b21644e8b39bd2b78827e1cab57ea2824fb",
+      "source_sha256": "e7474fbb8553f075439625b19f8b48b29b67ee902b0aad163bd4559555297823",
       "line_policy": "cumulative-diff-executable",
       "candidate_line_ranges": [
+        [
+          32,
+          32
+        ],
         [
           47,
           48
@@ -3118,8 +3122,10 @@
       ],
       "source_commits": [
         "bfd201cc3484c64324778c07ce2a9fe971dc64e2",
+        "9b6b7221ee0039444a42f24c9e3f4140df08af35",
         "102528c0d230512b01fa9e722670aaa8a878d875",
-        "14929aed825d10cde6b2dc6fdf94cdab936bb204"
+        "14929aed825d10cde6b2dc6fdf94cdab936bb204",
+        "e635b5b0978b0aad1a77d526f4f0a29a95efc315"
       ],
       "exception_reason": null
     },
