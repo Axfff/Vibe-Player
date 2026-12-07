@@ -5,6 +5,23 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PhotoScopeRepositoryTest {
+    @Test fun trackPhotosAndFeaturedChoicesAreIsolatedAndRejectStaleRecommendationCallbacks() {
+        val memory = Memory()
+        val repo = PhotoScopeRepository(memory)
+        val first = CoverTarget.Track("content://media/external/audio/media/1")
+        val second = CoverTarget.Track("content://media/external/audio/media/2")
+        repo.attach(first, repo.request(first), source)
+        val old = repo.request(first)
+        val featured = "a".repeat(64)
+        repo.feature(first, old, featured)
+        assertEquals(featured, PhotoScopeRepository(memory).snapshot(first).first.featured)
+        assertTrue(repo.snapshot(second).second.isEmpty())
+        assertNull(repo.snapshot(second).first.featured)
+        assertThrows(PhotoScopeException::class.java) { repo.feature(second, old, featured) }
+        assertThrows(PhotoScopeException::class.java) { repo.feature(first, old, featured) }
+        assertFalse(CoverTarget.Track("https://example.com/audio").isValid())
+        assertTrue(CoverTarget.Track("android.resource://com.example/raw/song").isValid())
+    }
     private class Memory : PhotoScopeStorage {
         var value: String? = null; var fail = false
         override fun read() = value
