@@ -116,19 +116,19 @@ class PhotoModelsDialogFragment : DialogFragment() {
         text(getString(R.string.photo_auto_intro, requiredModels.sumOf { it.bytes } / 1_000_000.0))
         val summary = text("")
         val status = text("")
-        val prepare = Button(requireContext()).apply { text = getString(R.string.photo_prepare_automatically); setOnClickListener { requestPrepare() } }
+        val prepare = photoActionButton(requireContext()).apply { text = getString(R.string.photo_prepare_automatically); setOnClickListener { requestPrepare() } }
         layout.addView(prepare)
-        val cancel = Button(requireContext()).apply { text = getString(R.string.photo_cancel_operation); setOnClickListener { model.cancel() } }
+        val cancel = photoActionButton(requireContext()).apply { text = getString(R.string.photo_cancel_operation); setOnClickListener { model.cancel() } }
         layout.addView(cancel)
         val rows = requiredModels.associateWith { item ->
             val state = text(item.title.resolve(requireContext()))
-            val button = Button(requireContext()).apply {
+            val button = photoActionButton(requireContext()).apply {
                 text = getString(R.string.photo_import_file, item.title.resolve(requireContext()))
                 if (arguments?.getBoolean("automatic") == true) visibility = android.view.View.GONE
                 setOnClickListener { pending = item; picker.launch(arrayOf("*/*")) }
             }
             layout.addView(button)
-            layout.addView(Button(requireContext()).apply {
+            layout.addView(photoActionButton(requireContext()).apply {
                 text = getString(R.string.photo_file_instructions, item.title.resolve(requireContext()))
                 if (arguments?.getBoolean("automatic") == true) visibility = android.view.View.GONE
                 setOnClickListener {
@@ -143,7 +143,7 @@ class PhotoModelsDialogFragment : DialogFragment() {
             })
             state to button
         }
-        val refresh = Button(requireContext()).apply { text = getString(R.string.photo_recheck); setOnClickListener { model.refresh() } }
+        val refresh = photoActionButton(requireContext()).apply { text = getString(R.string.photo_recheck); setOnClickListener { model.refresh() } }
         layout.addView(refresh)
         model.state.observe(this) { value ->
             if (!value.busy && value.models.isNotEmpty()) parentFragmentManager.setFragmentResult("photo-models-updated", Bundle())
