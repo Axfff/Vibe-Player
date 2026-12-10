@@ -65,7 +65,13 @@ class RaptorPhotoActionsDeviceTest {
             nodes.firstOrNull { it.text?.toString() in listOf("USE THIS FOLDER", "使用此文件夹") }?.getBoundsInScreen(consent)
             if (node != null && node.isVisibleToUser && !bounds.isEmpty && (!scroll || consent.isEmpty || bounds.bottom < consent.top)) true
             else {
-                if (scroll) nodes.firstOrNull { it.isScrollable }?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+                if (scroll) {
+                    // DocumentsUI may expose a scrollable shell before the directory grid.
+                    // Scroll the actual folders, retaining the visible/consent bounds checks.
+                    val folders = nodes.firstOrNull { it.isScrollable && it.viewIdResourceName?.endsWith("/dir_list") == true }
+                        ?: nodes.firstOrNull { it.isScrollable }
+                    folders?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+                }
                 false
             }
         }
