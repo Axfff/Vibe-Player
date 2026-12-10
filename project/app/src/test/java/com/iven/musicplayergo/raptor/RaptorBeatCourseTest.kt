@@ -21,18 +21,58 @@ class RaptorBeatCourseTest {
         assertNotEquals(slow.nextArrival(2.0), fast.nextArrival(2.0), 0.001)
     }
 
-    @Test fun emptyOrInvalidBeatMapsKeepTheOriginalPlayableCourse() {
-        for (duration in listOf(0.0, Double.NaN, 4.0)) {
-            assertNull(RaptorBeatCourse.from(duration, listOf(-1.0, Double.NaN, 4.0)))
-        }
-        val run = RaptorRun().apply {
-            reset(RaptorBeatCourse.from(30.0, emptyList()))
-            phase = RaptorPhase.RUNNING
-        }
-        run.stepToPlayback(1.5)
-        assertEquals(0f, run.time, 0f)
-        run.step(1f / 30)
+    @Test fun missingAndSparseBeatsStillProducePlayableObstacles() {
+        assertNull(RaptorBeatCourse.from(0.0, emptyList()))
+        assertNull(RaptorBeatCourse.from(Double.NaN, emptyList()))
+        val empty = requireNotNull(RaptorBeatCourse.from(30.0, emptyList()))
+        assertEquals(2.4, empty.nextArrival(2.0), 0.00001)
+        assertEquals(3.6, empty.nextArrival(2.4 + RaptorBeatCourse.MIN_GAP_SECONDS), 0.00001)
+        val sparse = requireNotNull(RaptorBeatCourse.from(10.0, listOf(2.1, 7.0)))
+        assertEquals(2.1, sparse.nextArrival(2.0), 0.00001)
+        assertEquals(3.3, sparse.nextArrival(2.9), 0.00001)
+        assertEquals(7.0, sparse.nextArrival(6.0), 0.00001)
+        assertEquals(Double.POSITIVE_INFINITY, sparse.nextArrival(9.8), 0.0)
+        val run = RaptorRun().apply { reset(empty); phase = RaptorPhase.RUNNING }
+        assertTrue(run.obstacles.isNotEmpty())
+        run.stepToPlayback(1.0)
         assertTrue(run.travel > 0)
+    }
+
+    @Test fun fillingLongGapsNeverDisplacesTheNextPlayableDetectedBeat() {
+        for (beat in listOf(3.19, 3.2, 3.20001, 4.401, 7.0)) {
+            val course = RaptorBeatCourse.from(10.0, listOf(beat))!!
+            var arrival = course.nextArrival(2.0)
+            var previous = 1.2
+            while (arrival < beat) {
+                assertTrue(arrival - previous >= RaptorBeatCourse.MIN_GAP_SECONDS - 0.000001)
+                previous = arrival
+                arrival = course.nextArrival(arrival + RaptorBeatCourse.MIN_GAP_SECONDS)
+            }
+            assertEquals("Measured crossing must survive the preceding fallback", beat, arrival, 0.000001)
+        }
+    }
+
+    @Test fun beatlessCourseFreezesOnPauseReanchorsSeekAndStopsAtSongEnd() {
+        val course = RaptorBeatCourse.from(30.0, emptyList())!!
+        val run = RaptorRun().apply { reset(course); phase = RaptorPhase.RUNNING }
+        val opening = run.obstacles.first().x
+        run.stepToPlayback(1.0)
+        val x = run.obstacles.first().x
+        val score = run.score
+        run.phase = RaptorPhase.PAUSED
+        run.stepToPlayback(1.5)
+        assertEquals(x, run.obstacles.first().x, 0f)
+        run.phase = RaptorPhase.RUNNING
+        run.stepToPlayback(20.0)
+        assertEquals(score, run.score)
+        assertEquals(0, run.clearedCheckpoints)
+        assertTrue(run.obstacles.all { it.arrivalSeconds >= run.time + 2.0 })
+        run.reset(course)
+        assertEquals(opening, run.obstacles.first().x, 0f)
+        run.reset(course, 29.0)
+        run.phase = RaptorPhase.RUNNING
+        run.stepToPlayback(30.0)
+        assertTrue(run.obstacles.isEmpty())
     }
 
     @Test fun songEndDoesNotInventMoreBeatsFromTheOpening() {

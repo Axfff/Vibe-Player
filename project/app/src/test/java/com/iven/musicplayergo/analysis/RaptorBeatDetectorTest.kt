@@ -68,6 +68,15 @@ class RaptorBeatDetectorTest {
     }
 
     @Test
+    fun detectsQuietRecurringBeatsAlongsideOneLoudTransient() {
+        val expected = grid(120, 0.5, 24)
+        val accents = expected.map { Accent(it, 0.02) } + Accent(0.17, 1.0, 2400.0)
+        val actual = detectRaptorBeats(arrayOf(fixture(13.0, accents)), RATE)
+        assertEquals(120, actual.bpm)
+        assertAligned(expected, actual.beats)
+    }
+
+    @Test
     fun reportsUnknownForSilenceShortTracksSingleOnsetsAndSustainedBass() {
         val noBeats = RaptorBeatAnalysis(emptyList(), null)
         val sustainedBass = FloatArray(8 * RATE) { index ->
