@@ -2732,7 +2732,7 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorRadioActivity.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "c0ea695c2c252239c696a0b053d1cc46838c8a0b743a58091b6c06984b964e04",
+      "source_sha256": "df16d0b06b9914584ac2d930b96dcf2be4bd15e24106e5b007d5164c747d9251",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
@@ -2749,7 +2749,8 @@
         "3fababbe39bc231cb03cfd9195506154e62f594a",
         "422bfade4418f9c78f6922510374ef9bce31a3b8",
         "e908338e8281abe357280a806b4d8bea36c6ba9c",
-        "d4430cb60451433c5665d8de1efe39a8cf151082"
+        "d4430cb60451433c5665d8de1efe39a8cf151082",
+        "71c04ee050fed635e75b76149799778b1e80951a"
       ],
       "exception_reason": null
     },
@@ -2849,16 +2850,17 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/raptor/RaptorTrackActionsDialog.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "4054e919602c9a1061fce99ae0f59c574a06ade959ec1f5a05b9374da10f9b3d",
+      "source_sha256": "9db2e12da60f237af7a85dfb27ff2a6a4036b863e0f8f241f7ef9e6f8a94e141",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          64
+          65
         ]
       ],
       "source_commits": [
-        "422bfade4418f9c78f6922510374ef9bce31a3b8"
+        "422bfade4418f9c78f6922510374ef9bce31a3b8",
+        "71c04ee050fed635e75b76149799778b1e80951a"
       ],
       "exception_reason": null
     },
