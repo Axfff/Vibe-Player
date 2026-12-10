@@ -65,7 +65,13 @@ class RaptorPhotoActionsDeviceTest {
             nodes.firstOrNull { it.text?.toString() in listOf("USE THIS FOLDER", "使用此文件夹") }?.getBoundsInScreen(consent)
             if (node != null && node.isVisibleToUser && !bounds.isEmpty && (!scroll || consent.isEmpty || bounds.bottom < consent.top)) true
             else {
-                if (scroll) nodes.firstOrNull { it.isScrollable }?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+                if (scroll) {
+                    // DocumentsUI may expose a scrollable shell before the directory grid.
+                    // Scroll the actual folders, retaining the visible/consent bounds checks.
+                    val folders = nodes.firstOrNull { it.isScrollable && it.viewIdResourceName?.endsWith("/dir_list") == true }
+                        ?: nodes.firstOrNull { it.isScrollable }
+                    folders?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
+                }
                 false
             }
         }
@@ -135,7 +141,7 @@ class RaptorPhotoActionsDeviceTest {
             val run = g.findViewById<RaptorStageView>(R.id.raptor_game_stage).run
             await("ready") { main { button(R.id.raptor_game_primary).isEnabled } }
             main { button(R.id.raptor_game_primary).performClick(); strip.performClick() }
-            click("为歌曲改名")
+            click(context.getString(R.string.raptor_rename_song))
             main { assertTrue(player(g).isPlaying); texts().filterIsInstance<EditText>().single().setText("我的夜航电台") }
             val before = main { player(g).currentPosition }
             // MediaPlayer positions may be quantized/stale on the software emulator.
@@ -145,9 +151,9 @@ class RaptorPhotoActionsDeviceTest {
                 assertTrue("The rename dialog must not pause music (position=${audio.currentPosition}, duration=${audio.duration})", audio.isPlaying)
                 audio.currentPosition > before + 200
             } }
-            click("保存")
+            click(context.getString(R.string.raptor_rename_song_save))
             await("renamed without changing album") { main { g.findViewById<TextView>(R.id.raptor_game_track).text.toString() == "我的夜航电台" && run.phase == RaptorPhase.RUNNING } }
-            main { strip.performClick() }; click("选择歌曲照片"); click(context.getString(R.string.photo_choose_song_photos)); click(context.getString(R.string.photo_choose_folder)); click(context.getString(R.string.photo_select_folder))
+            main { strip.performClick() }; click(context.getString(R.string.photo_choose_song_photos)); click(context.getString(R.string.photo_choose_song_photos)); click(context.getString(R.string.photo_choose_folder)); click(context.getString(R.string.photo_select_folder))
             main { assertTrue("Opening the real system picker keeps the song playing", player(g).isPlaying) }
             // DocumentsUI remembers its location. If already in Pictures, go straight to our folder.
             if (PhotoSystemUi.nodes().none { it.text?.toString() == folder }) systemClick("Pictures")
@@ -185,7 +191,7 @@ class RaptorPhotoActionsDeviceTest {
             shot("phone-photos-retry")
             main { button(R.id.raptor_game_mode).performClick() }; click(context.getString(R.string.raptor_mode_playback))
             val wasReady = runBlocking { PhotoModelStore(context).inspect().values.all { it == PhotoModelStatus.READY } }
-            main { strip.performClick() }; click("AI 推荐照片")
+            main { strip.performClick() }; click(context.getString(R.string.photo_recommend_song))
             if (wasReady) click(context.getString(R.string.photo_analyze_current_song))
             var cancelledOnce = false
             var capturedPreparation = false

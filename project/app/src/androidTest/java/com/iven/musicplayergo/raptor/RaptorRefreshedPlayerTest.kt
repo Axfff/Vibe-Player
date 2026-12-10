@@ -83,6 +83,7 @@ class RaptorRefreshedPlayerTest {
                     assertEquals(before.song.id, after.song.id)
                     assertTrue("Player position advances across entry", after.positionMs > before.positionMs)
                     val strip = active.findViewById<RaptorPhotoStrip>(R.id.raptor_game_photos)
+                    assertEquals("Song photos and rename. Tap to open.", strip.contentDescription.toString())
                     assertEquals(CompanionPlacement.FULL, strip.companionPlacement)
                     assertEquals(before.song.album, strip.album.text.toString())
                     assertTrue(mode.getBoolean("playback_mode", true))
@@ -99,7 +100,11 @@ class RaptorRefreshedPlayerTest {
                 } }
                 fixture.onMain {
                     val actions = active.supportFragmentManager.findFragmentByTag("raptor-track-actions") as RaptorTrackActionsDialog
-                    (actions.requireDialog() as AlertDialog).listView.performItemClick(null, 0, 0)
+                    val dialog = actions.requireDialog() as AlertDialog
+                    assertEquals("Rename song", dialog.listView.adapter.getItem(0).toString())
+                    assertEquals("Choose song photos", dialog.listView.adapter.getItem(1).toString())
+                    assertEquals("AI photo recommendations", dialog.listView.adapter.getItem(2).toString())
+                    dialog.listView.performItemClick(null, 0, 0)
                 }
                 fixture.await("rename dialog visible") { fixture.onMain {
                     active.supportFragmentManager.findFragmentByTag("raptor-rename")?.isAdded == true
@@ -114,7 +119,12 @@ class RaptorRefreshedPlayerTest {
                         .requireDialog() as AlertDialog
                     val inputs = arrayListOf<View>()
                     dialog.window!!.decorView.findViewsWithText(inputs, before.song.title, View.FIND_VIEWS_WITH_TEXT)
-                    inputs.filterIsInstance<EditText>().single().setText(renamed)
+                    val input = inputs.filterIsInstance<EditText>().single()
+                    assertEquals("Save", dialog.getButton(AlertDialog.BUTTON_POSITIVE).text.toString())
+                    input.setText("")
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+                    assertEquals("Enter a song name", input.error.toString())
+                    input.setText(renamed)
                     dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
                 }
                 fixture.expectPlaying("B")

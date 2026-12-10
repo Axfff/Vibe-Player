@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="raptor_rename_song">Rename song</string>
+    <string name="raptor_rename_song_description">Set the name shown for this song in the app.</string>
+    <string name="raptor_rename_song_save">Save</string>
+    <string name="raptor_rename_song_empty">Enter a song name</string>
+    <string name="raptor_rename_song_failed">Could not save. Try again.</string>
+    <string name="raptor_song_actions_description">Song photos and rename. Tap to open.</string>
     <string name="raptor_song_photos">Song photos · tap to edit</string>
     <string name="raptor_game_title">RAPTOR RADIO</string>
     <string name="raptor_game_back">Back</string>

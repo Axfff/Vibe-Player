@@ -165,7 +165,7 @@ class RaptorRadioActivity : AppCompatActivity() {
         binding.raptorGameBack.setOnClickListener { finish() }
         binding.raptorGameMode.setOnClickListener { showModeMenu() }
         binding.raptorGamePhotos.setOnClickListener { openTrackActions() }
-        binding.raptorGamePhotos.contentDescription = "歌曲照片与改名，点击打开"
+        binding.raptorGamePhotos.contentDescription = getString(R.string.raptor_song_actions_description)
         supportFragmentManager.registerFragmentLifecycleCallbacks(object : FragmentManager.FragmentLifecycleCallbacks() {
             override fun onFragmentDetached(fm: FragmentManager, fragment: Fragment) {
                 binding.raptorGameStage.post { finishTrackEditIfClosed() }
