@@ -1,0 +1,24 @@
+--- a/project/app/src/main/java/com/iven/musicplayergo/player/MediaPlayerHolder.kt
++++ b/project/app/src/main/java/com/iven/musicplayergo/player/MediaPlayerHolder.kt
+@@ -597,0 +598 @@
++                android.util.Log.i("RG03Call", "seekComplete position=${mp.currentPosition} id=${System.identityHashCode(mp)}")
+@@ -600,0 +602 @@
++        android.util.Log.i("RG03Call", "mediaPlayer.seekTo id=${System.identityHashCode(mediaPlayer)} song=${currentSong?.id}", Throwable("diagnostic invocation"))
+@@ -729,0 +732 @@
++                        android.util.Log.i("RG03Call", "mediaPlayer.release id=${System.identityHashCode(mediaPlayer)} song=${currentSong?.id}", Throwable("diagnostic invocation"))
+@@ -735,0 +739 @@
++                android.util.Log.i("RG03Call", "mediaPlayer.reset id=${System.identityHashCode(mediaPlayer)} song=${currentSong?.id}", Throwable("diagnostic invocation"))
+@@ -775,0 +780 @@
++                android.util.Log.i("RG03Call", "mediaPlayer.setDataSource id=${System.identityHashCode(mediaPlayer)} song=${currentSong?.id}", Throwable("diagnostic invocation"))
+@@ -806,0 +812 @@
++                android.util.Log.i("RG03Call", "mediaPlayer.reset id=${System.identityHashCode(mediaPlayer)} song=${currentSong?.id}", Throwable("diagnostic invocation"))
+@@ -865,0 +872 @@
++        android.util.Log.i("RG03Call", "mediaPlayer.release id=${System.identityHashCode(mediaPlayer)} song=${currentSong?.id}", Throwable("diagnostic invocation"))
+@@ -890,0 +898 @@
++            android.util.Log.i("RG03Call", "mediaPlayer.seekTo id=${System.identityHashCode(mediaPlayer)} song=${currentSong?.id}", Throwable("diagnostic invocation"))
+@@ -1046,0 +1055 @@
++            android.util.Log.i("RG03Call", "mediaPlayer.release id=${System.identityHashCode(mediaPlayer)} song=${currentSong?.id}", Throwable("diagnostic invocation"))
+@@ -1198,0 +1208 @@
++                android.util.Log.i("RG03Call", "seekComplete position=${mp.currentPosition} id=${System.identityHashCode(mp)}")
+@@ -1202,0 +1213 @@
++            android.util.Log.i("RG03Call", "mediaPlayer.seekTo id=${System.identityHashCode(mediaPlayer)} song=${currentSong?.id}", Throwable("diagnostic invocation"))
