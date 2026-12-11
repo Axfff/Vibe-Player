@@ -2,13 +2,17 @@ package com.iven.musicplayergo.ui
 
 import android.content.Context
 import android.util.Log
+import android.util.TypedValue
 import android.view.View
 import android.widget.CompoundButton
+import androidx.appcompat.app.AlertDialog
 import androidx.core.graphics.ColorUtils
 import androidx.core.widget.CompoundButtonCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.color.MaterialColors
 import com.iven.musicplayergo.R
+import com.iven.musicplayergo.photos.photoActionButton
 import com.iven.musicplayergo.utils.Theming
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -86,6 +90,31 @@ class ActionContrastTest {
                     button.backgroundTintList?.getColorForState(button.drawableState, 0))
             }
         }
+    }
+
+    @Test fun standaloneRaptorPhotoActionsResolveReadableDialogColors() = themed(R.style.Theme_RaptorRadio) { context ->
+        // Raptor has its own manifest theme. Do not let the test application's
+        // BaseTheme supply an attribute missing from the standalone activity.
+        context.theme.setTo(context.resources.newTheme().apply {
+            applyStyle(R.style.Theme_RaptorRadio, true)
+        })
+        assertTrue("Raptor must supply the photo actions' readable accent",
+            context.theme.resolveAttribute(R.attr.accentTextColor, TypedValue(), true))
+        val dialog = AlertDialog.Builder(context).create()
+        val surface = MaterialColors.getColor(dialog.context, android.R.attr.colorBackgroundFloating, "Photo dialog")
+        val button = photoActionButton(context)
+        listOf(false, true).forEach { pressed ->
+            button.isPressed = pressed
+            val text = ColorUtils.compositeColors(button.currentTextColor, surface)
+            val edge = ColorUtils.compositeColors(
+                button.strokeColor!!.getColorForState(button.drawableState, 0), surface)
+            assertTrue("Raptor photo action text contrast", ColorUtils.calculateContrast(text, surface) >= 4.5)
+            assertTrue("Raptor photo action outline contrast", ColorUtils.calculateContrast(edge, surface) >= 3.0)
+        }
+        button.isPressed = false
+        val enabledText = button.currentTextColor
+        button.isEnabled = false
+        assertNotEquals("Raptor photo action disabled state", enabledText, button.currentTextColor)
     }
 
     private fun eachTheme(block: (Context) -> Unit) {
