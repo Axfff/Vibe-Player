@@ -80,8 +80,18 @@ class SharedSongPhotosDeviceTest {
                 ", audio position " + f.onMain { f.holder.playbackSnapshot()?.positionMs }, failure)
         }
     }
-    private fun screenshot(name: String) {
+    private fun awaitDraw() {
         ins.waitForIdleSync()
+        val drawn = java.util.concurrent.CountDownLatch(1)
+        ins.runOnMainSync {
+            android.view.Choreographer.getInstance().postFrameCallback {
+                android.view.Choreographer.getInstance().postFrameCallback { drawn.countDown() }
+            }
+        }
+        assertTrue("Photo updates are drawn before capture", drawn.await(5, java.util.concurrent.TimeUnit.SECONDS))
+    }
+    private fun screenshot(name: String) {
+        awaitDraw()
         File(ins.targetContext.getExternalFilesDir(null), name + ".png").outputStream().use {
             ins.uiAutomation.takeScreenshot().compress(Bitmap.CompressFormat.PNG, 100, it)
         }
@@ -220,6 +230,38 @@ class SharedSongPhotosDeviceTest {
                     strip.counter.text.toString() == "1/3" && color(strip.image) == Color.GREEN
                 } }
                 f.onMain { assertSame(beforeGame, f.player); assertTrue(f.player.isPlaying) }
+                f.await("game is ready before recording the shared photo", 20000) { f.onMain {
+                    active.findViewById<View>(R.id.raptor_game_primary).isEnabled
+                } }
+                val jump = active.findViewById<View>(R.id.raptor_game_jump)
+                awaitDraw()
+                fun bounds(view: View): Rect {
+                    val location = IntArray(2).also(view::getLocationOnScreen)
+                    return Rect(location[0], location[1], location[0] + view.width, location[1] + view.height)
+                }
+                f.onMain {
+                    // On a short screen the existing ScrollView exposes the controls;
+                    // record that actual viewport, not a clipped initial layout.
+                    val window = Rect().also(jump::getWindowVisibleDisplayFrame)
+                    val delta = bounds(jump).bottom - window.bottom
+                    if (delta > 0) {
+                        val scroll = active.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ScrollView
+                        scroll.scrollBy(0, delta + (8 * active.resources.displayMetrics.density).toInt())
+                    }
+                }
+                awaitDraw()
+                f.await("full Jump target and runway remain visible") { f.onMain {
+                    val window = Rect().also(jump::getWindowVisibleDisplayFrame)
+                    val stage = active.findViewById<View>(R.id.raptor_game_stage)
+                    window.contains(bounds(jump)) && window.contains(bounds(stage))
+                } }
+                f.onMain {
+                    val mute = active.findViewById<View>(R.id.raptor_game_mute)
+                    val pause = active.findViewById<View>(R.id.raptor_game_pause)
+                    assertTrue("Pause, Mute, Jump keep their order", pause.right <= mute.left && mute.right <= jump.left)
+                    assertTrue("Jump stays the largest control", jump.width > mute.width && jump.width > pause.width)
+                    assertTrue("Jump retains its 64dp height", jump.height >= 64 * active.resources.displayMetrics.density)
+                }
                 screenshot("shared-raptor-same-photos")
                 f.onMain { strip.performClick() }
                 click(f, "选择歌曲照片")
