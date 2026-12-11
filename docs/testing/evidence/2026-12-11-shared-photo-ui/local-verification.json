@@ -1,5 +1,6 @@
 {
   "application_source_sha": "72e6a7babf076b79a0e5010022b50d3637aa85b6",
+  "capture_and_viewport_test_sha": "d9e8242acc607a03624f38a0fc22d1774c8da01c",
   "apk_sha256": "ce8a8ea6d1a0d5e468e2174451e8ee5ac87411f964aecbb9cad64a859acaed6e",
   "build": "JDK17, SDK33, Gradle8; testDebugUnitTest assembleDebug assembleDebugAndroidTest: successful",
   "jvm": {
@@ -25,6 +26,18 @@
     "failed": 0,
     "skipped": 0,
     "seconds": 32.849
+  },
+  "final_viewport_360x800": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 32.252
+  },
+  "final_viewport_320x640": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 36.298
   },
   "negative_control": {
     "application_source_sha": "9a63a7c6b4f340330672f7d894cc443478f99d9b",

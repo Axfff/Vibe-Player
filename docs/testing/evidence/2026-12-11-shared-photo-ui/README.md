@@ -7,7 +7,7 @@ Scope: refresh [#117](https://github.com/Axfff/Vibe-Player/pull/117) for [#115](
 - Main: `d10fb2aa52cac26ef1ee3ac76dad37b91b4698e7`.
 - Shared-photo parent: `178dcca2f3f58bf251b5fbd9328f585be25f74f2`.
 - Audited UI parent: `fe462ec8a6e9f1cca578e8696102c99fb7cf432c`.
-- Merge: `540213ec025837d8bbe8b6960edd50663cd9c7ae`; coverage-history refresh: `9a63a7c6b4f340330672f7d894cc443478f99d9b`; theme repair: `72e6a7babf076b79a0e5010022b50d3637aa85b6`. The final PR head adds this evidence only; PR/CI records carry that exact SHA.
+- Merge: `540213ec025837d8bbe8b6960edd50663cd9c7ae`; coverage-history refresh: `9a63a7c6b4f340330672f7d894cc443478f99d9b`; theme repair: `72e6a7babf076b79a0e5010022b50d3637aa85b6`; drawn-frame/usable-window checks: `d9e8242acc607a03624f38a0fc22d1774c8da01c`. The final PR head adds evidence only; PR/CI records carry that exact SHA.
 
 Two files conflicted. `PhotoSourcesDialogFragment` keeps the Track-specific shared-photo explanation from #117 **and** `photoActionButton` from #129. Its non-baseline-aligned action row and state-aware styles remain. The coverage manifest was generated from the combined sources, then regenerated after the merge to include the complete ancestry. It contains **137 production files**, including Release 1 and both shared-photo classes; no exclusions, line ranges or thresholds were reduced.
 
@@ -34,6 +34,16 @@ The focused device batch combines `SharedSongPhotosDeviceTest`, `ActionContrastT
 | UI audit | 19 accents in light/night for action colors, actual selected/drag callbacks, disabled Raptor colors, the standalone Raptor photo-dialog theme, and the real source-dialog target bounds after loading. |
 
 Screenshots in `screens/` are unedited captures from this combined APK. Solid-color shared-photo fixtures deliberately identify song/album membership; they are not camera-photo aesthetic examples. The Raptor photo-node screenshots use existing disposable fixture images. CI/raw artifact totals, exact-head fingerprint and source hashes are audited after publication and recorded in the PR's technical Review. Existing optional model/reference/live-service skips remain separate from passes.
+
+### Screenshot and short-window correction
+
+Visual inspection of the first320dp shared-game capture showed a transitional empty photo frame despite successful bitmap assertions, plus a partially clipped Jump control. A queue-idle wait does not guarantee that updated Views have been drawn; a root-relative visible rectangle also does not prove that a control is above the system navigation area. The retained `screens/shared-raptor-transition-before-320.png` is **not stable-UI acceptance evidence**.
+
+The shared-photo test now waits for drawn frames, checks readiness, scrolls the existing game ScrollView if Jump extends below `getWindowVisibleDisplayFrame`, and asserts that both the complete runway and the complete64dp Jump target fit inside that actual window. It also checks Pause/Mute/Jump order and Jump's larger width. This changes the test/capture only, not application layout or playback. On320x640dp, a short scroll is needed; the screenshot does not claim that every header and footer fits at once. The corrected capture is `screens/shared-raptor-same-photos-after-320.png`.
+
+Final viewport-test revision `d9e8242a`: **three cases passed at320x640dp in36.298s**, and **both shared-photo cases passed at360x800dp in32.252s**. See `window-small-screen.txt` and `window-standard-screen.txt`. These are targeted follow-ups to the18-case application regression above, not another full-suite run.
+
+The first combined cloud run [48813813309](https://github.com/Axfff/Vibe-Player/actions/runs/48813813309) was deliberately cancelled before full verification to incorporate this test/evidence correction. Its partial checks are not a pass for the final candidate. Final current-head full CI is linked in the PR Review.
 
 ## Retained history and review boundary
 
