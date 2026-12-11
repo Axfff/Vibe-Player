@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="photo_player_edit">Song and album photos · tap to edit</string>
+    <string name="photo_shared_help">These song photos also appear in Raptor Radio. The player cycles through song and album photos every 8 seconds; Raptor advances through the same photos at checkpoints. Music keeps playing while you choose.</string>
     <string name="photo_preparing">Preparing recommendations…</string>
     <string name="photo_prepare_automatically">Prepare automatically</string>
     <string name="photo_network_changed">The network changed to a metered connection, so downloading stopped. Connect to Wi-Fi or choose Prepare automatically to confirm and continue.</string>
@@ -22,6 +24,6 @@
     <string name="photo_auto_needed">One setup step remains. Analyze a song to prepare the required files automatically.</string>
     <string name="photo_song_candidates_detail">Found %1$d candidates. Tap a photo to make it the first song photo.</string>
     <string name="photo_first_title">Show this photo first?</string>
-    <string name="photo_first_message">Original colors are kept. The remaining photos follow the game checkpoints.</string>
+    <string name="photo_first_message">Use this as the first song photo in the player and Raptor Radio. Original colors are kept. The player cycles through song and album photos; the game advances at checkpoints.</string>
     <string name="photo_first_action">Make first photo</string>
 </resources>

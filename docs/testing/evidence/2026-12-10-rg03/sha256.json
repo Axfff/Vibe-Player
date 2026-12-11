@@ -1,0 +1,16 @@
+{
+  "clock-diagnostic-false.csv": "7e88040bd68f42f87c9d5a7463f2e439ddc80aef20663497d15bfce3f984e88d",
+  "clock-diagnostic-true.csv": "9b066341095be7ea38a638c500dbbf37909506d09b4dba87596284166e631830",
+  "clock-natural-false.csv": "8fe9e90860a288594ac4a738b75c54383d77e8825445beb603ab97cb3e058f7e",
+  "clock-natural-true.csv": "580980a1b2f950261ed38bba41a16718be6d0acd0e61da7979a007a2bf240262",
+  "clock-summary.json": "266158c939f1b08724744b5e90f2744b6a0c341051501253c1844ec55d60c161",
+  "diagnostic-apk-hashes.json": "f909f226804619cd44f7d1dd18c040e6b264b23980e15704e5c4f285c6adf923",
+  "diagnostic-clock-calls.txt": "cfa5e32514199228caf7d93899e8cdc523bbf202526decd5ead269b645a7a5e0",
+  "diagnostic-holder.patch": "cbc506bc25dffa9ffd0ce526fbacfe5d89116b0b105236cc8931406610b6a4e9",
+  "diagnostic-run.txt": "5d9c173d94c7a395ee080a58d141b2cc1fb814e7015ea04e45e6d3280752d679",
+  "natural-clock-calls.txt": "bd6d2bbbcde0757f31373a3864da1befe4039fb447b9208cf617aeed753ba5aa",
+  "natural-device.txt": "3fcafd7b3fbd8904acb33122f73d23a3d88890e40361aa71fa593d7a5b8cca6e",
+  "PlaybackClockDiagnostic-natural.kt": "42fa49d519e0de7e7593812fd2ddd0562367c365876dd228fa06949ee011f964",
+  "PlaybackClockDiagnostic-seek.kt": "aeba687409e3265849b58d8376ff7eb5c8679a5c6bd28efb0ac5c2ad840e6a3a",
+  "README.md": "807f252aabc0a21f0d1671267bd99413c29f9b4f014cd3df36b277f40eb3e69c"
+}

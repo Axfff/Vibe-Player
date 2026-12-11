@@ -72,7 +72,10 @@ class PhotoSourcesDialogFragment : DialogFragment() {
             text = requireArguments().getString("display") ?: getString(R.string.photo_current_collection)
             textSize = 16f
         })
-        fun button(label: String, action: () -> Unit) { layout.addView(Button(requireContext()).apply { text = label; setOnClickListener { action() } }) }
+        fun button(label: String, action: () -> Unit) { layout.addView(photoActionButton(requireContext()).apply { text = label; setOnClickListener { action() } }) }
+        if (target is CoverTarget.Track) layout.addView(TextView(requireContext()).apply {
+            text = getString(R.string.photo_shared_help)
+        })
         button(getString(if (target is CoverTarget.Track) R.string.photo_recommend_song else R.string.photo_recommend_cover)) { recommend() }
         button(getString(if (target is CoverTarget.Track) R.string.photo_choose_song_photos else R.string.photo_choose_direct)) { if (target is CoverTarget.Track) addPhotos() else manualCover() }
         layout.addView(TextView(requireContext()).apply {
@@ -80,14 +83,16 @@ class PhotoSourcesDialogFragment : DialogFragment() {
         })
         status = TextView(requireContext()).also { layout.addView(it) }
         body = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }.also { layout.addView(it) }
-        val actions = LinearLayout(requireContext())
-        fun action(label: String, run: () -> Unit) { actions.addView(Button(requireContext()).apply {
+        // Weighted buttons may wrap differently during the first measurement. Align
+        // their boxes, not text baselines, so neither 48dp target is clipped.
+        val actions = LinearLayout(requireContext()).apply { isBaselineAligned = false }
+        fun action(label: String, run: () -> Unit) { actions.addView(photoActionButton(requireContext()).apply {
             text = label; layoutParams = LinearLayout.LayoutParams(0, -2, 1f); setOnClickListener { run() }
         }) }
         action(getString(R.string.photo_add)) { addPhotos() }
         action(getString(R.string.photo_more)) { more() }
         layout.addView(actions)
-        cancelLoading = Button(requireContext()).apply {
+        cancelLoading = photoActionButton(requireContext()).apply {
             text = getString(R.string.photo_cancel_loading); visibility = View.GONE
             setOnClickListener { job?.cancel(); visibility = View.GONE; status?.text = getString(R.string.photo_loading_cancelled) }
         }.also { layout.addView(it) }
@@ -201,7 +206,7 @@ class PhotoSourcesDialogFragment : DialogFragment() {
                 val snapshot = withContext(Dispatchers.IO) { check(targetExists(requireContext(), target)); repository.snapshot(target) }
                 for (source in snapshot.second) {
                     val result = PhotoCandidateProvider(requireContext()).enumerate(source, snapshot.first.excluded.toSet())
-                    val row = Button(requireContext()).apply {
+                    val row = photoActionButton(requireContext()).apply {
                         val label = when(result.state) {
                             PhotoReadState.AVAILABLE -> getString(R.string.photo_available)
                             PhotoReadState.REAUTHORIZE -> getString(R.string.photo_reauthorize)
@@ -218,7 +223,7 @@ class PhotoSourcesDialogFragment : DialogFragment() {
                 status?.text = if (snapshot.second.isEmpty()) getString(R.string.photo_no_sources) else getString(R.string.photo_source_count , snapshot.second.size)
             } catch (e: PhotoScopeIdentityChanged) {
                 status?.text = getString(R.string.photo_album_changed)
-                body?.addView(Button(requireContext()).apply {
+                body?.addView(photoActionButton(requireContext()).apply {
                     text = getString(R.string.photo_reselect)
                     setOnClickListener {
                         AlertDialog.Builder(requireContext()).setTitle(getString(R.string.photo_rebind_title))
@@ -260,7 +265,7 @@ class PhotoSourcesDialogFragment : DialogFragment() {
                 image.setOnClickListener { AlertDialog.Builder(requireContext()).setMessage(getString(R.string.photo_remove_question))
                     .setNegativeButton(getString(R.string.photo_cancel), null).setPositiveButton(getString(R.string.photo_remove)) { _, _ -> work { repository.exclude(target, photo.id); preview.dismiss(); reload() } }.show() }
             }
-            if (photos.size > 30) rows.addView(Button(requireContext()).apply { text = getString(R.string.photo_remaining_count , photos.size - 30); setOnClickListener { preview.dismiss(); showCandidates(photos.drop(30)) } })
+            if (photos.size > 30) rows.addView(photoActionButton(requireContext()).apply { text = getString(R.string.photo_remaining_count , photos.size - 30); setOnClickListener { preview.dismiss(); showCandidates(photos.drop(30)) } })
         }
         preview.setOnDismissListener { previewJob.cancel(); rows.removeAllViews() }; preview.show()
     }
@@ -273,7 +278,7 @@ class PhotoSourcesDialogFragment : DialogFragment() {
         val layout = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(24, 8, 24, 8) }
         val edit = EditText(requireContext()).apply { setText(searchQuery); hint = getString(R.string.photo_keyword_hint) }
         layout.addView(edit)
-        layout.addView(Button(requireContext()).apply {
+        layout.addView(photoActionButton(requireContext()).apply {
             text = getString(R.string.photo_mood_keywords)
             setOnClickListener {
                 val moods = PhotoRanker.mapping.keys.toList()

@@ -1,0 +1,96 @@
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.ui.ActionContrastTest:
+INSTRUMENTATION_STATUS: test=standaloneRaptorPhotoActionsResolveReadableDialogColors
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=standaloneRaptorPhotoActionsResolveReadableDialogColors
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest:
+INSTRUMENTATION_STATUS: test=photoFrameRenamesSelectsFivePhotosAndRecommendsWithoutInterruptingPlayback
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=photoFrameRenamesSelectsFivePhotosAndRecommendsWithoutInterruptingPlayback
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.SharedSongPhotosDeviceTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.photos.SharedSongPhotosDeviceTest:
+INSTRUMENTATION_STATUS: test=sharedArtworkFallbackAndUnavailableCollectionDoNotRevealOldPhotos
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.SharedSongPhotosDeviceTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=sharedArtworkFallbackAndUnavailableCollectionDoNotRevealOldPhotos
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.SharedSongPhotosDeviceTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=playerAndGameShareSongAlbumUnionRotationAndEditsWithoutRestartingMusic
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.SharedSongPhotosDeviceTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=playerAndGameShareSongAlbumUnionRotationAndEditsWithoutRestartingMusic
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.raptor.RaptorFinalUiTest:
+INSTRUMENTATION_STATUS: test=themesKeepOriginalColorsAndMissingAlbumIsUnknown
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=themesKeepOriginalColorsAndMissingAlbumIsUnknown
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=normalEntryPhotosRetryAndMetadataFallback
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=normalEntryPhotosRetryAndMetadataFallback
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 74.527
+
+OK (6 tests)
+
+
+INSTRUMENTATION_CODE: -1

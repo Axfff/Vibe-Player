@@ -1,0 +1,274 @@
+{
+  "clock-diagnostic-false.csv": [
+    {
+      "trial": "trial=0 rotating=false end",
+      "samples": 165,
+      "minimum_step_ms": [
+        0,
+        101,
+        51
+      ],
+      "minimum_step_after_2500ms": [
+        40,
+        6605,
+        41
+      ],
+      "start_elapsed_position_ms": [
+        50,
+        5000
+      ],
+      "end_elapsed_position_ms": [
+        8066,
+        12915
+      ]
+    },
+    {
+      "trial": "trial=1 rotating=false end",
+      "samples": 166,
+      "minimum_step_ms": [
+        -42,
+        1622,
+        51
+      ],
+      "minimum_step_after_2500ms": [
+        42,
+        3212,
+        47
+      ],
+      "start_elapsed_position_ms": [
+        22,
+        5000
+      ],
+      "end_elapsed_position_ms": [
+        8044,
+        12888
+      ]
+    },
+    {
+      "trial": "trial=2 rotating=false end",
+      "samples": 167,
+      "minimum_step_ms": [
+        -39,
+        1653,
+        46
+      ],
+      "minimum_step_after_2500ms": [
+        40,
+        7945,
+        41
+      ],
+      "start_elapsed_position_ms": [
+        29,
+        5000
+      ],
+      "end_elapsed_position_ms": [
+        8028,
+        12827
+      ]
+    }
+  ],
+  "clock-diagnostic-true.csv": [
+    {
+      "trial": "trial=0 rotating=true end",
+      "samples": 85,
+      "minimum_step_ms": [
+        6,
+        99,
+        62
+      ],
+      "minimum_step_after_2500ms": [
+        43,
+        3965,
+        44
+      ],
+      "start_elapsed_position_ms": [
+        37,
+        5000
+      ],
+      "end_elapsed_position_ms": [
+        8036,
+        12849
+      ]
+    },
+    {
+      "trial": "trial=1 rotating=true end",
+      "samples": 71,
+      "minimum_step_ms": [
+        6,
+        116,
+        76
+      ],
+      "minimum_step_after_2500ms": [
+        45,
+        3019,
+        45
+      ],
+      "start_elapsed_position_ms": [
+        40,
+        5000
+      ],
+      "end_elapsed_position_ms": [
+        8038,
+        12814
+      ]
+    },
+    {
+      "trial": "trial=2 rotating=true end",
+      "samples": 73,
+      "minimum_step_ms": [
+        -151,
+        1892,
+        51
+      ],
+      "minimum_step_after_2500ms": [
+        43,
+        7034,
+        44
+      ],
+      "start_elapsed_position_ms": [
+        36,
+        5000
+      ],
+      "end_elapsed_position_ms": [
+        8053,
+        12771
+      ]
+    }
+  ],
+  "clock-natural-false.csv": [
+    {
+      "trial": "trial=0 rotating=false end",
+      "samples": 164,
+      "minimum_step_ms": [
+        41,
+        1733,
+        43
+      ],
+      "minimum_step_after_2500ms": [
+        41,
+        7743,
+        42
+      ],
+      "start_elapsed_position_ms": [
+        8,
+        5054
+      ],
+      "end_elapsed_position_ms": [
+        8048,
+        13096
+      ]
+    },
+    {
+      "trial": "trial=1 rotating=false end",
+      "samples": 161,
+      "minimum_step_ms": [
+        41,
+        1234,
+        41
+      ],
+      "minimum_step_after_2500ms": [
+        41,
+        7482,
+        41
+      ],
+      "start_elapsed_position_ms": [
+        2,
+        5016
+      ],
+      "end_elapsed_position_ms": [
+        8030,
+        13043
+      ]
+    },
+    {
+      "trial": "trial=2 rotating=false end",
+      "samples": 165,
+      "minimum_step_ms": [
+        40,
+        1148,
+        40
+      ],
+      "minimum_step_after_2500ms": [
+        41,
+        2560,
+        42
+      ],
+      "start_elapsed_position_ms": [
+        2,
+        5031
+      ],
+      "end_elapsed_position_ms": [
+        8034,
+        13063
+      ]
+    }
+  ],
+  "clock-natural-true.csv": [
+    {
+      "trial": "trial=0 rotating=true end",
+      "samples": 71,
+      "minimum_step_ms": [
+        43,
+        4067,
+        44
+      ],
+      "minimum_step_after_2500ms": [
+        43,
+        4067,
+        44
+      ],
+      "start_elapsed_position_ms": [
+        3,
+        5030
+      ],
+      "end_elapsed_position_ms": [
+        8077,
+        13105
+      ]
+    },
+    {
+      "trial": "trial=1 rotating=true end",
+      "samples": 85,
+      "minimum_step_ms": [
+        42,
+        2893,
+        41
+      ],
+      "minimum_step_after_2500ms": [
+        42,
+        2893,
+        41
+      ],
+      "start_elapsed_position_ms": [
+        3,
+        5042
+      ],
+      "end_elapsed_position_ms": [
+        8060,
+        13099
+      ]
+    },
+    {
+      "trial": "trial=2 rotating=true end",
+      "samples": 81,
+      "minimum_step_ms": [
+        43,
+        2965,
+        44
+      ],
+      "minimum_step_after_2500ms": [
+        43,
+        2965,
+        44
+      ],
+      "start_elapsed_position_ms": [
+        6,
+        5058
+      ],
+      "end_elapsed_position_ms": [
+        8082,
+        13133
+      ]
+    }
+  ]
+}

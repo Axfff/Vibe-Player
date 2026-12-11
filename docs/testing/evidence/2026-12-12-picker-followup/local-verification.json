@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-12 Asia/Singapore",
+  "test_head": "5cd4438ea7065df478a1e41a289ca89a0fa1f042",
+  "unchanged_production_from": "b3d216d481327302b0bc2ed9d79797026300a78e",
+  "apk_sha256": "ce8a8ea6d1a0d5e468e2174451e8ee5ac87411f964aecbb9cad64a859acaed6e",
+  "device": "Owned API 33 emulator, emulator-5556, density 160",
+  "local_runs": [
+    {
+      "window_dp": "360x800",
+      "passed": 6,
+      "failed": 0,
+      "seconds": 74.527,
+      "log": "shared-final-device.txt"
+    },
+    {
+      "window_dp": "320x640",
+      "passed": 2,
+      "failed": 0,
+      "seconds": 48.855,
+      "log": "shared-small-screen.txt"
+    }
+  ],
+  "source_diagnostics": "https://github.com/Axfff/Vibe-Player/blob/ed6a35c1a617e5ddf77c14b0ce3297c4f1e1f86e/docs/testing/evidence/2026-12-12-raptor-theme/README.md"
+}

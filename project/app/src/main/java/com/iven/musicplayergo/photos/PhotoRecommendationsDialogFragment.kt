@@ -50,7 +50,7 @@ class PhotoRecommendationsDialogFragment : DialogFragment() {
         val layout = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(24,16,24,16) }
         status = TextView(requireContext()).also { it.text = getString(if (target is CoverTarget.Track) R.string.photo_recommend_song_intro else R.string.photo_recommend_intro); layout.addView(it) }
         modelStatus = TextView(requireContext()).also { layout.addView(it) }
-        fun button(label: String, action: () -> Unit) { layout.addView(Button(requireContext()).apply { text = label; setOnClickListener { action() } }) }
+        fun button(label: String, action: () -> Unit) { layout.addView(photoActionButton(requireContext()).apply { text = label; setOnClickListener { action() } }) }
         button(getString(if (target is CoverTarget.Track) R.string.photo_analyze_current_song else R.string.photo_choose_song)) { chooseSong() }
         button(getString(R.string.photo_choose_atmosphere)) {
             val moods = PhotoRanker.mapping.keys.filter { it != "nature" }
@@ -67,11 +67,11 @@ class PhotoRecommendationsDialogFragment : DialogFragment() {
                     else { job?.cancel(); rows?.removeAllViews(); PhotoModelsDialogFragment().show(parentFragmentManager, "photo-models") }
                 }.setNegativeButton(getString(R.string.photo_cancel), null).show()
         }
-        cancelButton = Button(requireContext()).apply {
+        cancelButton = photoActionButton(requireContext()).apply {
             text = getString(R.string.photo_cancel_analysis); visibility = View.GONE
             setOnClickListener { job?.cancel(); visibility = View.GONE; rows?.removeAllViews(); analysisDetails = ""; status?.text = getString(R.string.photo_analysis_cancelled) }
         }.also { layout.addView(it) }
-        modelSetupButton = Button(requireContext()).apply {
+        modelSetupButton = photoActionButton(requireContext()).apply {
             text = getString(R.string.photo_model_setup_action)
             visibility = View.GONE
             setOnClickListener { PhotoModelsDialogFragment().show(parentFragmentManager, "photo-models") }
@@ -267,7 +267,7 @@ class PhotoRecommendationsDialogFragment : DialogFragment() {
             } finally { pages.finish(success) }
         }
         showNext()
-        if (pages.shown < ranked.size) rows?.addView(Button(requireContext()).apply { text = getString(R.string.photo_see_more); setOnClickListener {
+        if (pages.shown < ranked.size) rows?.addView(photoActionButton(requireContext()).apply { text = getString(R.string.photo_see_more); setOnClickListener {
             if (job?.isActive == true) return@setOnClickListener
             isEnabled = false
             job = lifecycleScope.launch {

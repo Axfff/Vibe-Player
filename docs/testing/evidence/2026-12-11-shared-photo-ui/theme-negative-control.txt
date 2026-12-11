@@ -1,0 +1,86 @@
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.ui.ActionContrastTest:
+INSTRUMENTATION_STATUS: test=standaloneRaptorPhotoActionsResolveReadableDialogColors
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Raptor must supply the photo actions' readable accent
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.iven.musicplayergo.ui.ActionContrastTest$standaloneRaptorPhotoActionsResolveReadableDialogColors$1.invoke(ActionContrastTest.kt:101)
+	at com.iven.musicplayergo.ui.ActionContrastTest$standaloneRaptorPhotoActionsResolveReadableDialogColors$1.invoke(ActionContrastTest.kt:95)
+	at com.iven.musicplayergo.ui.UiTestSupportKt.themed$lambda$2(UiTestSupport.kt:45)
+	at com.iven.musicplayergo.ui.UiTestSupportKt.$r8$lambda$EmUCq5FOuSND2XTA4c7ya3NvdMQ(Unknown Source:0)
+	at com.iven.musicplayergo.ui.UiTestSupportKt$$ExternalSyntheticLambda0.run(Unknown Source:12)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:463)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2379)
+	at android.os.Handler.handleCallback(Handler.java:942)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:201)
+	at android.os.Looper.loop(Looper.java:288)
+	at android.app.ActivityThread.main(ActivityThread.java:7924)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+
+INSTRUMENTATION_STATUS: stream=
+Error in standaloneRaptorPhotoActionsResolveReadableDialogColors(com.iven.musicplayergo.ui.ActionContrastTest):
+java.lang.AssertionError: Raptor must supply the photo actions' readable accent
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.iven.musicplayergo.ui.ActionContrastTest$standaloneRaptorPhotoActionsResolveReadableDialogColors$1.invoke(ActionContrastTest.kt:101)
+	at com.iven.musicplayergo.ui.ActionContrastTest$standaloneRaptorPhotoActionsResolveReadableDialogColors$1.invoke(ActionContrastTest.kt:95)
+	at com.iven.musicplayergo.ui.UiTestSupportKt.themed$lambda$2(UiTestSupport.kt:45)
+	at com.iven.musicplayergo.ui.UiTestSupportKt.$r8$lambda$EmUCq5FOuSND2XTA4c7ya3NvdMQ(Unknown Source:0)
+	at com.iven.musicplayergo.ui.UiTestSupportKt$$ExternalSyntheticLambda0.run(Unknown Source:12)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:463)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2379)
+	at android.os.Handler.handleCallback(Handler.java:942)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:201)
+	at android.os.Looper.loop(Looper.java:288)
+	at android.app.ActivityThread.main(ActivityThread.java:7924)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+
+INSTRUMENTATION_STATUS: test=standaloneRaptorPhotoActionsResolveReadableDialogColors
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.076
+There was 1 failure:
+1) standaloneRaptorPhotoActionsResolveReadableDialogColors(com.iven.musicplayergo.ui.ActionContrastTest)
+java.lang.AssertionError: Raptor must supply the photo actions' readable accent
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.iven.musicplayergo.ui.ActionContrastTest$standaloneRaptorPhotoActionsResolveReadableDialogColors$1.invoke(ActionContrastTest.kt:101)
+	at com.iven.musicplayergo.ui.ActionContrastTest$standaloneRaptorPhotoActionsResolveReadableDialogColors$1.invoke(ActionContrastTest.kt:95)
+	at com.iven.musicplayergo.ui.UiTestSupportKt.themed$lambda$2(UiTestSupport.kt:45)
+	at com.iven.musicplayergo.ui.UiTestSupportKt.$r8$lambda$EmUCq5FOuSND2XTA4c7ya3NvdMQ(Unknown Source:0)
+	at com.iven.musicplayergo.ui.UiTestSupportKt$$ExternalSyntheticLambda0.run(Unknown Source:12)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:463)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2379)
+	at android.os.Handler.handleCallback(Handler.java:942)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:201)
+	at android.os.Looper.loop(Looper.java:288)
+	at android.app.ActivityThread.main(ActivityThread.java:7924)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

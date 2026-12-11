@@ -27,8 +27,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import com.iven.musicplayergo.*
-import com.iven.musicplayergo.covers.CoverTarget
-import com.iven.musicplayergo.covers.loadCover
+import com.iven.musicplayergo.photos.SongPhotoSlideshow
 import com.iven.musicplayergo.databinding.MainActivityBinding
 import com.iven.musicplayergo.databinding.PlayerControlsPanelBinding
 import com.iven.musicplayergo.dialogs.Dialogs
@@ -89,6 +88,7 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
     private var isLibraryObserved = false
     private var pendingPlaylist: List<Music>? = null
     private var songNameRevision = -1L
+    private var songPhotos: SongPhotoSlideshow? = null
 
     // Queue dialog
     private var mQueueDialog: RecyclerSheet? = null
@@ -258,7 +258,9 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
 
     override fun onStop() {
         super.onStop()
-        mNpDialog?.dismissAllowingStateLoss()
+        // A system photo picker temporarily stops this Activity. Retain its
+        // parent sheet so the captured song and picker result survive the trip.
+        if (mNpDialog?.isEditingPhotos != true) mNpDialog?.dismissAllowingStateLoss()
         mQueueDialog?.dismissAllowingStateLoss()
         mFavoritesDialog?.dismissAllowingStateLoss()
         mSleepTimerDialog?.dismissAllowingStateLoss()
@@ -312,6 +314,10 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
 
         mMainActivityBinding = MainActivityBinding.inflate(layoutInflater)
         mPlayerControlsPanelBinding = PlayerControlsPanelBinding.bind(mMainActivityBinding.root)
+        songPhotos?.close()
+        songPhotos = SongPhotoSlideshow(mPlayerControlsPanelBinding.playingCover, this,
+            { mMediaPlayerHolder.currentSongFM ?: mMediaPlayerHolder.currentSong },
+            { mMediaPlayerHolder.playbackSnapshot()?.positionMs ?: 0 })
 
         setContentView(mMainActivityBinding.root)
         mPlayerControlsPanelBinding.playlistsButton.setOnClickListener { openPlaylists() }
@@ -800,9 +806,6 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
             songTitle = currentSong.displayName.toFilenameWithoutExtension()
         }
         mPlayerControlsPanelBinding.playingSong.text = songTitle
-        mPlayerControlsPanelBinding.playingCover.loadCover(
-            CoverTarget.Album(currentSong.albumId ?: 0, currentSong.artist, currentSong.album)
-        )
     }
 
     private fun getSongSource(): String? {
@@ -864,6 +867,7 @@ class MainActivity : BaseActivity(), UIControlInterface, MediaControlInterface {
     }
 
     override fun onHandleCoverOptionsUpdate() {
+        songPhotos?.refresh()
         (mMediaPlayerHolder.currentSongFM ?: mMediaPlayerHolder.currentSong)?.let(::updatePlayingSongTitle)
         mMediaPlayerHolder.updateMediaSessionMetaData()
         mAlbumsFragment?.onUpdateCoverOption()

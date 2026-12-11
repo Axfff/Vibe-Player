@@ -40,6 +40,27 @@ import org.junit.runner.RunWith
 class AccentTextTest {
 
     @Test
+    fun photoActionButtonsStayReadableAndDistinctAcrossThemes() {
+        for (night in listOf(false, true)) {
+            for (style in listOf(R.style.BaseTheme_Yellow, R.style.BaseTheme_Lime, R.style.BaseTheme_Purple)) {
+                themed(style, night = night) { context ->
+                    val button = com.iven.musicplayergo.photos.photoActionButton(context)
+                    val background = Theming.resolveColorAttr(context, R.attr.main_bg)
+                    val contrast = ColorUtils.calculateContrast(button.currentTextColor, background)
+                    assertTrue("Photo action text style=$style night=$night contrast=$contrast", contrast >= 4.5)
+                    val stroke = button.strokeColor!!.getColorForState(button.drawableState, 0)
+                    assertTrue("Photo action outline must be visible", ColorUtils.calculateContrast(
+                        ColorUtils.compositeColors(stroke, background), background) >= 3.0)
+                    assertTrue("Photo actions retain a 48dp target", button.minimumHeight >= 48 * context.resources.displayMetrics.density)
+                    val enabledText = button.currentTextColor
+                    button.isEnabled = false
+                    assertNotEquals("Disabled photo action is distinct", enabledText, button.currentTextColor)
+                }
+            }
+        }
+    }
+
+    @Test
     fun accentTextReadsOnEveryThemeBackground() {
         // Light accents become darker text; dark and black themes keep their pastel accents.
         val accents = R.style::class.java.fields.map { it.name }

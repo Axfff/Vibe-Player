@@ -15,13 +15,13 @@ import com.iven.musicplayergo.GoConstants
 import com.iven.musicplayergo.GoPreferences
 import com.iven.musicplayergo.R
 import com.iven.musicplayergo.covers.CoverTarget
-import com.iven.musicplayergo.covers.loadCover
+import com.iven.musicplayergo.photos.PhotoSourcesDialogFragment
+import com.iven.musicplayergo.photos.SongPhotoSlideshow
 import com.iven.musicplayergo.databinding.NowPlayingBinding
 import com.iven.musicplayergo.databinding.NowPlayingControlsBinding
 import com.iven.musicplayergo.databinding.NowPlayingCoverBinding
 import com.iven.musicplayergo.databinding.NowPlayingVolControlBinding
 import com.iven.musicplayergo.extensions.*
-import com.iven.musicplayergo.models.Music
 import com.iven.musicplayergo.player.MediaPlayerHolder
 import com.iven.musicplayergo.ui.MediaControlInterface
 import com.iven.musicplayergo.ui.UIControlInterface
@@ -39,8 +39,11 @@ class NowPlaying: BottomSheetDialogFragment() {
     private var _npExtControlsBinding: NowPlayingVolControlBinding? = null
 
     var onNowPlayingCancelled: (() -> Unit)? = null
+    internal val isEditingPhotos: Boolean get() = isAdded && childFragmentManager.fragments.any {
+        it is androidx.fragment.app.DialogFragment && it.isAdded && !it.isRemoving
+    }
 
-    private var mAlbumIdNp : Long? = -1L
+    private var photos: SongPhotoSlideshow? = null
 
     private lateinit var mMediaControlInterface: MediaControlInterface
     private lateinit var mUIControlInterface: UIControlInterface
@@ -71,15 +74,34 @@ class NowPlaying: BottomSheetDialogFragment() {
     }
 
     override fun onDestroyView() {
+        photos?.close()
+        photos = null
         super.onDestroyView()
         onNowPlayingCancelled?.invoke()
         _nowPlayingBinding = null
+        _npCoverBinding = null
+        _npControlsBinding = null
+        _npExtControlsBinding = null
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         dialog?.disableShapeAnimation()
         setupView()
+        _npCoverBinding?.npCover?.let { cover ->
+            photos = SongPhotoSlideshow(cover, viewLifecycleOwner,
+                { mMediaPlayerHolder.currentSongFM ?: mMediaPlayerHolder.currentSong },
+                { mMediaPlayerHolder.playbackSnapshot()?.positionMs ?: 0 })
+            cover.contentDescription = getString(R.string.photo_player_edit)
+            cover.setOnClickListener {
+                val song = mMediaPlayerHolder.currentSongFM ?: mMediaPlayerHolder.currentSong
+                song?.id?.let { id ->
+                    if (!childFragmentManager.isStateSaved) PhotoSourcesDialogFragment.newInstance(
+                        CoverTarget.Track(id.toContentUri().toString()), song.title ?: song.displayName.orEmpty()
+                    ).show(childFragmentManager, "player-song-photos")
+                }
+            }
+        }
     }
 
     private fun setupView() {
@@ -117,7 +139,6 @@ class NowPlaying: BottomSheetDialogFragment() {
 
         with(mMediaPlayerHolder) {
             (currentSongFM ?: currentSong)?.let { song ->
-                loadNpCover(song)
                 _nowPlayingBinding?.npSeek?.text =
                     playerPosition.toLong().toFormattedDuration(isAlbum = false, isSeekBar = true)
                 _nowPlayingBinding?.npSeekBar?.progress = playerPosition
@@ -171,7 +192,7 @@ class NowPlaying: BottomSheetDialogFragment() {
                     )
                     updateIconTint(
                         if (mph.isRepeat1X || mph.isLooping) {
-                            Theming.resolveThemeColor(resources)
+                            Theming.resolveAccentTextColor(requireContext())
                         } else {
                             Theming.resolveColorAttr(requireContext(), androidx.appcompat.R.attr.colorControlNormal)
                         }
@@ -228,7 +249,7 @@ class NowPlaying: BottomSheetDialogFragment() {
                 npVolumeSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
 
                     val defaultValueColor = _npExtControlsBinding?.npVolumeValue?.currentTextColor
-                    val selectedColor = Theming.resolveThemeColor(resources)
+                    val selectedColor = Theming.resolveAccentTextColor(requireContext())
 
                     override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                         if (fromUser) {
@@ -260,7 +281,7 @@ class NowPlaying: BottomSheetDialogFragment() {
                     object : SeekBar.OnSeekBarChangeListener {
 
                         val defaultPositionColor = npSeek.currentTextColor
-                        val selectedColor = Theming.resolveThemeColor(resources)
+                        val selectedColor = Theming.resolveAccentTextColor(requireContext())
                         var userSelectedPosition = 0
                         var isUserSeeking = false
 
@@ -309,7 +330,7 @@ class NowPlaying: BottomSheetDialogFragment() {
                     when {
                         onPlaybackCompletion -> rpBtn.updateIconTint(widgetsColorDisabled)
                         isRepeat1X or isLooping ->
-                            rpBtn.updateIconTint(Theming.resolveThemeColor(resources))
+                            rpBtn.updateIconTint(Theming.resolveAccentTextColor(requireContext()))
                         else -> rpBtn.updateIconTint(widgetsColorDisabled)
                     }
                 }
@@ -317,13 +338,8 @@ class NowPlaying: BottomSheetDialogFragment() {
         }
     }
 
-    private fun loadNpCover(selectedSong: Music) {
-        mAlbumIdNp = selectedSong.albumId
-        _npCoverBinding?.npCover?.loadCover(CoverTarget.Album(selectedSong.albumId ?: 0, selectedSong.artist, selectedSong.album))
-    }
-
     fun refreshCover() {
-        with(mMediaPlayerHolder) { (currentSongFM ?: currentSong)?.let(::loadNpCover) }
+        photos?.refresh()
     }
 
     private fun setRepeat() {
@@ -363,7 +379,7 @@ class NowPlaying: BottomSheetDialogFragment() {
             val favoriteIcon = Theming.getFavoriteIcon(isNotification = false)
             npLove.setImageResource(favoriteIcon)
             if (favoriteIcon == R.drawable.ic_favorite) {
-                npLove.updateIconTint(Theming.resolveThemeColor(resources))
+                npLove.updateIconTint(Theming.resolveAccentTextColor(requireContext()))
                 return
             }
             npLove.updateIconTint(Theming.resolveColorAttr(requireContext(), androidx.appcompat.R.attr.colorControlNormal))
@@ -374,10 +390,6 @@ class NowPlaying: BottomSheetDialogFragment() {
         if (::mMediaControlInterface.isInitialized) {
             with(mMediaPlayerHolder) {
                 (currentSongFM ?: currentSong)?.let { song ->
-                    // load album cover
-                    if (mAlbumIdNp != song.albumId) {
-                        loadNpCover(song)
-                    }
                     // load album/song info
                     var songTitle = song.title
                     if (mGoPreferences.songsVisualization == GoConstants.FN) {

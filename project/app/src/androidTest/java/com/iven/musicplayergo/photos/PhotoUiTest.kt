@@ -17,6 +17,33 @@ import org.junit.runner.RunWith
 /** App windows only; no synthetic picker result is counted as a real grant. */
 @RunWith(AndroidJUnit4::class)
 class PhotoUiTest {
+    @Test fun sourceActionRowKeepsItsFullVisibleTouchTargets() {
+        RegressionFixture.open().use { f ->
+            val playlist = f.createPlaylist("Touch target audit", "A")
+            f.onActivity {
+                PhotoSourcesDialogFragment.newInstance(CoverTarget.Playlist(playlist.id), playlist.name)
+                    .showNow(it.supportFragmentManager, "source-touch-targets")
+            }
+            f.await("empty source status loaded and actions laid out") { f.onMain {
+                texts().contains("Add photos for recommendations, or choose a cover directly.") &&
+                    views().filterIsInstance<Button>().any { it.text.toString() == "Add photos" && it.height > 0 }
+            } }
+            f.onMain {
+                val actions = listOf("Add photos", "More").map { label ->
+                    views().filterIsInstance<Button>().last { it.text.toString() == label }
+                }
+                // Inspect actual window layout; forcing a second measure can hide first-pass clipping.
+                actions.forEach { button ->
+                    val visible = android.graphics.Rect()
+                    assertTrue(button.getGlobalVisibleRect(visible))
+                    assertTrue("${button.text}: ${visible.height()}px visible",
+                        visible.height() >= 48 * button.resources.displayMetrics.density)
+                }
+                assertEquals("Both action targets align", actions[0].top, actions[1].top)
+            }
+        }
+    }
+
     private fun all(view: View): List<View> = listOf(view) + if(view is ViewGroup) (0 until view.childCount).flatMap { all(view.getChildAt(it)) } else emptyList()
     private fun views()=WindowInspector.getGlobalWindowViews().flatMap(::all)
     private fun texts()=views().filterIsInstance<TextView>().map { it.text.toString() }

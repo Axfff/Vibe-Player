@@ -53,21 +53,15 @@ class RaptorPhotoActionsDeviceTest {
         }
     }
     private fun systemClick(label: String, scroll: Boolean = false) {
+        if (scroll) { PhotoSystemUi.openDocumentFolder(label); return }
         ins.uiAutomation.waitForIdle(300, 5000)
         val bounds = Rect()
         var clickable: android.view.accessibility.AccessibilityNodeInfo? = null
         await("System picker: $label", 20000) {
-            val nodes = PhotoSystemUi.nodes()
-            val node = nodes.firstOrNull { it.text?.toString().equals(label, true) }
+            val node = PhotoSystemUi.nodes().firstOrNull { it.text?.toString().equals(label, true) }
             node?.getBoundsInScreen(bounds)
             clickable = node?.takeIf { it.isClickable && it.isEnabled }
-            val consent = Rect()
-            nodes.firstOrNull { it.text?.toString() in listOf("USE THIS FOLDER", "使用此文件夹") }?.getBoundsInScreen(consent)
-            if (node != null && node.isVisibleToUser && !bounds.isEmpty && (!scroll || consent.isEmpty || bounds.bottom < consent.top)) true
-            else {
-                if (scroll) nodes.firstOrNull { it.isScrollable }?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
-                false
-            }
+            node != null && node.isVisibleToUser && !bounds.isEmpty
         }
         if (clickable?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK) != true) {
             ins.uiAutomation.executeShellCommand("input tap ${bounds.centerX()} ${bounds.centerY()}").use {
@@ -169,8 +163,7 @@ class RaptorPhotoActionsDeviceTest {
             main {
                 strip.counter.doAfterTextChanged { seen += it.toString() }
                 g.findViewById<TextView>(R.id.raptor_game_score).doAfterTextChanged {
-                    val next = run.obstacles.firstOrNull { it.x + it.w >= run.player.x }
-                    if (autoJump && next != null && next.x-run.player.x <= 55 && run.jumpsUsed == 0) button(R.id.raptor_game_jump).performClick()
+                    if (autoJump && RaptorPhotoJumpDriver.shouldJump(run)) button(R.id.raptor_game_jump).performClick()
                     if (autoJump && run.clearedCheckpoints >= 4) { autoJump=false; button(R.id.raptor_game_pause).performClick() }
                 }
             }
