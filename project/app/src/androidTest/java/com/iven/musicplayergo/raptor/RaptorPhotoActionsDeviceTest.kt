@@ -53,42 +53,22 @@ class RaptorPhotoActionsDeviceTest {
         }
     }
     private fun systemClick(label: String, scroll: Boolean = false) {
+        if (scroll) { PhotoSystemUi.openDocumentFolder(label); return }
         ins.uiAutomation.waitForIdle(300, 5000)
         val bounds = Rect()
         var clickable: android.view.accessibility.AccessibilityNodeInfo? = null
         await("System picker: $label", 20000) {
-            val nodes = PhotoSystemUi.nodes()
-            val node = nodes.firstOrNull { it.text?.toString().equals(label, true) }
+            val node = PhotoSystemUi.nodes().firstOrNull { it.text?.toString().equals(label, true) }
             node?.getBoundsInScreen(bounds)
             clickable = node?.takeIf { it.isClickable && it.isEnabled }
-            val consent = Rect()
-            nodes.firstOrNull { it.text?.toString() in listOf("USE THIS FOLDER", "使用此文件夹") }?.getBoundsInScreen(consent)
-            val directory = nodes.firstOrNull { it.viewIdResourceName?.endsWith("/dir_list") == true }
-            val viewport = Rect().also { directory?.getBoundsInScreen(it) }
-            if (node != null && node.isVisibleToUser && !bounds.isEmpty && (!scroll ||
-                    (!viewport.isEmpty && bounds.top >= viewport.top && !consent.isEmpty && bounds.bottom < consent.top))) true
-            else {
-                // DocumentsUI also has a scrollable breadcrumb/header. Scroll the
-                // directory list itself when accumulated folders move ours offscreen.
-                if (scroll) {
-                    val direction = if (node != null && bounds.top < viewport.top)
-                        android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
-                    else android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD
-                    directory?.performAction(direction)
-                    ins.uiAutomation.waitForIdle(300, 5000)
-                }
-                false
-            }
+            node != null && node.isVisibleToUser && !bounds.isEmpty
         }
-        if (scroll || clickable?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK) != true) {
+        if (clickable?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK) != true) {
             ins.uiAutomation.executeShellCommand("input tap ${bounds.centerX()} ${bounds.centerY()}").use {
                 android.os.ParcelFileDescriptor.AutoCloseInputStream(it).use { stream -> stream.readBytes() }
             }
         }
         ins.uiAutomation.waitForIdle(200, 5000)
-        if (scroll) await("owned folder opened before requesting consent", 10000) {
-            PhotoSystemUi.nodes().any { it.text?.toString() == label && it.viewIdResourceName != "android:id/title" }
-        }
     }
     private fun shot(name: String) {
         SystemClock.sleep(150)
