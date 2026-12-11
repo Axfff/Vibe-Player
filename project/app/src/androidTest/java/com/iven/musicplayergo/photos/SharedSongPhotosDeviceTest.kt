@@ -44,6 +44,7 @@ class SharedSongPhotosDeviceTest {
         }
     }
     private fun systemClick(f: RegressionFixture, label: String, folder: Boolean = false) {
+        if (folder) { PhotoSystemUi.openDocumentFolder(label); return }
         ins.uiAutomation.waitForIdle(300, 5000)
         val bounds = Rect()
         f.await("picker " + label, 20000) {
@@ -53,15 +54,7 @@ class SharedSongPhotosDeviceTest {
                     it.text?.toString().equals(label, true)
             }
             node?.getBoundsInScreen(bounds)
-            val consent = Rect()
-            nodes.firstOrNull { it.text?.toString().equals("USE THIS FOLDER", true) }?.getBoundsInScreen(consent)
-            if (node?.isVisibleToUser == true && !bounds.isEmpty &&
-                (!folder || (!consent.isEmpty && bounds.bottom <= consent.top))) true
-            else {
-                if (folder) nodes.firstOrNull { it.isScrollable && it.viewIdResourceName?.endsWith("/dir_list") == true }
-                    ?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
-                false
-            }
+            node?.isVisibleToUser == true && !bounds.isEmpty
         }
         ins.uiAutomation.executeShellCommand("input tap " + bounds.centerX() + " " + bounds.centerY()).use {
             android.os.ParcelFileDescriptor.AutoCloseInputStream(it).use { stream -> stream.readBytes() }
