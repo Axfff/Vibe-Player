@@ -34,60 +34,17 @@ class RaptorFinalUiTest {
         if(v is Button) v.performClick() else (v.parent as ListView).let { it.performItemClick(v,it.getPositionForView(v),0) }
     }
     private fun systemClick(f:RegressionFixture,text:String, scrollToFolder:Boolean = false) {
+        if (scrollToFolder) { PhotoSystemUi.openDocumentFolder(text); return }
         ins.uiAutomation.waitForIdle(300, 5000)
-        if (scrollToFolder) {
-            // DocumentsUI retains its scroll position between picker visits. A new
-            // owned folder may sort above it, so a forward-only search can miss it.
-            f.await("folder list starts at its beginning", 15000) {
-                val folders = PhotoSystemUi.nodes().firstOrNull {
-                    it.viewIdResourceName?.endsWith("/dir_list") == true
-                } ?: return@await false
-                val moved = folders.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
-                if (moved) ins.uiAutomation.waitForIdle(300, 5000)
-                !moved
-            }
-        }
         val bounds = Rect()
         f.await("system $text", 15000) {
-            val nodes = PhotoSystemUi.nodes()
-            val node = nodes.firstOrNull {
+            val node = PhotoSystemUi.nodes().firstOrNull {
                 it.packageName?.toString() == "com.google.android.documentsui" &&
                     it.text?.toString().equals(text, true)
             }
-            if (node?.refresh() == true) {
-                node.getBoundsInScreen(bounds)
-                val consentBounds = Rect()
-                nodes.firstOrNull { it.text?.toString().equals("USE THIS FOLDER", true) }?.getBoundsInScreen(consentBounds)
-                val toolbarBounds = Rect()
-                nodes.firstOrNull { it.viewIdResourceName == "com.google.android.documentsui:id/toolbar" }
-                    ?.getBoundsInScreen(toolbarBounds)
-                if (node.isVisibleToUser && !bounds.isEmpty && (!scrollToFolder ||
-                        (bounds.top >= toolbarBounds.bottom && !consentBounds.isEmpty && bounds.bottom <= consentBounds.top))) return@await true
-                if (scrollToFolder && !bounds.isEmpty && bounds.top < toolbarBounds.bottom && !consentBounds.isEmpty) {
-                    // RecyclerView may report a folder behind the collapsing toolbar
-                    // as visible. Move it below that overlay before tapping. A whole
-                    // page backwards can oscillate at the same page boundary.
-                    val start = (toolbarBounds.bottom + consentBounds.top) / 2
-                    val distance = (toolbarBounds.bottom - bounds.top + 48)
-                        .coerceAtMost((consentBounds.top - start) / 2)
-                    ins.uiAutomation.executeShellCommand(
-                        "input swipe ${consentBounds.centerX()} $start ${consentBounds.centerX()} ${start + distance} 250"
-                    ).use { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).use { stream -> stream.readBytes() } }
-                    ins.uiAutomation.waitForIdle(300, 5000)
-                    return@await false
-                }
-            }
-            // DocumentsUI exposes off-screen folder nodes. Scroll them above the
-            // pinned consent button before tapping, never tap their off-screen bounds.
-            if (scrollToFolder) {
-                // Narrow layouts expose a scrollable outer shell before the folder grid.
-                // Scroll the actual directory list so folders below the consent bar become visible.
-                val folders = nodes.firstOrNull { it.isScrollable && it.viewIdResourceName?.endsWith("/dir_list") == true }
-                    ?: nodes.firstOrNull { it.isScrollable }
-                folders?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
-                ins.uiAutomation.waitForIdle(300, 5000)
-            }
-            false
+            if (node?.refresh() != true) return@await false
+            node.getBoundsInScreen(bounds)
+            node.isVisibleToUser && !bounds.isEmpty
         }
         ins.uiAutomation.executeShellCommand("input tap ${bounds.centerX()} ${bounds.centerY()}").use {
             android.os.ParcelFileDescriptor.AutoCloseInputStream(it).use { stream -> stream.readBytes() }
