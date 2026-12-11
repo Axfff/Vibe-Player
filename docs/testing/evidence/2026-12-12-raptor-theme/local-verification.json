@@ -1,0 +1,40 @@
+{
+  "application_sha": "a904a1411b20fb5c8e9082e327f6405180b3e6f9",
+  "final_test_sha": "2928c9bec3f0b634835776d3db3b870753ac533c",
+  "apk_sha256": "b0fc12a8232ed059657c2e9b8363375d25c54fe0b6886186743d26e10415ab01",
+  "jvm": {
+    "tests": 198,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "device": "UiRaptor_Integration_API_33 / emulator-5556 / API33 / 160dpi",
+  "initial_360dp": {
+    "passes": 12,
+    "failures": 1
+  },
+  "intermediate_360dp": {
+    "passes": 12,
+    "failures": 1
+  },
+  "independent_intermediate_repeat": {
+    "passes": 0,
+    "failures": 1
+  },
+  "identified_row_intermediate_360dp": {
+    "passes": 3,
+    "failures": 0,
+    "seconds": 42.66
+  },
+  "final_320dp": {
+    "passes": 5,
+    "failures": 0,
+    "seconds": 43.436
+  },
+  "scope_files": 135,
+  "limits": [
+    "No physical phone or audible output verification",
+    "Local real models were already installed",
+    "Full current-head CI/raw audit recorded in PR Review"
+  ]
+}
