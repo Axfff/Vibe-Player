@@ -736,7 +736,7 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/dialogs/NowPlaying.kt",
       "module": "android",
       "change": "modified",
-      "source_sha256": "53b4c0d0968356e00febd0185792ae33273279f3a0b6a88991366e0422f761cf",
+      "source_sha256": "f96e8efc803b59c5b52fcbee1114d3252bda4d0f74dd6aedf0e8e0f2f77813e4",
       "line_policy": "cumulative-diff-executable",
       "candidate_line_ranges": [
         [
@@ -752,16 +752,36 @@
           93
         ],
         [
+          174,
+          174
+        ],
+        [
           176,
           176
+        ],
+        [
+          231,
+          231
+        ],
+        [
+          263,
+          263
         ],
         [
           306,
           306
         ],
         [
+          312,
+          312
+        ],
+        [
           322,
           326
+        ],
+        [
+          366,
+          366
         ],
         [
           369,
@@ -1933,12 +1953,12 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/photos/PhotoSourcesDialogFragment.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "bc481cd0aa80f912a20b59626e2de0dcefc8b4d07799f94de7532356fe54a9c4",
+      "source_sha256": "04a83cdfdf11ddf6455bc0100136bcb9eea0a9e522b5726dfc795c6150d795ce",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          306
+          308
         ]
       ],
       "source_commits": [
