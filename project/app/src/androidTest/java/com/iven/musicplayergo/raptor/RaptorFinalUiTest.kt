@@ -58,8 +58,24 @@ class RaptorFinalUiTest {
                 node.getBoundsInScreen(bounds)
                 val consentBounds = Rect()
                 nodes.firstOrNull { it.text?.toString().equals("USE THIS FOLDER", true) }?.getBoundsInScreen(consentBounds)
+                val toolbarBounds = Rect()
+                nodes.firstOrNull { it.viewIdResourceName == "com.google.android.documentsui:id/toolbar" }
+                    ?.getBoundsInScreen(toolbarBounds)
                 if (node.isVisibleToUser && !bounds.isEmpty && (!scrollToFolder ||
-                        (bounds.top >= 0 && !consentBounds.isEmpty && bounds.bottom <= consentBounds.top))) return@await true
+                        (bounds.top >= toolbarBounds.bottom && !consentBounds.isEmpty && bounds.bottom <= consentBounds.top))) return@await true
+                if (scrollToFolder && !bounds.isEmpty && bounds.top < toolbarBounds.bottom && !consentBounds.isEmpty) {
+                    // RecyclerView may report a folder behind the collapsing toolbar
+                    // as visible. Move it below that overlay before tapping. A whole
+                    // page backwards can oscillate at the same page boundary.
+                    val start = (toolbarBounds.bottom + consentBounds.top) / 2
+                    val distance = (toolbarBounds.bottom - bounds.top + 48)
+                        .coerceAtMost((consentBounds.top - start) / 2)
+                    ins.uiAutomation.executeShellCommand(
+                        "input swipe ${consentBounds.centerX()} $start ${consentBounds.centerX()} ${start + distance} 250"
+                    ).use { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).use { stream -> stream.readBytes() } }
+                    ins.uiAutomation.waitForIdle(300, 5000)
+                    return@await false
+                }
             }
             // DocumentsUI exposes off-screen folder nodes. Scroll them above the
             // pinned consent button before tapping, never tap their off-screen bounds.
