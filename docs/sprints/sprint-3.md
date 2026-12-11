@@ -4,6 +4,13 @@ The [overall Story, supporting requirements, Sprint 3/4 AC and task responsibili
 
 Published parent: [Story #36](https://github.com/Axfff/Vibe-Player/issues/36). Both sprints' retained AC and task assignments are recorded there.
 
+**2026-11-30 process correction:** the agent roles in the historical task lists
+below do not establish confirmed human ownership. The [TA feedback follow-up](../development/review-and-integration.md#november-30-ta-feedback-follow-up)
+records the missing #31/#32 pre-merge Review evidence and the reconciliation
+procedure. Record actual task-owner acceptances in #36; do not overwrite the old
+dates or infer acceptance from implementation. New work follows the
+[owner-confirmation rule](../development/workflow.md#confirm-task-ownership).
+
 **Reading this historical record:** the dated results below keep their original
 revisions and limitations. For later branch integration and physical-device
 evidence, use the [current evidence entry points](../development/review-and-integration.md#read-the-current-state-without-rewriting-history),

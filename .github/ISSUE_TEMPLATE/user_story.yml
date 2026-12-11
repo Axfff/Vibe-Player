@@ -38,7 +38,7 @@ body:
     id: implementation-tasks
     attributes:
       label: Implementation Tasks
-      description: Usually 3–6 meaningful tasks. Link detailed implementation notes instead of a long checklist.
+      description: Usually 3–6 meaningful tasks. Each task inherits the confirmed Issue owner unless another named human is listed with their own acceptance evidence. Agent roles describe assistance, not ownership.
       placeholder: |
         - [ ] Implement ...
         - [ ] Test ...
@@ -49,15 +49,27 @@ body:
     id: owner
     attributes:
       label: Owner
-      description: Actual accountable team member; also use GitHub Assignees when available.
-      placeholder: "@account"
+      description: Name and GitHub account of the proposed accountable person in the README team registry. A nomination or Assignee is not personal confirmation.
+      placeholder: "Name / @account; Proposed or Confirmed"
+    validations:
+      required: true
+  - type: textarea
+    id: owner-confirmation
+    attributes:
+      label: Owner confirmation
+      description: The named person accepts the Issue and listed tasks in a dated comment, or personally confirms in chat/meeting and that source is accurately recorded here. Do not confirm for someone else. Pending is valid for backlog/draft preparation, not a confirmed Sprint commitment.
+      placeholder: |
+        Status: Pending / Confirmed
+        Evidence: owner's comment URL, or dated source and their actual words
+        Scope: this Issue and all listed tasks, except ...
+        Recorded by: name / account (if recording an off-GitHub confirmation)
     validations:
       required: true
   - type: input
     id: reviewer
     attributes:
       label: Reviewer
-      description: Expected non-author teammate, or "Team to confirm". This is a plan, not an approval.
+      description: Expected non-author human teammate, or "Team to confirm". This is a plan, not an approval. The person records their actual decision through GitHub Review before merge.
       placeholder: "@account or Team to confirm"
     validations:
       required: true

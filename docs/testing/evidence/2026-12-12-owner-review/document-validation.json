@@ -1,0 +1,24 @@
+{
+  "head": "bf4ae7a8d1ce5f85633e8641cfaf5550659dbfae",
+  "main": "d10fb2aa52cac26ef1ee3ac76dad37b91b4698e7",
+  "inherited_test_head": "fc6ed40c99a2d33db7c974bf9e279ac71cfc2b10",
+  "unchanged_proposal_files": [
+    ".github/ISSUE_TEMPLATE/user_story.yml",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    "AGENTS.md",
+    "docs/development/review-and-integration.md",
+    "docs/development/workflow.md",
+    "docs/sprints/sprint-3.md"
+  ],
+  "parsed_forms": [
+    "bug.yml",
+    "question.yml",
+    "tip.yml",
+    "user_story.yml"
+  ],
+  "added_local_links_and_anchors": 6,
+  "owner_confirmation_required": true,
+  "production_build_workflows_scripts_and_scope_unchanged": true,
+  "inherited_playback_test_byte_identical": true,
+  "result": "pass"
+}

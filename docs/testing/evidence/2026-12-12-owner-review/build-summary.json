@@ -1,0 +1,12 @@
+{
+  "head": "bf4ae7a8d1ce5f85633e8641cfaf5550659dbfae",
+  "jvm": {
+    "tests": 198,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "jvm_reports": 32,
+  "apk_sha256": "df52668d66087f27d5d1a3a7d7553cc8188c7960f1a25fc34891affb8c41822e",
+  "test_apk_sha256": "524482b71cad917cab212641de0c0f4b1798950a84eac850431434cb64294475"
+}
