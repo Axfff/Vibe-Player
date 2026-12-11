@@ -80,7 +80,9 @@ class PhotoSourcesDialogFragment : DialogFragment() {
         })
         status = TextView(requireContext()).also { layout.addView(it) }
         body = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }.also { layout.addView(it) }
-        val actions = LinearLayout(requireContext())
+        // Weighted buttons may wrap differently during the first measurement. Align
+        // their boxes, not text baselines, so neither 48dp target is clipped.
+        val actions = LinearLayout(requireContext()).apply { isBaselineAligned = false }
         fun action(label: String, run: () -> Unit) { actions.addView(photoActionButton(requireContext()).apply {
             text = label; layoutParams = LinearLayout.LayoutParams(0, -2, 1f); setOnClickListener { run() }
         }) }

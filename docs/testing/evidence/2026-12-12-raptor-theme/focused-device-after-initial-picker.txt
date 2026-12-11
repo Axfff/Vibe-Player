@@ -1,0 +1,212 @@
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoUiTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.photos.PhotoUiTest:
+INSTRUMENTATION_STATUS: test=sourceUiShowsUncertainCountKeepsBindingsOnCancellationAndRecreation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoUiTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=sourceUiShowsUncertainCountKeepsBindingsOnCancellationAndRecreation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoUiTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=sourceActionRowKeepsItsFullVisibleTouchTargets
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoUiTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=sourceActionRowKeepsItsFullVisibleTouchTargets
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoUiTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=manualAtmosphereWithEmptyScopeDoesNotInventRecommendation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoUiTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=manualAtmosphereWithEmptyScopeDoesNotInventRecommendation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoUiTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=changedAlbumOffersExplicitEmptyRebindAndCancellationPreservesOldScope
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoUiTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=changedAlbumOffersExplicitEmptyRebindAndCancellationPreservesOldScope
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.ui.ActionContrastTest:
+INSTRUMENTATION_STATUS: test=filledPlaylistAndDiscoveryActionsKeepReadableLabelsAndIcons
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=filledPlaylistAndDiscoveryActionsKeepReadableLabelsAndIcons
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=outlinedDiscoveryActionsKeepReadableLabelsIconsAndEdges
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=outlinedDiscoveryActionsKeepReadableLabelsIconsAndEdges
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=selectedPlaybackAndDiscoveryControlsRemainVisible
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=selectedPlaybackAndDiscoveryControlsRemainVisible
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=disabledRaptorPauseAndJumpLookDifferentFromPlayableControls
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=disabledRaptorPauseAndJumpLookDifferentFromPlayableControls
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=standaloneRaptorPhotoActionsResolveReadableDialogColors
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=standaloneRaptorPhotoActionsResolveReadableDialogColors
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=textDiscoveryActionsKeepReadableLabelsAndIcons
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.ActionContrastTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=textDiscoveryActionsKeepReadableLabelsAndIcons
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest:
+INSTRUMENTATION_STATUS: test=photoFrameRenamesSelectsFivePhotosAndRecommendsWithoutInterruptingPlayback
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalStateException: System picker: RaptorPhotoQA_548785814974
+	at com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest.await(RaptorPhotoActionsDeviceTest.kt:40)
+	at com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest.systemClick(RaptorPhotoActionsDeviceTest.kt:59)
+	at com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest.photoFrameRenamesSelectsFivePhotosAndRecommendsWithoutInterruptingPlayback(RaptorPhotoActionsDeviceTest.kt:154)
+
+INSTRUMENTATION_STATUS: stream=
+Error in photoFrameRenamesSelectsFivePhotosAndRecommendsWithoutInterruptingPlayback(com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest):
+java.lang.IllegalStateException: System picker: RaptorPhotoQA_548785814974
+	at com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest.await(RaptorPhotoActionsDeviceTest.kt:40)
+	at com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest.systemClick(RaptorPhotoActionsDeviceTest.kt:59)
+	at com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest.photoFrameRenamesSelectsFivePhotosAndRecommendsWithoutInterruptingPlayback(RaptorPhotoActionsDeviceTest.kt:154)
+
+INSTRUMENTATION_STATUS: test=photoFrameRenamesSelectsFivePhotosAndRecommendsWithoutInterruptingPlayback
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.raptor.RaptorFinalUiTest:
+INSTRUMENTATION_STATUS: test=themesKeepOriginalColorsAndMissingAlbumIsUnknown
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=themesKeepOriginalColorsAndMissingAlbumIsUnknown
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=normalEntryPhotosRetryAndMetadataFallback
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=13
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=normalEntryPhotosRetryAndMetadataFallback
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 57.837
+There was 1 failure:
+1) photoFrameRenamesSelectsFivePhotosAndRecommendsWithoutInterruptingPlayback(com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest)
+java.lang.IllegalStateException: System picker: RaptorPhotoQA_548785814974
+	at com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest.await(RaptorPhotoActionsDeviceTest.kt:40)
+	at com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest.systemClick(RaptorPhotoActionsDeviceTest.kt:59)
+	at com.iven.musicplayergo.raptor.RaptorPhotoActionsDeviceTest.photoFrameRenamesSelectsFivePhotosAndRecommendsWithoutInterruptingPlayback(RaptorPhotoActionsDeviceTest.kt:154)
+
+FAILURES!!!
+Tests run: 13,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

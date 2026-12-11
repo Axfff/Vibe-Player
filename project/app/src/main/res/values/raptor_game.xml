@@ -41,6 +41,7 @@
         <item name="android:navigationBarColor">#08121B</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="colorPrimary">#FFF2DE</item>
+        <item name="accentTextColor">#FFF2DE</item>
         <item name="colorOnPrimary">#20241B</item>
         <item name="colorSecondary">#FFF2DE</item>
         <item name="colorSurface">#211A30</item>

@@ -34,44 +34,17 @@ class RaptorFinalUiTest {
         if(v is Button) v.performClick() else (v.parent as ListView).let { it.performItemClick(v,it.getPositionForView(v),0) }
     }
     private fun systemClick(f:RegressionFixture,text:String, scrollToFolder:Boolean = false) {
+        if (scrollToFolder) { PhotoSystemUi.openDocumentFolder(text); return }
         ins.uiAutomation.waitForIdle(300, 5000)
-        if (scrollToFolder) {
-            // DocumentsUI retains its scroll position between picker visits. A new
-            // owned folder may sort above it, so a forward-only search can miss it.
-            f.await("folder list starts at its beginning", 15000) {
-                val folders = PhotoSystemUi.nodes().firstOrNull {
-                    it.viewIdResourceName?.endsWith("/dir_list") == true
-                } ?: return@await false
-                val moved = folders.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
-                if (moved) ins.uiAutomation.waitForIdle(300, 5000)
-                !moved
-            }
-        }
         val bounds = Rect()
         f.await("system $text", 15000) {
-            val nodes = PhotoSystemUi.nodes()
-            val node = nodes.firstOrNull {
+            val node = PhotoSystemUi.nodes().firstOrNull {
                 it.packageName?.toString() == "com.google.android.documentsui" &&
                     it.text?.toString().equals(text, true)
             }
-            if (node?.refresh() == true) {
-                node.getBoundsInScreen(bounds)
-                val consentBounds = Rect()
-                nodes.firstOrNull { it.text?.toString().equals("USE THIS FOLDER", true) }?.getBoundsInScreen(consentBounds)
-                if (node.isVisibleToUser && !bounds.isEmpty && (!scrollToFolder ||
-                        (bounds.top >= 0 && !consentBounds.isEmpty && bounds.bottom <= consentBounds.top))) return@await true
-            }
-            // DocumentsUI exposes off-screen folder nodes. Scroll them above the
-            // pinned consent button before tapping, never tap their off-screen bounds.
-            if (scrollToFolder) {
-                // Narrow layouts expose a scrollable outer shell before the folder grid.
-                // Scroll the actual directory list so folders below the consent bar become visible.
-                val folders = nodes.firstOrNull { it.isScrollable && it.viewIdResourceName?.endsWith("/dir_list") == true }
-                    ?: nodes.firstOrNull { it.isScrollable }
-                folders?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
-                ins.uiAutomation.waitForIdle(300, 5000)
-            }
-            false
+            if (node?.refresh() != true) return@await false
+            node.getBoundsInScreen(bounds)
+            node.isVisibleToUser && !bounds.isEmpty
         }
         ins.uiAutomation.executeShellCommand("input tap ${bounds.centerX()} ${bounds.centerY()}").use {
             android.os.ParcelFileDescriptor.AutoCloseInputStream(it).use { stream -> stream.readBytes() }

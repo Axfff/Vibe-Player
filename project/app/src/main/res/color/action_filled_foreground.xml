@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The readable accent is defined against this surface in both light and dark themes. -->
+    <item android:color="?attr/main_bg" android:state_enabled="true" />
+    <item android:alpha="0.38" android:color="?attr/colorOnSurface" />
+</selector>
