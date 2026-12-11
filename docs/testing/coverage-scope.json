@@ -736,7 +736,7 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/dialogs/NowPlaying.kt",
       "module": "android",
       "change": "modified",
-      "source_sha256": "7f523d750f9e86318727321af2ea68122047e0599ef5e4fa23ebda24f6515704",
+      "source_sha256": "c312df2ec9720f35e45d8be015033a5c745efd072e9be17a8a844b3ce81b1934",
       "line_policy": "cumulative-diff-executable",
       "candidate_line_ranges": [
         [
@@ -772,16 +772,36 @@
           115
         ],
         [
+          195,
+          195
+        ],
+        [
           197,
           197
+        ],
+        [
+          252,
+          252
+        ],
+        [
+          284,
+          284
         ],
         [
           327,
           327
         ],
         [
+          333,
+          333
+        ],
+        [
           341,
           342
+        ],
+        [
+          382,
+          382
         ],
         [
           385,
@@ -1728,6 +1748,21 @@
       "exception_reason": null
     },
     {
+      "path": "project/app/src/main/java/com/iven/musicplayergo/photos/PhotoActionButton.kt",
+      "module": "android",
+      "change": "added",
+      "source_sha256": "bc531333503495752125799d32b3be1171b877ae48c2e723e05358bb8186a083",
+      "line_policy": "all-executable",
+      "candidate_line_ranges": [
+        [
+          1,
+          13
+        ]
+      ],
+      "source_commits": [],
+      "exception_reason": null
+    },
+    {
       "path": "project/app/src/main/java/com/iven/musicplayergo/photos/PhotoCandidateGuard.kt",
       "module": "android",
       "change": "added",
@@ -1816,7 +1851,7 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/photos/PhotoModelsDialogFragment.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "b8d583d82889fb232294c8bb3ef05032fd6ce232d793e71f65cb8a1beaf12a06",
+      "source_sha256": "7ce3162c27be315084208db0318281ecefc91711b8f0e5ddc9ad2ba3275989dc",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
@@ -1861,7 +1896,7 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/photos/PhotoRecommendationsDialogFragment.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "5488b1486d885aa0e5db779ddde5527f0999b6772eac011bac47d808f3eed77e",
+      "source_sha256": "235215170bcc3655710e1be5e5d848f2fd460400d672547c2bf6a410d30f82ed",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
@@ -1932,12 +1967,12 @@
       "path": "project/app/src/main/java/com/iven/musicplayergo/photos/PhotoSourcesDialogFragment.kt",
       "module": "android",
       "change": "added",
-      "source_sha256": "dcf43ee65c26c6d006b3b650a6ba0e6ab667a51f97434314bf7d78248a83f47a",
+      "source_sha256": "6afc4abb4fdf5ba51b7e798d2efd09d406e07ff99530a861d7f58ee36c29848c",
       "line_policy": "all-executable",
       "candidate_line_ranges": [
         [
           1,
-          309
+          311
         ]
       ],
       "source_commits": [

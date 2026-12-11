@@ -1,0 +1,44 @@
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorPhotoJumpDriverTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.raptor.RaptorPhotoJumpDriverTest:
+INSTRUMENTATION_STATUS: test=scoreObserverClearsFourObstaclesWithUnevenFrames
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorPhotoJumpDriverTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: frames=[0.011111111, 0.011111111, 0.033333335, 0.008333334, 0.033333335, 0.033333335], cleared=2, time=5.8083334, y=122.74499 expected:<RUNNING> but was:<OVER>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.iven.musicplayergo.raptor.RaptorPhotoJumpDriverTest.scoreObserverClearsFourObstaclesWithUnevenFrames(RaptorPhotoJumpDriverTest.kt:22)
+
+INSTRUMENTATION_STATUS: stream=
+Error in scoreObserverClearsFourObstaclesWithUnevenFrames(com.iven.musicplayergo.raptor.RaptorPhotoJumpDriverTest):
+java.lang.AssertionError: frames=[0.011111111, 0.011111111, 0.033333335, 0.008333334, 0.033333335, 0.033333335], cleared=2, time=5.8083334, y=122.74499 expected:<RUNNING> but was:<OVER>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.iven.musicplayergo.raptor.RaptorPhotoJumpDriverTest.scoreObserverClearsFourObstaclesWithUnevenFrames(RaptorPhotoJumpDriverTest.kt:22)
+
+INSTRUMENTATION_STATUS: test=scoreObserverClearsFourObstaclesWithUnevenFrames
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 0.129
+There was 1 failure:
+1) scoreObserverClearsFourObstaclesWithUnevenFrames(com.iven.musicplayergo.raptor.RaptorPhotoJumpDriverTest)
+java.lang.AssertionError: frames=[0.011111111, 0.011111111, 0.033333335, 0.008333334, 0.033333335, 0.033333335], cleared=2, time=5.8083334, y=122.74499 expected:<RUNNING> but was:<OVER>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at com.iven.musicplayergo.raptor.RaptorPhotoJumpDriverTest.scoreObserverClearsFourObstaclesWithUnevenFrames(RaptorPhotoJumpDriverTest.kt:22)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1

@@ -183,8 +183,7 @@ class RaptorPhotoActionsDeviceTest {
             main {
                 strip.counter.doAfterTextChanged { seen += it.toString() }
                 g.findViewById<TextView>(R.id.raptor_game_score).doAfterTextChanged {
-                    val next = run.obstacles.firstOrNull { it.x + it.w >= run.player.x }
-                    if (autoJump && next != null && next.x-run.player.x <= 55 && run.jumpsUsed == 0) button(R.id.raptor_game_jump).performClick()
+                    if (autoJump && RaptorPhotoJumpDriver.shouldJump(run)) button(R.id.raptor_game_jump).performClick()
                     if (autoJump && run.clearedCheckpoints >= 4) { autoJump=false; button(R.id.raptor_game_pause).performClick() }
                 }
             }

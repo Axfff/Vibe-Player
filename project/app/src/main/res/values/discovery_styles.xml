@@ -6,13 +6,15 @@
  <style name="Discovery.Copy" parent=""><item name="android:textSize">14sp</item><item name="android:textColor">?android:attr/textColorSecondary</item><item name="android:lineSpacingExtra">2dp</item></style>
  <style name="Discovery.Label" parent=""><item name="android:textSize">15sp</item><item name="android:textStyle">bold</item><item name="android:textColor">?android:attr/textColorPrimary</item></style>
  <style name="Discovery.Heading" parent="Discovery.Label"><item name="android:textSize">28sp</item></style>
- <style name="Discovery.Button.Primary" parent="Widget.MaterialComponents.Button">
+ <style name="Discovery.Button.Primary" parent="Widget.Vibe.Button.Primary">
      <item name="android:textAllCaps">false</item><item name="android:minHeight">48dp</item>
      <item name="android:textSize">14sp</item><item name="cornerRadius">12dp</item><item name="iconSize">18dp</item>
-    </style><style name="Discovery.Button.Outlined" parent="Widget.MaterialComponents.Button.OutlinedButton">
+    </style><style name="Discovery.Button.Outlined" parent="Widget.Vibe.Button.Outlined">
+     <item name="iconTint">@color/accent_text_button</item>
      <item name="android:textAllCaps">false</item><item name="android:minHeight">48dp</item>
      <item name="android:textSize">14sp</item><item name="cornerRadius">12dp</item><item name="iconSize">18dp</item>
     </style><style name="Discovery.Button.Text" parent="Widget.MaterialComponents.Button.TextButton">
+     <item name="android:textColor">@color/accent_text_button</item><item name="iconTint">@color/accent_text_button</item>
      <item name="android:textAllCaps">false</item><item name="android:minHeight">48dp</item>
      <item name="android:textSize">14sp</item><item name="cornerRadius">12dp</item><item name="iconSize">18dp</item>
     </style>

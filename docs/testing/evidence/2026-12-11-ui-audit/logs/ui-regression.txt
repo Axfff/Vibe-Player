@@ -1,0 +1,928 @@
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoUiTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.photos.PhotoUiTest:
+INSTRUMENTATION_STATUS: test=sourceUiShowsUncertainCountKeepsBindingsOnCancellationAndRecreation
+INSTRUMENTATION_STATUS_CODE: 1
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoUiTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=sourceUiShowsUncertainCountKeepsBindingsOnCancellationAndRecreation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoUiTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=manualAtmosphereWithEmptyScopeDoesNotInventRecommendation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoUiTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=manualAtmosphereWithEmptyScopeDoesNotInventRecommendation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoUiTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=changedAlbumOffersExplicitEmptyRebindAndCancellationPreservesOldScope
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoUiTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=changedAlbumOffersExplicitEmptyRebindAndCancellationPreservesOldScope
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoModelSetupTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.photos.PhotoModelSetupTest:
+INSTRUMENTATION_STATUS: test=failedProviderAndWrongFileAreActionableAndDoNotAddPhotoSources
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoModelSetupTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=failedProviderAndWrongFileAreActionableAndDoNotAddPhotoSources
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoModelSetupTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=cancellationAndInterruptedImportRecoveryKeepActiveModels
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoModelSetupTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=cancellationAndInterruptedImportRecoveryKeepActiveModels
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoModelSetupTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=discoverySetupDoesNotDownloadAudioModelsWhenOnlyPhotoAnalysisIsRequired
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoModelSetupTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=discoverySetupDoesNotDownloadAudioModelsWhenOnlyPhotoAnalysisIsRequired
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoModelSetupTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=verifiedInstallerIsAtomicAndPreservesOldFileOnWrongTruncatedOversizeAndIoFailure
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoModelSetupTest
+INSTRUMENTATION_STATUS: current=7
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=verifiedInstallerIsAtomicAndPreservesOldFileOnWrongTruncatedOversizeAndIoFailure
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoModelSetupTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=setupCanBeOpenedFromSourcesAndRecommendationsAndSurvivesRotationAndPickerCancellation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.photos.PhotoModelSetupTest
+INSTRUMENTATION_STATUS: current=8
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=setupCanBeOpenedFromSourcesAndRecommendationsAndSurvivesRotationAndPickerCancellation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryRowsTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.ui.LibraryRowsTest:
+INSTRUMENTATION_STATUS: test=artistRowsLeadWithATileAndAFullHeightTarget
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryRowsTest
+INSTRUMENTATION_STATUS: current=9
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=artistRowsLeadWithATileAndAFullHeightTarget
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryRowsTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=artistPageHeaderShowsCountsAndOmitsAnUnknownYear
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryRowsTest
+INSTRUMENTATION_STATUS: current=10
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=artistPageHeaderShowsCountsAndOmitsAnUnknownYear
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryRowsTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=countsUseSingularAndPluralFormsInEnglishAndChinese
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryRowsTest
+INSTRUMENTATION_STATUS: current=11
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=countsUseSingularAndPluralFormsInEnglishAndChinese
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryRowsTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=artistRowsShowTheirAlbumAndSongCounts
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryRowsTest
+INSTRUMENTATION_STATUS: current=12
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=artistRowsShowTheirAlbumAndSongCounts
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryRowsTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=otherLanguagesKeepTheirOwnSingleForm
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryRowsTest
+INSTRUMENTATION_STATUS: current=13
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=otherLanguagesKeepTheirOwnSingleForm
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryRowsTest
+INSTRUMENTATION_STATUS: current=14
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=shuffleButtonNamesItsActionAndSongCount
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryRowsTest
+INSTRUMENTATION_STATUS: current=14
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=shuffleButtonNamesItsActionAndSongCount
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=15
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest:
+INSTRUMENTATION_STATUS: test=coverArtIsNotAnnounced
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=15
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=coverArtIsNotAnnounced
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=16
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=toolbarSearchActionsHaveSpokenNames
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=16
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=toolbarSearchActionsHaveSpokenNames
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=17
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=accentSwatchesAndSleepTimerOptionsAre48dpTargets
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=17
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=accentSwatchesAndSleepTimerOptionsAre48dpTargets
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=18
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=addToQueueButtonSaysWhatItDoes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=18
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=addToQueueButtonSaysWhatItDoes
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=19
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=equalizerControlsAreNamedInPortraitAndLandscape
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=19
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=equalizerControlsAreNamedInPortraitAndLandscape
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=20
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=sheetAndSettingsTextIsReadable
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=20
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=sheetAndSettingsTextIsReadable
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=21
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=settingsRowsAreOneFocusStopEach
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=21
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=settingsRowsAreOneFocusStopEach
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=22
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=toolbarOverflowButtonIsA48dpTarget
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=22
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=toolbarOverflowButtonIsA48dpTarget
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=23
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=screenReadersStayOnTheDetailsPage
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=23
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=screenReadersStayOnTheDetailsPage
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=24
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=settingsPickersMarkTheChosenOption
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=24
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=settingsPickersMarkTheChosenOption
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=25
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=backButtonsOnDetailsAndEqualizerAreNamed
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SecondaryScreensAccessibilityTest
+INSTRUMENTATION_STATUS: current=25
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=backButtonsOnDetailsAndEqualizerAreNamed
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.preferences.EnglishUiTest
+INSTRUMENTATION_STATUS: current=26
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.preferences.EnglishUiTest:
+INSTRUMENTATION_STATUS: test=legacyLocalhostDoesNotBlockFirstUseAndDiscoverySetupNeedsOnlyThePhotoModel
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.preferences.EnglishUiTest
+INSTRUMENTATION_STATUS: current=26
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=legacyLocalhostDoesNotBlockFirstUseAndDiscoverySetupNeedsOnlyThePhotoModel
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.preferences.EnglishUiTest
+INSTRUMENTATION_STATUS: current=27
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=englishDefaultDoesNotInheritChineseSystemResourcesAndExplicitChoicePersists
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.preferences.EnglishUiTest
+INSTRUMENTATION_STATUS: current=27
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=englishDefaultDoesNotInheritChineseSystemResourcesAndExplicitChoicePersists
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest
+INSTRUMENTATION_STATUS: current=28
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest:
+INSTRUMENTATION_STATUS: test=scanPermissionAndProviderFailuresNeverBecomeSuccessfulEmptyReports
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest
+INSTRUMENTATION_STATUS: current=28
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=scanPermissionAndProviderFailuresNeverBecomeSuccessfulEmptyReports
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest
+INSTRUMENTATION_STATUS: current=29
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=scanButtonIndexesRealAudioAndRefreshesWithoutChangingSavedMembership
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest
+INSTRUMENTATION_STATUS: current=29
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: expected:<3> but was:<5>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest$scanButtonIndexesRealAudioAndRefreshesWithoutChangingSavedMembership$1$3.invoke(PlaylistCoverageBehaviorTest.kt:49)
+	at com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest$scanButtonIndexesRealAudioAndRefreshesWithoutChangingSavedMembership$1$3.invoke(PlaylistCoverageBehaviorTest.kt:46)
+	at com.iven.musicplayergo.regression.RegressionFixture.onMain$lambda$7(RegressionFixture.kt:182)
+	at com.iven.musicplayergo.regression.RegressionFixture.$r8$lambda$QgTmfA_hKOtSXzP0ZcT-_Cd9BmM(Unknown Source:0)
+	at com.iven.musicplayergo.regression.RegressionFixture$$ExternalSyntheticLambda0.run(Unknown Source:4)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:463)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2379)
+	at android.os.Handler.handleCallback(Handler.java:942)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:201)
+	at android.os.Looper.loop(Looper.java:288)
+	at android.app.ActivityThread.main(ActivityThread.java:7924)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+
+INSTRUMENTATION_STATUS: stream=
+Error in scanButtonIndexesRealAudioAndRefreshesWithoutChangingSavedMembership(com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest):
+java.lang.AssertionError: expected:<3> but was:<5>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest$scanButtonIndexesRealAudioAndRefreshesWithoutChangingSavedMembership$1$3.invoke(PlaylistCoverageBehaviorTest.kt:49)
+	at com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest$scanButtonIndexesRealAudioAndRefreshesWithoutChangingSavedMembership$1$3.invoke(PlaylistCoverageBehaviorTest.kt:46)
+	at com.iven.musicplayergo.regression.RegressionFixture.onMain$lambda$7(RegressionFixture.kt:182)
+	at com.iven.musicplayergo.regression.RegressionFixture.$r8$lambda$QgTmfA_hKOtSXzP0ZcT-_Cd9BmM(Unknown Source:0)
+	at com.iven.musicplayergo.regression.RegressionFixture$$ExternalSyntheticLambda0.run(Unknown Source:4)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:463)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2379)
+	at android.os.Handler.handleCallback(Handler.java:942)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:201)
+	at android.os.Looper.loop(Looper.java:288)
+	at android.app.ActivityThread.main(ActivityThread.java:7924)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+
+INSTRUMENTATION_STATUS: test=scanButtonIndexesRealAudioAndRefreshesWithoutChangingSavedMembership
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest
+INSTRUMENTATION_STATUS: current=30
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=corruptStorageDisablesMutationAndRefreshRecoversWithoutOverwritingBytes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest
+INSTRUMENTATION_STATUS: current=30
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=corruptStorageDisablesMutationAndRefreshRecoversWithoutOverwritingBytes
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest
+INSTRUMENTATION_STATUS: current=31
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=failedPreferencesCommitRestoresPreviousValueAndKeepsUnrelatedSettings
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest
+INSTRUMENTATION_STATUS: current=31
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=failedPreferencesCommitRestoresPreviousValueAndKeepsUnrelatedSettings
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest
+INSTRUMENTATION_STATUS: current=32
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=nameValidationRecoversAndImeDoneSavesTrimmedName
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest
+INSTRUMENTATION_STATUS: current=32
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=nameValidationRecoversAndImeDoneSavesTrimmedName
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest
+INSTRUMENTATION_STATUS: current=33
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=emptyScanReportsNoCandidatesAndKeepsUnavailableMembership
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest
+INSTRUMENTATION_STATUS: current=33
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: expected:<NO_CANDIDATES> but was:<COMPLETE>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest$emptyScanReportsNoCandidatesAndKeepsUnavailableMembership$1$4.invoke(PlaylistCoverageBehaviorTest.kt:77)
+	at com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest$emptyScanReportsNoCandidatesAndKeepsUnavailableMembership$1$4.invoke(PlaylistCoverageBehaviorTest.kt:76)
+	at com.iven.musicplayergo.regression.RegressionFixture.onMain$lambda$7(RegressionFixture.kt:182)
+	at com.iven.musicplayergo.regression.RegressionFixture.$r8$lambda$QgTmfA_hKOtSXzP0ZcT-_Cd9BmM(Unknown Source:0)
+	at com.iven.musicplayergo.regression.RegressionFixture$$ExternalSyntheticLambda0.run(Unknown Source:4)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:463)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2379)
+	at android.os.Handler.handleCallback(Handler.java:942)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:201)
+	at android.os.Looper.loop(Looper.java:288)
+	at android.app.ActivityThread.main(ActivityThread.java:7924)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+
+INSTRUMENTATION_STATUS: stream=
+Error in emptyScanReportsNoCandidatesAndKeepsUnavailableMembership(com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest):
+java.lang.AssertionError: expected:<NO_CANDIDATES> but was:<COMPLETE>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest$emptyScanReportsNoCandidatesAndKeepsUnavailableMembership$1$4.invoke(PlaylistCoverageBehaviorTest.kt:77)
+	at com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest$emptyScanReportsNoCandidatesAndKeepsUnavailableMembership$1$4.invoke(PlaylistCoverageBehaviorTest.kt:76)
+	at com.iven.musicplayergo.regression.RegressionFixture.onMain$lambda$7(RegressionFixture.kt:182)
+	at com.iven.musicplayergo.regression.RegressionFixture.$r8$lambda$QgTmfA_hKOtSXzP0ZcT-_Cd9BmM(Unknown Source:0)
+	at com.iven.musicplayergo.regression.RegressionFixture$$ExternalSyntheticLambda0.run(Unknown Source:4)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:463)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2379)
+	at android.os.Handler.handleCallback(Handler.java:942)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:201)
+	at android.os.Looper.loop(Looper.java:288)
+	at android.app.ActivityThread.main(ActivityThread.java:7924)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+
+INSTRUMENTATION_STATUS: test=emptyScanReportsNoCandidatesAndKeepsUnavailableMembership
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest
+INSTRUMENTATION_STATUS: current=34
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=pickerAddsInClickOrderRejectsDuplicateAndRemovalAllowsReaddingAtEnd
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest
+INSTRUMENTATION_STATUS: current=34
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=pickerAddsInClickOrderRejectsDuplicateAndRemovalAllowsReaddingAtEnd
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryChromeTest
+INSTRUMENTATION_STATUS: current=35
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.ui.LibraryChromeTest:
+INSTRUMENTATION_STATUS: test=miniPlayerControlsAreLabelledAndTouchable
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryChromeTest
+INSTRUMENTATION_STATUS: current=35
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=miniPlayerControlsAreLabelledAndTouchable
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryChromeTest
+INSTRUMENTATION_STATUS: current=36
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=tabColoursStayReadableWithLightAccents
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryChromeTest
+INSTRUMENTATION_STATUS: current=36
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=tabColoursStayReadableWithLightAccents
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryChromeTest
+INSTRUMENTATION_STATUS: current=37
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=miniPlayerShowsAndFollowsTheAlbumCover
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryChromeTest
+INSTRUMENTATION_STATUS: current=37
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=miniPlayerShowsAndFollowsTheAlbumCover
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryChromeTest
+INSTRUMENTATION_STATUS: current=38
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=shortcutsShareOneCompactRowOfTouchableControls
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryChromeTest
+INSTRUMENTATION_STATUS: current=38
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=shortcutsShareOneCompactRowOfTouchableControls
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryChromeTest
+INSTRUMENTATION_STATUS: current=39
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=tabsNameTheirDestinationAndKeepFullTouchTargets
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.LibraryChromeTest
+INSTRUMENTATION_STATUS: current=39
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=tabsNameTheirDestinationAndKeepFullTouchTargets
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.discovery.DiscoveryLayoutTest
+INSTRUMENTATION_STATUS: current=40
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.discovery.DiscoveryLayoutTest:
+INSTRUMENTATION_STATUS: test=largeTextKeepsBothSongActionsEqualHeightWithoutClipping
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.discovery.DiscoveryLayoutTest
+INSTRUMENTATION_STATUS: current=40
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=largeTextKeepsBothSongActionsEqualHeightWithoutClipping
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.discovery.DiscoveryLayoutTest
+INSTRUMENTATION_STATUS: current=41
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=compactResultsPreserveDetailsSaveCollectionAndEditingAcrossRecreation
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.discovery.DiscoveryLayoutTest
+INSTRUMENTATION_STATUS: current=41
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=compactResultsPreserveDetailsSaveCollectionAndEditingAcrossRecreation
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.discovery.DiscoveryLayoutTest
+INSTRUMENTATION_STATUS: current=42
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=emptyCollectionShortagesAndFailuresRemainVisibleWithAnEditRoute
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.discovery.DiscoveryLayoutTest
+INSTRUMENTATION_STATUS: current=42
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=emptyCollectionShortagesAndFailuresRemainVisibleWithAnEditRoute
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.discovery.DiscoveryLayoutTest
+INSTRUMENTATION_STATUS: current=43
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=firstUseHidesAdvancedCopyButRetainsExplicitConfirmationAndEdits
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.discovery.DiscoveryLayoutTest
+INSTRUMENTATION_STATUS: current=43
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=firstUseHidesAdvancedCopyButRetainsExplicitConfirmationAndEdits
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=44
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.raptor.RaptorFinalUiTest:
+INSTRUMENTATION_STATUS: test=themesKeepOriginalColorsAndMissingAlbumIsUnknown
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=44
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=themesKeepOriginalColorsAndMissingAlbumIsUnknown
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=45
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=normalEntryPhotosRetryAndMetadataFallback
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=45
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=normalEntryPhotosRetryAndMetadataFallback
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.NowPlayingLayoutTest
+INSTRUMENTATION_STATUS: current=46
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.ui.NowPlayingLayoutTest:
+INSTRUMENTATION_STATUS: test=titleBlockReadsTheTrackAndOpensDetails
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.NowPlayingLayoutTest
+INSTRUMENTATION_STATUS: current=46
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=titleBlockReadsTheTrackAndOpensDetails
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.NowPlayingLayoutTest
+INSTRUMENTATION_STATUS: current=47
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=nowPlayingReadsCoverTitleProgressTransportThenActions
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.NowPlayingLayoutTest
+INSTRUMENTATION_STATUS: current=47
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=nowPlayingReadsCoverTitleProgressTransportThenActions
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.NowPlayingLayoutTest
+INSTRUMENTATION_STATUS: current=48
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=tabletPortraitKeepsALargeCover
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.NowPlayingLayoutTest
+INSTRUMENTATION_STATUS: current=48
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=tabletPortraitKeepsALargeCover
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.NowPlayingLayoutTest
+INSTRUMENTATION_STATUS: current=49
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=landscapeControlsAreNamedAndTouchable
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.NowPlayingLayoutTest
+INSTRUMENTATION_STATUS: current=49
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=landscapeControlsAreNamedAndTouchable
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.NowPlayingLayoutTest
+INSTRUMENTATION_STATUS: current=50
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=togglesThatAreOffStayVisible
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.NowPlayingLayoutTest
+INSTRUMENTATION_STATUS: current=50
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=togglesThatAreOffStayVisible
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SelectionModeTest
+INSTRUMENTATION_STATUS: current=51
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.ui.SelectionModeTest:
+INSTRUMENTATION_STATUS: test=selectionBarTakesTheToolbarsPlace
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SelectionModeTest
+INSTRUMENTATION_STATUS: current=51
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=selectionBarTakesTheToolbarsPlace
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SelectionModeTest
+INSTRUMENTATION_STATUS: current=52
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=aScanKeepsItsFeedbackDuringASelection
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SelectionModeTest
+INSTRUMENTATION_STATUS: current=52
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=aScanKeepsItsFeedbackDuringASelection
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SelectionModeTest
+INSTRUMENTATION_STATUS: current=53
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=toolbarUnderTheBarIsHiddenFromScreenReaders
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SelectionModeTest
+INSTRUMENTATION_STATUS: current=53
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=toolbarUnderTheBarIsHiddenFromScreenReaders
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SelectionModeTest
+INSTRUMENTATION_STATUS: current=54
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=selectionBarCountsTheSelection
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SelectionModeTest
+INSTRUMENTATION_STATUS: current=54
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=selectionBarCountsTheSelection
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SelectionModeTest
+INSTRUMENTATION_STATUS: current=55
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=leavingTheTabOrOpeningDetailsEndsASelection
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.ui.SelectionModeTest
+INSTRUMENTATION_STATUS: current=55
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=55
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=leavingTheTabOrOpeningDetailsEndsASelection
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: stream=
+
+Time: 87.18
+There were 2 failures:
+1) scanButtonIndexesRealAudioAndRefreshesWithoutChangingSavedMembership(com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest)
+java.lang.AssertionError: expected:<3> but was:<5>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest$scanButtonIndexesRealAudioAndRefreshesWithoutChangingSavedMembership$1$3.invoke(PlaylistCoverageBehaviorTest.kt:49)
+	at com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest$scanButtonIndexesRealAudioAndRefreshesWithoutChangingSavedMembership$1$3.invoke(PlaylistCoverageBehaviorTest.kt:46)
+	at com.iven.musicplayergo.regression.RegressionFixture.onMain$lambda$7(RegressionFixture.kt:182)
+	at com.iven.musicplayergo.regression.RegressionFixture.$r8$lambda$QgTmfA_hKOtSXzP0ZcT-_Cd9BmM(Unknown Source:0)
+	at com.iven.musicplayergo.regression.RegressionFixture$$ExternalSyntheticLambda0.run(Unknown Source:4)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:463)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2379)
+	at android.os.Handler.handleCallback(Handler.java:942)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:201)
+	at android.os.Looper.loop(Looper.java:288)
+	at android.app.ActivityThread.main(ActivityThread.java:7924)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+2) emptyScanReportsNoCandidatesAndKeepsUnavailableMembership(com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest)
+java.lang.AssertionError: expected:<NO_CANDIDATES> but was:<COMPLETE>
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.failNotEquals(Assert.java:835)
+	at org.junit.Assert.assertEquals(Assert.java:120)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest$emptyScanReportsNoCandidatesAndKeepsUnavailableMembership$1$4.invoke(PlaylistCoverageBehaviorTest.kt:77)
+	at com.iven.musicplayergo.regression.PlaylistCoverageBehaviorTest$emptyScanReportsNoCandidatesAndKeepsUnavailableMembership$1$4.invoke(PlaylistCoverageBehaviorTest.kt:76)
+	at com.iven.musicplayergo.regression.RegressionFixture.onMain$lambda$7(RegressionFixture.kt:182)
+	at com.iven.musicplayergo.regression.RegressionFixture.$r8$lambda$QgTmfA_hKOtSXzP0ZcT-_Cd9BmM(Unknown Source:0)
+	at com.iven.musicplayergo.regression.RegressionFixture$$ExternalSyntheticLambda0.run(Unknown Source:4)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:463)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2379)
+	at android.os.Handler.handleCallback(Handler.java:942)
+	at android.os.Handler.dispatchMessage(Handler.java:99)
+	at android.os.Looper.loopOnce(Looper.java:201)
+	at android.os.Looper.loop(Looper.java:288)
+	at android.app.ActivityThread.main(ActivityThread.java:7924)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+
+FAILURES!!!
+Tests run: 55,  Failures: 2
+
+
+INSTRUMENTATION_CODE: -1

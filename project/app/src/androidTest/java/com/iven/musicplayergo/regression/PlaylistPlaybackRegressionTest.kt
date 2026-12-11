@@ -115,7 +115,7 @@ class PlaylistPlaybackRegressionTest {
         withPortraitFixture { f ->
             startOnA(f)
             val originalPlayer = f.player
-            seekTo(f, 5_000)
+            awaitNaturalPlayback(f)
             var before = playbackCheckpoint(f)
 
             rotate(f, UiAutomation.ROTATION_FREEZE_90, Configuration.ORIENTATION_LANDSCAPE)
@@ -154,6 +154,59 @@ class PlaylistPlaybackRegressionTest {
             f.expectPlaying("B")
             f.record("RG03-paused-rotation-resume-next-is-B")
         }
+    }
+
+    @Test
+    fun rg03_playingGuardRejectsAnActualRewind() {
+        withPortraitFixture { f ->
+            startOnA(f)
+            awaitNaturalPlayback(f)
+            val original = f.player
+            val before = playbackCheckpoint(f)
+            f.onMain { f.holder.seekTo(0, true, false) }
+            f.await("intentional rewind took effect") {
+                f.onMain { f.player.currentPosition < before.position - 1_000 }
+            }
+            expectGuardFailure("must not rewind") { assertPlayingPreserved(f, original, before) }
+        }
+    }
+
+    @Test
+    fun rg03_playingGuardRejectsAnActualForwardJump() {
+        withPortraitFixture { f ->
+            startOnA(f)
+            awaitNaturalPlayback(f)
+            val original = f.player
+            val before = playbackCheckpoint(f)
+            seekTo(f, 20_000)
+            expectGuardFailure("must not jump forward") { assertPlayingPreserved(f, original, before) }
+        }
+    }
+
+    @Test
+    fun rg03_playingGuardRejectsPlayerReplacementAndPause() {
+        withPortraitFixture { f ->
+            startOnA(f)
+            awaitNaturalPlayback(f)
+            val original = f.player
+            val before = playbackCheckpoint(f)
+            f.onMain { f.holder.initMediaPlayer(f.tracks.getValue("A"), forceReset = true) }
+            f.expectPlaying("A")
+            expectGuardFailure("Rebinding retains") { assertPlayingPreserved(f, original, before) }
+
+            val replacement = f.player
+            val replacementCheckpoint = playbackCheckpoint(f)
+            f.onMain { f.holder.pauseMediaPlayer() }
+            expectGuardFailure("playing session stays playing") {
+                assertPlayingPreserved(f, replacement, replacementCheckpoint)
+            }
+        }
+    }
+
+    private fun expectGuardFailure(message: String, assertion: () -> Unit) {
+        val failure = runCatching(assertion).exceptionOrNull()
+        assertTrue("Guard must reject the deliberate mutation: $message; got $failure",
+            failure is AssertionError && failure.message.orEmpty().contains(message))
     }
 
     @Test
@@ -225,6 +278,19 @@ class PlaylistPlaybackRegressionTest {
         }
     }
 
+    private fun awaitNaturalPlayback(f: RegressionFixture) {
+        // This tests recreation during mid-song playback, not seeking. On API 33 the
+        // synthetic setup seek can report its target before the audio clock rebases,
+        // producing backwards samples even without rotation (issue #119). Reach the
+        // same non-zero position by real playback; keep the post-rotation bounds below.
+        f.await("A naturally reaches 5 seconds before lifecycle changes", 15_000) {
+            f.onMain {
+                f.holder.currentSong?.id == f.tracks.getValue("A").id &&
+                    f.player.isPlaying && f.player.currentPosition >= 5_000
+            }
+        }
+    }
+
     private fun rotate(f: RegressionFixture, rotation: Int, orientation: Int) {
         lateinit var oldActivity: MainActivity
         f.onActivity { oldActivity = it }
@@ -253,6 +319,7 @@ class PlaylistPlaybackRegressionTest {
     }
 
     private fun assertPlayingPreserved(f: RegressionFixture, player: Any, before: PlaybackCheckpoint) {
+        f.onMain { assertTrue("A playing session stays playing through recreation", f.player.isPlaying) }
         f.expectPlaying("A")
         f.onMain {
             assertSame("Rebinding retains the prepared Android MediaPlayer", player, f.player)

@@ -1,5 +1,26 @@
 # Custom playlist integration regressions
 
+## 2026-12-10 RG03 setup correction
+
+Decision: the playing rotation regression now reaches 5 seconds through natural
+playback instead of issuing a setup seek immediately before recreation. The
+original 300ms no-rewind bound and elapsed+1000ms no-forward-jump bound remain;
+real rewind/forward-seek/player-replacement/Pause negative controls verify their
+enforcement. Playing/paused recreation, background return and next-song checks
+remain in the suite.
+
+Reason and evidence: API 33 observation probes found native position corrections
+after the synthetic seek both with and without rotation, with no new application
+seek at those corrections. Natural-playback control recordings did not show that
+startup disturbance. The exact historical CI failure remains preserved in
+[#119](https://github.com/Axfff/Vibe-Player/issues/119), with
+[raw diagnostic evidence and limitations](evidence/2026-12-10-rg03/README.md).
+
+Action / owner: Shiyuan LIN requested the corrective work; Codex performed the
+diagnosis, test correction and verification. Current-SHA builds, complete CI and
+review are recorded in the linked PR, not inferred from this decision. The
+2026-10-26 results below remain historical and are not relabelled by this change.
+
 ## Scope and ownership
 
 This contribution covers RG01–RG07 from the [playlist test plan](custom-playlists.md),

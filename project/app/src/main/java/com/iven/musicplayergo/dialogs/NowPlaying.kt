@@ -192,7 +192,7 @@ class NowPlaying: BottomSheetDialogFragment() {
                     )
                     updateIconTint(
                         if (mph.isRepeat1X || mph.isLooping) {
-                            Theming.resolveThemeColor(resources)
+                            Theming.resolveAccentTextColor(requireContext())
                         } else {
                             Theming.resolveColorAttr(requireContext(), androidx.appcompat.R.attr.colorControlNormal)
                         }
@@ -249,7 +249,7 @@ class NowPlaying: BottomSheetDialogFragment() {
                 npVolumeSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
 
                     val defaultValueColor = _npExtControlsBinding?.npVolumeValue?.currentTextColor
-                    val selectedColor = Theming.resolveThemeColor(resources)
+                    val selectedColor = Theming.resolveAccentTextColor(requireContext())
 
                     override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                         if (fromUser) {
@@ -281,7 +281,7 @@ class NowPlaying: BottomSheetDialogFragment() {
                     object : SeekBar.OnSeekBarChangeListener {
 
                         val defaultPositionColor = npSeek.currentTextColor
-                        val selectedColor = Theming.resolveThemeColor(resources)
+                        val selectedColor = Theming.resolveAccentTextColor(requireContext())
                         var userSelectedPosition = 0
                         var isUserSeeking = false
 
@@ -330,7 +330,7 @@ class NowPlaying: BottomSheetDialogFragment() {
                     when {
                         onPlaybackCompletion -> rpBtn.updateIconTint(widgetsColorDisabled)
                         isRepeat1X or isLooping ->
-                            rpBtn.updateIconTint(Theming.resolveThemeColor(resources))
+                            rpBtn.updateIconTint(Theming.resolveAccentTextColor(requireContext()))
                         else -> rpBtn.updateIconTint(widgetsColorDisabled)
                     }
                 }
@@ -379,7 +379,7 @@ class NowPlaying: BottomSheetDialogFragment() {
             val favoriteIcon = Theming.getFavoriteIcon(isNotification = false)
             npLove.setImageResource(favoriteIcon)
             if (favoriteIcon == R.drawable.ic_favorite) {
-                npLove.updateIconTint(Theming.resolveThemeColor(resources))
+                npLove.updateIconTint(Theming.resolveAccentTextColor(requireContext()))
                 return
             }
             npLove.updateIconTint(Theming.resolveColorAttr(requireContext(), androidx.appcompat.R.attr.colorControlNormal))

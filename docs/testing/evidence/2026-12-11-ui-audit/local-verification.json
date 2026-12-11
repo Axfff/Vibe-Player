@@ -1,0 +1,21 @@
+{
+  "baseline": "62782d851877ffcc397e15abfcd2aa92ac7060cd",
+  "apk_sha256": "4bd02e889c728ff7d1cad2fc688014a0079180daa9903d58c17e5d3b662d8f8c",
+  "jvm": {
+    "tests": 198,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "final_focused": {
+    "tests": 12,
+    "failures": 0
+  },
+  "production_hashes": {
+    "project/app/src/main/java/com/iven/musicplayergo/dialogs/NowPlaying.kt": "f96e8efc803b59c5b52fcbee1114d3252bda4d0f74dd6aedf0e8e0f2f77813e4",
+    "project/app/src/main/java/com/iven/musicplayergo/photos/PhotoSourcesDialogFragment.kt": "04a83cdfdf11ddf6455bc0100136bcb9eea0a9e522b5726dfc795c6150d795ce"
+  },
+  "device": "owned API 33 x86_64 emulator, 320x640dp and 360x800dp, density 160",
+  "physical_device": "not connected",
+  "audio": "not audibly observed"
+}
