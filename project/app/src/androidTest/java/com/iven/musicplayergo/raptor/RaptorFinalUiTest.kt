@@ -35,6 +35,18 @@ class RaptorFinalUiTest {
     }
     private fun systemClick(f:RegressionFixture,text:String, scrollToFolder:Boolean = false) {
         ins.uiAutomation.waitForIdle(300, 5000)
+        if (scrollToFolder) {
+            // DocumentsUI retains its scroll position between picker visits. A new
+            // owned folder may sort above it, so a forward-only search can miss it.
+            f.await("folder list starts at its beginning", 15000) {
+                val folders = PhotoSystemUi.nodes().firstOrNull {
+                    it.viewIdResourceName?.endsWith("/dir_list") == true
+                } ?: return@await false
+                val moved = folders.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
+                if (moved) ins.uiAutomation.waitForIdle(300, 5000)
+                !moved
+            }
+        }
         val bounds = Rect()
         f.await("system $text", 15000) {
             val nodes = PhotoSystemUi.nodes()
@@ -165,8 +177,8 @@ class RaptorFinalUiTest {
                 f.onMain {
                     strip.counter.doAfterTextChanged { observed += it.toString() }
                     g.findViewById<TextView>(R.id.raptor_game_score).doAfterTextChanged {
-                        val run=stage.run;val next=run.obstacles.firstOrNull { it.x+it.w>=run.player.x }
-                        if(autoJump && next!=null && next.x-run.player.x<=55f && run.jumpsUsed == 0) g.findViewById<View>(R.id.raptor_game_jump).performClick()
+                        val run=stage.run
+                        if(autoJump && RaptorPhotoJumpDriver.shouldJump(run)) g.findViewById<View>(R.id.raptor_game_jump).performClick()
                         if(autoJump && run.clearedCheckpoints>=4) { autoJump=false;g.findViewById<View>(R.id.raptor_game_pause).performClick() }
                     }
                     g.findViewById<View>(R.id.raptor_game_primary).performClick()

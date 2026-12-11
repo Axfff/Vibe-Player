@@ -29,15 +29,16 @@ import kotlin.math.sin
 class RaptorFullSongDeviceTest {
     private val ins = InstrumentationRegistry.getInstrumentation()
     private val context = ins.targetContext
+    private var loopDiagnostic = "standalone repeat not started"
     private fun <T> main(block: () -> T): T {
         val result = AtomicReference<Result<T>>()
         ins.runOnMainSync { result.set(runCatching(block)) }
         return result.get().getOrThrow()
     }
-    private fun await(label: String, block: () -> Boolean) {
-        val end = SystemClock.elapsedRealtime() + 30000
+    private fun await(label: String, timeoutMs: Long = 30000, block: () -> Boolean) {
+        val end = SystemClock.elapsedRealtime() + timeoutMs
         do { if (main(block)) return; SystemClock.sleep(25) } while (SystemClock.elapsedRealtime() < end)
-        error(label)
+        error("$label; $loopDiagnostic")
     }
 
     @Test fun libraryEntryUsesFullClockAfterThirtySecondsAndAfterSeekingBack() {
@@ -98,15 +99,46 @@ class RaptorFullSongDeviceTest {
             // A standalone selection uses the full source as well and repeats only at the full source boundary.
             main { activity.findViewById<View>(R.id.raptor_game_select).performClick(); activity.findViewById<View>(R.id.raptor_game_afterglow).performClick() }
             await("bundled source is ready") { !playback().followsLibrary && activity.findViewById<View>(R.id.raptor_game_primary).isEnabled }
-            main { activity.findViewById<View>(R.id.raptor_game_primary).performClick() }
-            await("standalone running") { run().phase == RaptorPhase.RUNNING }
-            main {
-                val player = RaptorPlayback::class.java.getDeclaredField("player").apply { isAccessible = true }.get(playback()) as android.media.MediaPlayer
-                @Suppress("DEPRECATION")
-                player.seekTo(player.duration - 500)
+            fun nativePlayer() = RaptorPlayback::class.java.getDeclaredField("player")
+                .apply { isAccessible = true }.get(playback()) as android.media.MediaPlayer
+            val standalone = main { nativePlayer() }
+            fun sample(): Int {
+                assertSame("The repeat keeps the selected native player", standalone, nativePlayer())
+                val position = standalone.currentPosition
+                loopDiagnostic = "nativePosition=$position, displayedPosition=${playback().positionSeconds}, " +
+                    "nativePlaying=${standalone.isPlaying}, requestedPlaying=${playback().isPlaying}, " +
+                    "looping=${standalone.isLooping}, duration=${standalone.duration}, phase=${run().phase}"
+                return position
             }
-            await("standalone repeat returns to the actual beginning") { playback().positionSeconds in .1..1.5 }
-            main { assertEquals(RaptorPhase.RUNNING, run().phase) }
+            main { activity.findViewById<View>(R.id.raptor_game_primary).performClick() }
+            // RUNNING is published while the initial rewind is still asynchronous.
+            // Do not issue a second native seek until real playback has advanced.
+            await("standalone native playback advances after startup rewind") {
+                val position = sample()
+                run().phase == RaptorPhase.RUNNING && standalone.isPlaying &&
+                    playback().isPlaying && position >= 500
+            }
+            val nearEnd = main { standalone.duration - 500 }
+            main {
+                android.util.Log.i("RaptorFullSong", "before end seek: $loopDiagnostic")
+                @Suppress("DEPRECATION")
+                standalone.seekTo(nearEnd)
+            }
+            // Observe the near-end position first: an asynchronous seek must not let
+            // the old low startup position falsely satisfy the subsequent wrap check.
+            await("standalone end seek takes effect", timeoutMs = 5000) {
+                sample() >= nearEnd - 100 && standalone.isPlaying && playback().isPlaying
+            }
+            main { android.util.Log.i("RaptorFullSong", "end seek observed: $loopDiagnostic") }
+            await("standalone repeat returns to the actual beginning") {
+                val position = sample()
+                position in 100..1500 && playback().positionSeconds in .1..1.5 &&
+                    standalone.isPlaying && playback().isPlaying
+            }
+            main {
+                android.util.Log.i("RaptorFullSong", "natural repeat observed: $loopDiagnostic")
+                assertEquals(RaptorPhase.RUNNING, run().phase)
+            }
 
         } finally {
             main { game?.finish(); if (holder.isPlaying) holder.pauseMediaPlayer() }

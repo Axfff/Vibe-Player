@@ -84,21 +84,21 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/playlist_photo_sources"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            style="@style/Widget.Vibe.Button.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/photo_sources" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/playlist_set_cover"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            style="@style/Widget.Vibe.Button.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/cover_set" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/playlist_remove_cover"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            style="@style/Widget.Vibe.Button.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/cover_remove" />
@@ -114,6 +114,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/playlist_primary"
+            style="@style/Widget.Vibe.Button.Primary"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -122,7 +123,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/playlist_add"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            style="@style/Widget.Vibe.Button.Outlined"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
@@ -140,7 +141,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/playlist_refresh"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            style="@style/Widget.Vibe.Button.Outlined"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -150,7 +151,8 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/playlist_rename"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_marginStart="4dp"
+            style="@style/Widget.Vibe.Button.Outlined"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -160,7 +162,8 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/playlist_delete"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_marginStart="4dp"
+            style="@style/Widget.Vibe.Button.Outlined"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"

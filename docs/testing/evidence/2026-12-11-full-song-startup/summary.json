@@ -1,0 +1,353 @@
+[
+  {
+    "file": "full-song-probe-original.csv",
+    "sha256_lf": "5156c6ed05bb5b92c04327cd50ce4c1bd61020c1dd14cea66ebc705d20898807",
+    "start": {
+      "event": "start",
+      "elapsed": "152879",
+      "position": "0",
+      "nativePlaying": "false",
+      "requestedPlaying": "false",
+      "pendingRewind": "true",
+      "phase": "RUNNING",
+      "runTime": "0.0",
+      "duration": "22368"
+    },
+    "before_seek": {
+      "event": "before-seek",
+      "elapsed": "152904",
+      "position": "0",
+      "nativePlaying": "true",
+      "requestedPlaying": "true",
+      "pendingRewind": "false",
+      "phase": "RUNNING",
+      "runTime": "0.0",
+      "duration": "22368"
+    },
+    "near_end_observed": true,
+    "last": {
+      "event": "loop",
+      "elapsed": "153507",
+      "position": "110",
+      "nativePlaying": "true",
+      "requestedPlaying": "true",
+      "pendingRewind": "false",
+      "phase": "RUNNING",
+      "runTime": "0.059",
+      "duration": "22368"
+    },
+    "seek_to_low_position_ms": 603
+  },
+  {
+    "file": "full-song-probe-immediate.csv",
+    "sha256_lf": "c68e6517bfa9e554cf4b33511518c492eb7d43c14aa94338b808d0e0499cb6ba",
+    "start": {
+      "event": "start",
+      "elapsed": "161793",
+      "position": "0",
+      "nativePlaying": "false",
+      "requestedPlaying": "false",
+      "pendingRewind": "true",
+      "phase": "RUNNING",
+      "runTime": "0.0",
+      "duration": "22368"
+    },
+    "before_seek": {
+      "event": "before-seek",
+      "elapsed": "161794",
+      "position": "0",
+      "nativePlaying": "false",
+      "requestedPlaying": "false",
+      "pendingRewind": "true",
+      "phase": "RUNNING",
+      "runTime": "0.0",
+      "duration": "22368"
+    },
+    "near_end_observed": true,
+    "last": {
+      "event": "loop",
+      "elapsed": "162503",
+      "position": "111",
+      "nativePlaying": "true",
+      "requestedPlaying": "true",
+      "pendingRewind": "false",
+      "phase": "RUNNING",
+      "runTime": "0.065",
+      "duration": "22368"
+    },
+    "seek_to_low_position_ms": 709
+  },
+  {
+    "file": "full-song-probe-ready.csv",
+    "sha256_lf": "31868b6aa0346ec98c71314752e7f5a1e388e226bcb867cae1cbd161f0c473a7",
+    "start": {
+      "event": "start",
+      "elapsed": "170443",
+      "position": "0",
+      "nativePlaying": "false",
+      "requestedPlaying": "false",
+      "pendingRewind": "true",
+      "phase": "RUNNING",
+      "runTime": "0.0",
+      "duration": "22368"
+    },
+    "before_seek": {
+      "event": "before-seek",
+      "elapsed": "170980",
+      "position": "307",
+      "nativePlaying": "true",
+      "requestedPlaying": "true",
+      "pendingRewind": "false",
+      "phase": "RUNNING",
+      "runTime": "0.293",
+      "duration": "22368"
+    },
+    "near_end_observed": true,
+    "last": {
+      "event": "loop",
+      "elapsed": "171629",
+      "position": "123",
+      "nativePlaying": "true",
+      "requestedPlaying": "true",
+      "pendingRewind": "false",
+      "phase": "RUNNING",
+      "runTime": "0.423",
+      "duration": "22368"
+    },
+    "seek_to_low_position_ms": 649
+  },
+  {
+    "file": "full-song-immediate-1.csv",
+    "sha256_lf": "5df91043b946f0a60c9296bbbbcc0d51c2d55b75f252937ab1e507ecd5ebc079",
+    "start": {
+      "event": "start",
+      "elapsed": "344443",
+      "position": "0",
+      "nativePlaying": "false",
+      "requestedPlaying": "false",
+      "pendingRewind": "true",
+      "phase": "RUNNING",
+      "runTime": "0.0",
+      "duration": "22368"
+    },
+    "before_seek": {
+      "event": "before-seek",
+      "elapsed": "344444",
+      "position": "0",
+      "nativePlaying": "false",
+      "requestedPlaying": "false",
+      "pendingRewind": "true",
+      "phase": "RUNNING",
+      "runTime": "0.0",
+      "duration": "22368"
+    },
+    "near_end_observed": true,
+    "last": {
+      "event": "loop",
+      "elapsed": "345120",
+      "position": "121",
+      "nativePlaying": "true",
+      "requestedPlaying": "true",
+      "pendingRewind": "false",
+      "phase": "RUNNING",
+      "runTime": "0.073",
+      "duration": "22368"
+    },
+    "seek_to_low_position_ms": 676
+  },
+  {
+    "file": "full-song-ready-1.csv",
+    "sha256_lf": "c7c7998548bf911fc45efeb1beab32823fedfe9fe52d90bb63a5e163dc9d07c3",
+    "start": {
+      "event": "start",
+      "elapsed": "352945",
+      "position": "0",
+      "nativePlaying": "false",
+      "requestedPlaying": "false",
+      "pendingRewind": "true",
+      "phase": "RUNNING",
+      "runTime": "0.0",
+      "duration": "22368"
+    },
+    "before_seek": {
+      "event": "before-seek",
+      "elapsed": "353344",
+      "position": "315",
+      "nativePlaying": "true",
+      "requestedPlaying": "true",
+      "pendingRewind": "false",
+      "phase": "RUNNING",
+      "runTime": "0.303",
+      "duration": "22368"
+    },
+    "near_end_observed": true,
+    "last": {
+      "event": "loop",
+      "elapsed": "354007",
+      "position": "118",
+      "nativePlaying": "true",
+      "requestedPlaying": "true",
+      "pendingRewind": "false",
+      "phase": "RUNNING",
+      "runTime": "0.433",
+      "duration": "22368"
+    },
+    "seek_to_low_position_ms": 663
+  },
+  {
+    "file": "full-song-immediate-2.csv",
+    "sha256_lf": "0a911bd480c149973d5e1b6d16953ec60334a6d67c8576454e5085f295599ecf",
+    "start": {
+      "event": "start",
+      "elapsed": "359942",
+      "position": "0",
+      "nativePlaying": "false",
+      "requestedPlaying": "false",
+      "pendingRewind": "true",
+      "phase": "RUNNING",
+      "runTime": "0.0",
+      "duration": "22368"
+    },
+    "before_seek": {
+      "event": "before-seek",
+      "elapsed": "359942",
+      "position": "0",
+      "nativePlaying": "false",
+      "requestedPlaying": "false",
+      "pendingRewind": "true",
+      "phase": "RUNNING",
+      "runTime": "0.0",
+      "duration": "22368"
+    },
+    "near_end_observed": true,
+    "last": {
+      "event": "loop",
+      "elapsed": "360570",
+      "position": "125",
+      "nativePlaying": "true",
+      "requestedPlaying": "true",
+      "pendingRewind": "false",
+      "phase": "RUNNING",
+      "runTime": "0.079",
+      "duration": "22368"
+    },
+    "seek_to_low_position_ms": 628
+  },
+  {
+    "file": "full-song-ready-2.csv",
+    "sha256_lf": "18cdf832df0656bfa6c39b3ae219553fb0d47cd5bbbd9080d998b18a1e585ea1",
+    "start": {
+      "event": "start",
+      "elapsed": "366429",
+      "position": "0",
+      "nativePlaying": "false",
+      "requestedPlaying": "false",
+      "pendingRewind": "true",
+      "phase": "RUNNING",
+      "runTime": "0.0",
+      "duration": "22368"
+    },
+    "before_seek": {
+      "event": "before-seek",
+      "elapsed": "366859",
+      "position": "317",
+      "nativePlaying": "true",
+      "requestedPlaying": "true",
+      "pendingRewind": "false",
+      "phase": "RUNNING",
+      "runTime": "0.307",
+      "duration": "22368"
+    },
+    "near_end_observed": true,
+    "last": {
+      "event": "loop",
+      "elapsed": "367520",
+      "position": "123",
+      "nativePlaying": "true",
+      "requestedPlaying": "true",
+      "pendingRewind": "false",
+      "phase": "RUNNING",
+      "runTime": "0.444",
+      "duration": "22368"
+    },
+    "seek_to_low_position_ms": 661
+  },
+  {
+    "file": "full-song-immediate-3.csv",
+    "sha256_lf": "d3b3804d0dbdd2b4b8491da534f192e93e5f8beb4619a1509ea2597332db4b90",
+    "start": {
+      "event": "start",
+      "elapsed": "373327",
+      "position": "0",
+      "nativePlaying": "false",
+      "requestedPlaying": "false",
+      "pendingRewind": "true",
+      "phase": "RUNNING",
+      "runTime": "0.0",
+      "duration": "22368"
+    },
+    "before_seek": {
+      "event": "before-seek",
+      "elapsed": "373328",
+      "position": "0",
+      "nativePlaying": "false",
+      "requestedPlaying": "false",
+      "pendingRewind": "true",
+      "phase": "RUNNING",
+      "runTime": "0.0",
+      "duration": "22368"
+    },
+    "near_end_observed": true,
+    "last": {
+      "event": "loop",
+      "elapsed": "374006",
+      "position": "120",
+      "nativePlaying": "true",
+      "requestedPlaying": "true",
+      "pendingRewind": "false",
+      "phase": "RUNNING",
+      "runTime": "0.069",
+      "duration": "22368"
+    },
+    "seek_to_low_position_ms": 678
+  },
+  {
+    "file": "full-song-ready-3.csv",
+    "sha256_lf": "5b2a9df00dc952f2acfd85587d44e59c2c599d0f26ef58edfeb128ba1c04e0e7",
+    "start": {
+      "event": "start",
+      "elapsed": "379942",
+      "position": "0",
+      "nativePlaying": "false",
+      "requestedPlaying": "false",
+      "pendingRewind": "true",
+      "phase": "RUNNING",
+      "runTime": "0.0",
+      "duration": "22368"
+    },
+    "before_seek": {
+      "event": "before-seek",
+      "elapsed": "380340",
+      "position": "310",
+      "nativePlaying": "true",
+      "requestedPlaying": "true",
+      "pendingRewind": "false",
+      "phase": "RUNNING",
+      "runTime": "0.306",
+      "duration": "22368"
+    },
+    "near_end_observed": true,
+    "last": {
+      "event": "loop",
+      "elapsed": "380991",
+      "position": "107",
+      "nativePlaying": "true",
+      "requestedPlaying": "true",
+      "pendingRewind": "false",
+      "phase": "RUNNING",
+      "runTime": "0.424",
+      "duration": "22368"
+    },
+    "seek_to_low_position_ms": 651
+  }
+]

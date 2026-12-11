@@ -1,0 +1,116 @@
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorPhotoJumpDriverTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.raptor.RaptorPhotoJumpDriverTest:
+INSTRUMENTATION_STATUS: test=scoreObserverClearsFourObstaclesWithUnevenFrames
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorPhotoJumpDriverTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=scoreObserverClearsFourObstaclesWithUnevenFrames
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorRadioActivityTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.raptor.RaptorRadioActivityTest:
+INSTRUMENTATION_STATUS: test=aRunSupportsJumpPauseBackgroundCollisionAndRetry
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorRadioActivityTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=aRunSupportsJumpPauseBackgroundCollisionAndRetry
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorRadioActivityTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=unavailableLocalAudioCanBeReplacedWithABundledTrack
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorRadioActivityTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=unavailableLocalAudioCanBeReplacedWithABundledTrack
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorRadioActivityTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=thePackagedSoundtracksProduceDifferentTemposAndScenes
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorRadioActivityTest
+INSTRUMENTATION_STATUS: current=4
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=thePackagedSoundtracksProduceDifferentTemposAndScenes
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+com.iven.musicplayergo.raptor.RaptorFinalUiTest:
+INSTRUMENTATION_STATUS: test=themesKeepOriginalColorsAndMissingAlbumIsUnknown
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=5
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=themesKeepOriginalColorsAndMissingAlbumIsUnknown
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=normalEntryPhotosRetryAndMetadataFallback
+INSTRUMENTATION_STATUS_CODE: 1
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+INSTRUMENTATION_STATUS: class=com.iven.musicplayergo.raptor.RaptorFinalUiTest
+INSTRUMENTATION_STATUS: current=6
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=6
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Timed out waiting for system RaptorPhotos_434804884700
+	at com.iven.musicplayergo.regression.RegressionFixture.await(RegressionFixture.kt:194)
+	at com.iven.musicplayergo.raptor.RaptorFinalUiTest.systemClick(RaptorFinalUiTest.kt:39)
+	at com.iven.musicplayergo.raptor.RaptorFinalUiTest.normalEntryPhotosRetryAndMetadataFallback(RaptorFinalUiTest.kt:128)
+
+INSTRUMENTATION_STATUS: stream=
+Error in normalEntryPhotosRetryAndMetadataFallback(com.iven.musicplayergo.raptor.RaptorFinalUiTest):
+java.lang.AssertionError: Timed out waiting for system RaptorPhotos_434804884700
+	at com.iven.musicplayergo.regression.RegressionFixture.await(RegressionFixture.kt:194)
+	at com.iven.musicplayergo.raptor.RaptorFinalUiTest.systemClick(RaptorFinalUiTest.kt:39)
+	at com.iven.musicplayergo.raptor.RaptorFinalUiTest.normalEntryPhotosRetryAndMetadataFallback(RaptorFinalUiTest.kt:128)
+
+INSTRUMENTATION_STATUS: test=normalEntryPhotosRetryAndMetadataFallback
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 51.837
+There was 1 failure:
+1) normalEntryPhotosRetryAndMetadataFallback(com.iven.musicplayergo.raptor.RaptorFinalUiTest)
+java.lang.AssertionError: Timed out waiting for system RaptorPhotos_434804884700
+	at com.iven.musicplayergo.regression.RegressionFixture.await(RegressionFixture.kt:194)
+	at com.iven.musicplayergo.raptor.RaptorFinalUiTest.systemClick(RaptorFinalUiTest.kt:39)
+	at com.iven.musicplayergo.raptor.RaptorFinalUiTest.normalEntryPhotosRetryAndMetadataFallback(RaptorFinalUiTest.kt:128)
+
+FAILURES!!!
+Tests run: 6,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
